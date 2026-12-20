@@ -1,10 +1,9 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FaCalendarAlt, FaMapMarkerAlt, FaTag, FaUserFriends } from "react-icons/fa";
 import Button from "./ui/Button";
 import { uploadUrl } from "../utils/imageUrl";
 
 function PackageHorizontalCard({ pkg, index = 0, onGetQuote }) {
-  const navigate = useNavigate();
   const packageTypes = pkg.package_type
     ? pkg.package_type
         .split(",")
@@ -16,20 +15,23 @@ function PackageHorizontalCard({ pkg, index = 0, onGetQuote }) {
     pkg.discount > 0 ? parseInt(pkg.price * (1 - pkg.discount / 100)) : price;
   const destination = pkg.destination_name || pkg.destination;
   const imgSrc = uploadUrl(pkg.image);
+  const packageHref = `/package/${pkg.slug || pkg.id}`;
 
   return (
     <div className="pkg-card-hz">
-      <div className="pkg-img-pane">
-        <img
-          src={imgSrc}
-          alt={pkg.title || "Tour package"}
-          width="400"
-          height="280"
-          loading="lazy"
-          decoding="async"
-        />
+      <Link to={packageHref} className="pkg-img-pane" aria-label={pkg.title || "View tour package"}>
+        {imgSrc ? (
+          <img
+            src={imgSrc}
+            alt={pkg.title || "Tour package"}
+            width="400"
+            height="280"
+            loading="lazy"
+            decoding="async"
+          />
+        ) : null}
         {pkg.discount > 0 && <div className="pkg-discount">{pkg.discount}% Off</div>}
-      </div>
+      </Link>
 
       <div className="pkg-details">
         <div className="pkg-tag-row">
@@ -45,9 +47,9 @@ function PackageHorizontalCard({ pkg, index = 0, onGetQuote }) {
           )}
         </div>
 
-        <div className="pkg-title-hz" onClick={() => navigate(`/package/${pkg.slug || pkg.id}`)}>
+        <Link to={packageHref} className="pkg-title-hz" style={{ textDecoration: "none", display: "block" }}>
           {pkg.title}
-        </div>
+        </Link>
 
         <div className="pkg-rating-hz">
           {pkg.review_count > 0 ? (
@@ -81,7 +83,10 @@ function PackageHorizontalCard({ pkg, index = 0, onGetQuote }) {
 
         <div className="pkg-bottom-icons">
           <span><FaCalendarAlt /> {pkg.days} days / {pkg.nights} nights</span>
-          <span><FaUserFriends /> Up to {pkg.max_travelers || "?"} travellers</span>
+          <span>
+            <FaUserFriends />{" "}
+            {pkg.max_travelers ? `Up to ${pkg.max_travelers} travellers` : "Flexible group size"}
+          </span>
           <span><FaMapMarkerAlt /> {destination}</span>
         </div>
       </div>

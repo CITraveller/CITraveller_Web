@@ -14,6 +14,8 @@ import {
 import InquiryForm from "../components/InquiryForm";
 import Heading from "../components/ui/Heading";
 import Section from "../components/ui/Section";
+import SeoHead from "../seo/SeoHead";
+import { breadcrumbSchema } from "../seo/schema";
 
 const contactOptions = [
   {
@@ -85,9 +87,22 @@ function ContactLink({ href, children }) {
 export default function ContactUs() {
   return (
     <div className="contact-page">
+      <SeoHead
+        title="Contact CITraveller — Plan Your Custom Holiday"
+        description="Reach CITraveller by phone, WhatsApp, or enquiry form for customized India and international tour packages, itineraries, and quotes."
+        path="/contact"
+        imageAlt="Contact CITraveller Travel Experts"
+        schema={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Contact Us", path: "/contact" },
+          ]),
+        ]}
+      />
       <Section variant="white" className="contact-hero-section">
         <div className="contact-hero">
           <Heading
+            as="h1"
             align="center"
             eyebrow="Get In Touch"
             title="Let's Plan Your Next Journey"

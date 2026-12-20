@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Calendar,
   Check,
   ChevronDown,
   ChevronUp,
+  Download,
   Hotel,
   Loader2,
   MapPin,
   Phone,
+  ShieldCheck,
   Star,
   Tag,
   Utensils,
@@ -22,11 +24,15 @@ import Heading from "../../../components/ui/Heading";
 import PackageQuoteForm from "../../../components/PackageQuoteForm";
 import QuoteModal from "../../../components/QuoteModal";
 import Section from "../../../components/ui/Section";
+import PackagePdfDownloadModal from "../../../components/packages/PackagePdfDownloadModal";
+import PackageReviewsSection from "../../../components/packages/PackageReviewsSection";
 import { uploadUrl } from "../../../utils/imageUrl";
 import { packageService } from "../../../services/packageService";
 import { couponService } from "../../../services/couponService";
+import { reviewService } from "../../../services/reviewService";
+import { getHotelCategoryLabel, normalizeDisplayCopy } from "../../../constants/brand";
 import SeoHead from "../../../seo/SeoHead";
-import { breadcrumbSchema, packageProductSchema } from "../../../seo/schema";
+import { breadcrumbSchema, faqSchema, packageProductSchema } from "../../../seo/schema";
 import "./PackageDetailsPage.css";
 
 function safeArray(value) {
@@ -52,6 +58,11 @@ function safeItinerary(value) {
   }
 }
 
+function safeFaqs(value) {
+  const list = safeItinerary(value);
+  return list.filter((item) => item && item.question && item.answer);
+}
+
 function buildGalleryImages(pkg) {
   const rawImages = [
     ...safeArray(pkg.images),
@@ -60,7 +71,7 @@ function buildGalleryImages(pkg) {
     pkg.image,
   ].filter(Boolean);
 
-  return [...new Set(rawImages)].slice(0, 4);
+  return [...new Set(rawImages)].slice(0, 8);
 }
 
 function splitPackageTypes(value) {
@@ -125,7 +136,11 @@ export default function PackageDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openDay, setOpenDay] = useState(0);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [quoteOpen, setQuoteOpen] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [relatedTrips, setRelatedTrips] = useState([]);
+  const [reviews, setReviews] = useState([]);
 
   const [couponAvailable, setCouponAvailable] = useState(false);
   const [couponCode, setCouponCode] = useState("");
@@ -135,6 +150,7 @@ export default function PackageDetailsPage() {
 
   useEffect(() => {
     setLoading(true);
+    setActivePhotoIndex(0);
     packageService
       .getById(id)
       .then(setPkg)
@@ -147,12 +163,35 @@ export default function PackageDetailsPage() {
     setCouponCode("");
     setCouponError("");
     setAppliedCoupon(null);
+    setRelatedTrips([]);
+    setReviews([]);
     if (!pkg?.id) return;
+
     couponService
       .checkAvailability(pkg.id)
       .then((res) => setCouponAvailable(Boolean(res?.available)))
       .catch(() => setCouponAvailable(false));
-  }, [pkg?.id]);
+
+    reviewService
+      .listByPackage(pkg.id)
+      .then((res) => {
+        const list = Array.isArray(res) ? res : Array.isArray(res?.reviews) ? res.reviews : [];
+        setReviews(list);
+      })
+      .catch(() => setReviews([]));
+
+    if (pkg.destination || pkg.destination_name) {
+      packageService
+        .listPaginated({ destination: pkg.destination_name || pkg.destination }, 1, 6)
+        .then(({ data }) => {
+          const others = (Array.isArray(data) ? data : [])
+            .filter((item) => item.id !== pkg.id)
+            .slice(0, 3);
+          setRelatedTrips(others);
+        })
+        .catch(() => setRelatedTrips([]));
+    }
+  }, [pkg?.id, pkg?.destination, pkg?.destination_name]);
 
   const handleApplyCoupon = async () => {
     if (!couponCode.trim() || !pkg?.id) return;
@@ -200,10 +239,13 @@ export default function PackageDetailsPage() {
     );
   }
 
-  const inclusions = safeArray(pkg.inclusions);
-  const exclusions = safeArray(pkg.exclusions);
+  const inclusions = safeArray(pkg.inclusions).map(normalizeDisplayCopy);
+  const exclusions = safeArray(pkg.exclusions).map(normalizeDisplayCopy);
   const itinerary = safeItinerary(pkg.itinerary);
+  const faqs = safeFaqs(pkg.faqs);
   const galleryImages = buildGalleryImages(pkg);
+  const displayTitle = normalizeDisplayCopy(pkg.title || "");
+  const hotelCategoryLabel = getHotelCategoryLabel(pkg, itinerary);
   const packageTypes = splitPackageTypes(pkg.package_type);
   const hasDiscount = Number(pkg.discount) > 0;
   const preCouponPrice = hasDiscount
@@ -215,35 +257,43 @@ export default function PackageDetailsPage() {
   const quoteHasSavings = (hasDiscount || Boolean(appliedCoupon)) && quoteOriginalValue > finalPrice;
   const packageSummary = {
     image: galleryImages[0] ? uploadUrl(galleryImages[0]) : "",
-    title: pkg.title,
+    title: displayTitle,
     price: formatPrice(finalPrice),
     originalPrice: quoteHasSavings ? formatPrice(quoteOriginalValue) : null,
     savingsLabel: quoteHasSavings ? `SAVE ${formatPrice(quoteOriginalValue - finalPrice)}` : null,
   };
 
+  const faqJsonLd = faqs.length
+    ? faqSchema(faqs.map((item) => [item.question, item.answer]))
+    : null;
 
+  const pageUrl = typeof window !== "undefined" ? window.location.href : `https://www.citraveller.com/package/${pkg.slug || slug}`;
   const whatsappMessage = encodeURIComponent(
-    `Hi! I'm interested in the package: "${pkg.title}" (${pkg.days}D/${pkg.nights}N). Please share details.`
+    `Hi! I'm interested in the package: "${displayTitle}" (${pkg.days}D/${pkg.nights}N). Page: ${pageUrl}`
   );
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappMessage}`;
+  const primaryGallerySlice = galleryImages.slice(0, 4);
+  const activeHeroImage = galleryImages[activePhotoIndex] || galleryImages[0];
 
   return (
     <div className="pd-root">
       <SeoHead
-        title={`${pkg.title} Tour Package`}
-        description={pkg.description || `Book ${pkg.title} with CITraveller. Get custom itinerary, hotels, transfers and expert travel support.`}
+        title={`${displayTitle} Tour Package`}
+        description={pkg.description || `Book ${displayTitle} with CITraveller. Get custom itinerary, hotels, transfers and expert travel support.`}
         path={`/package/${pkg.slug || slug}`}
         image={galleryImages[0] ? uploadUrl(galleryImages[0]) : undefined}
+        imageAlt={`${displayTitle} — CITraveller`}
         schema={[
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "Tours", path: "/tours" },
-            { name: pkg.title, path: `/package/${pkg.slug || slug}` },
+            { name: displayTitle, path: `/package/${pkg.slug || slug}` },
           ]),
           packageProductSchema(
-            { ...pkg, images: galleryImages.map(uploadUrl) },
+            { ...pkg, title: displayTitle, images: galleryImages.map(uploadUrl) },
             `/package/${pkg.slug || slug}`
           ),
+          faqJsonLd,
         ]}
       />
       <Section variant="white" className="pd-hero-section">
@@ -251,30 +301,68 @@ export default function PackageDetailsPage() {
           <ArrowLeft size={16} /> Back
         </button>
 
-        <div className={`pd-gallery pd-gallery-count-${Math.min(galleryImages.length, 4)}`}>
-          {galleryImages.length ? (
-            galleryImages.map((image, index) => (
-              <div
-                className={index === 0 ? "pd-gallery-main" : "pd-gallery-thumb"}
-                key={`${image}-${index}`}
-              >
-                <img
-                  src={uploadUrl(image)}
-                  alt={`${pkg.title} - photo ${index + 1}`}
-                  width={index === 0 ? "800" : "200"}
-                  height={index === 0 ? "500" : "140"}
-                  loading={index === 0 ? "eager" : "lazy"}
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                  decoding="async"
-                />
-               </div>
-            ))
+        <div className={`pd-gallery pd-gallery-count-${Math.min(primaryGallerySlice.length, 4)}`}>
+          {primaryGallerySlice.length ? (
+            primaryGallerySlice.map((image, index) => {
+              const src = index === 0 ? activeHeroImage : image;
+              return (
+                <div
+                  className={index === 0 ? "pd-gallery-main" : "pd-gallery-thumb"}
+                  key={`${image}-${index}`}
+                >
+                  {index === 0 ? (
+                    <img
+                      src={uploadUrl(src)}
+                      alt={`${displayTitle} - photo ${activePhotoIndex + 1}`}
+                      width="800"
+                      height="500"
+                      loading="eager"
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      className="pd-gallery-thumb-btn"
+                      onClick={() => setActivePhotoIndex(index)}
+                      aria-label={`View photo ${index + 1} of ${displayTitle}`}
+                    >
+                      <img
+                        src={uploadUrl(image)}
+                        alt={`${displayTitle} - photo ${index + 1}`}
+                        width="200"
+                        height="140"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </button>
+                  )}
+                </div>
+              );
+            })
           ) : (
             <div className="pd-image-fallback pd-gallery-empty">
               <MapPin size={42} />
             </div>
           )}
         </div>
+
+        {galleryImages.length > 1 ? (
+          <div className="pd-gallery-extra-strip" role="list" aria-label="Package photo gallery thumbnails">
+            {galleryImages.map((image, index) => (
+              <button
+                key={`strip-${image}-${index}`}
+                type="button"
+                className={`pd-gallery-extra-thumb${activePhotoIndex === index ? " is-active" : ""}`}
+                onClick={() => setActivePhotoIndex(index)}
+                aria-label={`Select photo ${index + 1}`}
+                aria-pressed={activePhotoIndex === index}
+              >
+                <img src={uploadUrl(image)} alt="" width="88" height="60" loading="lazy" decoding="async" />
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         <div className="pd-hero-summary">
           <div className="pd-hero-copy">
@@ -286,14 +374,33 @@ export default function PackageDetailsPage() {
                 </span>
               ))}
             </div>
-            <h1>{pkg.title}</h1>
+            <h1>{displayTitle}</h1>
             <div className="pd-hero-meta">
               {pkg.destination ? (
                 <span>
-                  <MapPin size={16} /> {pkg.destination}
+                  <MapPin size={16} /> {normalizeDisplayCopy(pkg.destination)}
                 </span>
               ) : null}
-              {pkg.hotel_rating > 0 ? <StarRating value={pkg.hotel_rating} /> : null}
+              {Number(pkg.review_count) > 0 && Number(pkg.calculated_rating) > 0 ? (
+                <StarRating value={pkg.calculated_rating} />
+              ) : null}
+            </div>
+
+            {/* Above-the-fold mobile price + CTA bar */}
+            <div className="pd-mobile-above-fold-cta">
+              <div className="pd-mobile-price-row">
+                {quoteHasSavings ? <del>{formatPrice(quoteOriginalValue)}</del> : null}
+                <strong>{formatPrice(finalPrice)}</strong>
+                <span>per person</span>
+              </div>
+              <div className="pd-mobile-cta-btns">
+                <Button onClick={() => setQuoteOpen(true)} style={{ minHeight: "48px" }}>
+                  Get Quote
+                </Button>
+                <Button variant="secondary" onClick={() => setPdfOpen(true)} style={{ minHeight: "48px" }}>
+                  <Download size={16} /> PDF Itinerary
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -306,12 +413,12 @@ export default function PackageDetailsPage() {
             <InfoItem
               icon={Users}
               label="Travellers"
-              value={pkg.max_travelers ? `Up to ${pkg.max_travelers}` : ""}
+              value={pkg.max_travelers ? `Up to ${pkg.max_travelers}` : "Flexible"}
             />
             <InfoItem
               icon={Hotel}
-              label="Hotel Rating"
-              value={pkg.hotel_rating > 0 ? `${parseFloat(pkg.hotel_rating).toFixed(1)} star` : ""}
+              label="Stay Category"
+              value={hotelCategoryLabel}
             />
           </div>
         </div>
@@ -357,14 +464,15 @@ export default function PackageDetailsPage() {
                             className={`pd-day-toggle${isOpen ? " is-open" : ""}`}
                             type="button"
                             onClick={() => setOpenDay(isOpen ? -1 : index)}
+                            aria-expanded={isOpen}
                           >
                             <div className="pd-day-toggle-inner">
                               <span className="pd-day-number">Day {dayNumber}</span>
                               <span className="pd-day-heading">
-                                <strong>{day.title || `Day ${dayNumber}`}</strong>
+                                <strong>{normalizeDisplayCopy(day.title || `Day ${dayNumber}`)}</strong>
                                 {day.location ? (
                                   <span className="pd-day-location">
-                                    <MapPin size={12} /> {day.location}
+                                    <MapPin size={12} /> {normalizeDisplayCopy(day.location)}
                                   </span>
                                 ) : null}
                               </span>
@@ -456,6 +564,72 @@ export default function PackageDetailsPage() {
                 </div>
               </section>
             ) : null}
+
+            {/* Cancellation & Refund Policy Box */}
+            <section className="pd-panel premium-card pd-policy-box" aria-labelledby="pd-policy-heading">
+              <div className="pd-policy-head">
+                <ShieldCheck size={20} color="#d97706" aria-hidden="true" />
+                <h2 id="pd-policy-heading">Cancellation &amp; Refund Policy</h2>
+              </div>
+              <p className="pd-policy-text">
+                {pkg.cancellation_policy ||
+                  pkg.refund_policy ||
+                  "Flexible customization and transparent booking terms. Exact cancellation slabs depend on airline, hotel, and seasonal rules and are shared in writing with your final quote before you pay."}
+              </p>
+              <Link to="/terms-and-conditions" className="pd-policy-link">
+                Read full Cancellation &amp; Refund Terms →
+              </Link>
+            </section>
+
+            {/* Data-driven FAQ Accordion (hides gracefully if empty) */}
+            {faqs.length > 0 ? (
+              <section className="pd-panel premium-card" aria-labelledby="pd-faq-heading">
+                <h2 id="pd-faq-heading" style={{ marginTop: 0 }}>Frequently Asked Questions</h2>
+                <div className="pd-faq-list">
+                  {faqs.map((faq, idx) => (
+                    <details className="pd-faq-item" key={`${faq.question}-${idx}`}>
+                      <summary>{faq.question}</summary>
+                      <p>{faq.answer}</p>
+                    </details>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Real-data-only Reviews Section (hides gracefully when 0 verified reviews exist) */}
+            <PackageReviewsSection reviews={reviews} />
+
+            {/* Related Trips Section (hides gracefully if empty) */}
+            {relatedTrips.length > 0 ? (
+              <section className="pd-panel premium-card" aria-labelledby="pd-related-heading">
+                <h2 id="pd-related-heading" style={{ marginTop: 0 }}>Related Trips</h2>
+                <div className="pd-related-grid">
+                  {relatedTrips.map((rel) => {
+                    const relImg = uploadUrl(rel.image);
+                    const relMrp = Number(rel.price || 0);
+                    const relFinal = Number(rel.discount) > 0
+                      ? Math.round(relMrp * (1 - Number(rel.discount) / 100))
+                      : relMrp;
+                    return (
+                      <Link key={rel.id} to={`/package/${rel.slug || rel.id}`} className="pd-related-card">
+                        {relImg ? (
+                          <img src={relImg} alt={normalizeDisplayCopy(rel.title)} width="320" height="150" loading="lazy" decoding="async" />
+                        ) : null}
+                        <div className="pd-related-card-body">
+                          <strong>{normalizeDisplayCopy(rel.title)}</strong>
+                          <span className="pd-related-card-meta">
+                            {rel.days}D / {rel.nights}N · {normalizeDisplayCopy(rel.destination_name || rel.destination || "")}
+                          </span>
+                          {relFinal > 0 ? (
+                            <span className="pd-related-card-price">{formatPrice(relFinal)} / person</span>
+                          ) : null}
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
           </article>
 
           <aside className="pd-side-stack">
@@ -469,7 +643,7 @@ export default function PackageDetailsPage() {
               <span>per person</span>
 
               <div className="pd-quote-actions">
-                <Button onClick={() => setQuoteOpen(true)} fullWidth>
+                <Button onClick={() => setQuoteOpen(true)} fullWidth style={{ minHeight: "48px" }}>
                   Get Quote
                 </Button>
                 <Button
@@ -479,8 +653,18 @@ export default function PackageDetailsPage() {
                   rel="noreferrer"
                   variant="secondary"
                   fullWidth
+                  style={{ minHeight: "48px" }}
                 >
                   <Phone size={16} /> WhatsApp
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  fullWidth
+                  onClick={() => setPdfOpen(true)}
+                  style={{ minHeight: "48px" }}
+                >
+                  <Download size={16} /> Download Itinerary (PDF)
                 </Button>
               </div>
 
@@ -492,7 +676,7 @@ export default function PackageDetailsPage() {
                         <Tag size={14} /> Code <strong>{appliedCoupon.code}</strong> applied — you saved{" "}
                         {formatPrice(appliedCoupon.discount_amount)}
                       </span>
-                      <button type="button" onClick={handleRemoveCoupon} className="pd-coupon-remove">
+                      <button type="button" onClick={handleRemoveCoupon} className="pd-coupon-remove" aria-label="Remove coupon">
                         <X size={14} />
                       </button>
                     </div>
@@ -501,6 +685,7 @@ export default function PackageDetailsPage() {
                       <div className="pd-coupon-row">
                         <input
                           type="text"
+                          aria-label="Coupon code"
                           value={couponCode}
                           onChange={(e) => {
                             setCouponCode(e.target.value.toUpperCase());
@@ -532,19 +717,51 @@ export default function PackageDetailsPage() {
         </div>
       </Section>
 
+      {/* Sticky Mobile Bottom Bar (>=48px tap targets, safe-area aware) */}
+      <div className="pd-sticky-mobile-bar" role="complementary" aria-label="Quick package actions">
+        <div className="pd-sticky-price">
+          <strong>{formatPrice(finalPrice)}</strong>
+          <span>per person</span>
+        </div>
+        <div className="pd-sticky-actions">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pd-sticky-wa"
+            aria-label={`WhatsApp about ${displayTitle}`}
+          >
+            <Phone size={18} aria-hidden="true" />
+          </a>
+          <Button className="pd-sticky-quote-btn" onClick={() => setQuoteOpen(true)}>
+            Get Quote
+          </Button>
+        </div>
+      </div>
+
       <QuoteModal
         open={quoteOpen}
         packageSummary={packageSummary}
         onClose={() => setQuoteOpen(false)}
       >
         <PackageQuoteForm
-          packageName={pkg.title}
+          packageName={displayTitle}
           packageId={pkg.id}
           destination={pkg.destination}
           onClose={() => setQuoteOpen(false)}
           couponCode={appliedCoupon?.code || ""}
         />
       </QuoteModal>
+
+      <PackagePdfDownloadModal
+        open={pdfOpen}
+        onClose={() => setPdfOpen(false)}
+        pkg={{ ...pkg, title: displayTitle }}
+        itinerary={itinerary}
+        inclusions={inclusions}
+        exclusions={exclusions}
+        finalPrice={finalPrice}
+      />
     </div>
   );
 }

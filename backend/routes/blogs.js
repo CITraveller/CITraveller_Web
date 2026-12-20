@@ -2,13 +2,16 @@ import express from "express";
 import pool from "../config/db.js";
 import { requireAdmin } from "../middleware/auth.js";
 import logger from "../utils/logger.js";
+import { slugify } from "../utils/slug.js";
+import { ensureUniqueSlug } from "../utils/uniqueSlug.js";
 
 const router = express.Router();
+const LEGACY_TS_SUFFIX = /-(\d{10,14})$/;
 
 // ── GET /api/blogs  [PUBLIC] ──────────────────────────────────────────────────
 router.get("/", async (req, res) => {
   try {
-    const { category, status, search } = req.query;
+    const { category, search } = req.query;
     let query = `SELECT id, title, description, category, tags, author, read_time, status, image, created_at, updated_at, slug FROM blogs`;
     const params = [];
     const conditions = [];
@@ -74,7 +77,20 @@ router.get("/:slug", async (req, res) => {
     const query = isNumeric
       ? "SELECT * FROM blogs WHERE id = $1 AND status = 'published'"
       : "SELECT * FROM blogs WHERE slug = $1 AND status = 'published'";
-    const result = await pool.query(query, [slug]);
+    let result = await pool.query(query, [slug]);
+
+    // Legacy unix-timestamp slug redirect support (e.g. my-post-1782561522747 -> my-post)
+    if (!result.rows.length && !isNumeric && LEGACY_TS_SUFFIX.test(slug)) {
+      const cleanSlug = slug.replace(LEGACY_TS_SUFFIX, "");
+      const fallback = await pool.query(
+        "SELECT * FROM blogs WHERE slug = $1 AND status = 'published'",
+        [cleanSlug]
+      );
+      if (fallback.rows.length) {
+        return res.json({ success: true, blog: fallback.rows[0], redirectSlug: fallback.rows[0].slug });
+      }
+    }
+
     if (!result.rows.length) return res.status(404).json({ success: false, message: "Blog not found." });
     res.json({ success: true, blog: result.rows[0] });
   } catch (err) {
@@ -89,11 +105,12 @@ router.post("/", requireAdmin, async (req, res) => {
     const { title, content, image, description, category, tags, author, read_time, status } = req.body;
     if (!title?.trim()) return res.status(400).json({ success: false, message: "Title is required." });
 
-    const baseSlug = title.trim().toLowerCase().replace(/[^a-z0-9\s-]/g, "").replace(/\s+/g, "-");
+    const baseSlug = slugify(title.trim()) || "travel-blog";
+    const cleanSlug = await ensureUniqueSlug("blogs", baseSlug);
     const result = await pool.query(
       `INSERT INTO blogs (title, content, image, description, category, tags, author, read_time, status, slug)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING id, slug`,
-      [title.trim(), content || "", image || "", description || "", category || "", tags || "", author || "", read_time || "", status || "published", baseSlug + "-" + Date.now()]
+      [title.trim(), content || "", image || "", description || "", category || "", tags || "", author || "", read_time || "", status || "published", cleanSlug]
     );
     res.status(201).json({ success: true, id: result.rows[0].id, slug: result.rows[0].slug });
   } catch (err) {

@@ -4,11 +4,17 @@ import { API_BASE_URL } from "../app/config";
  * Build the full URL for a backend-uploaded image.
  * Returns an empty string if no filename is given so <img src=""> is avoided.
  */
+function normalizeHost(url) {
+  return String(url).replace(/^https?:\/\/citraveller\.com(?=\/|$)/i, "https://www.citraveller.com");
+}
+
 export function uploadUrl(filename) {
   if (!filename) return "";
-  if (/^https?:\/\//i.test(filename)) return filename;
-  if (filename.startsWith("/uploads/")) return `${API_BASE_URL}${filename}`;
-  return `${API_BASE_URL}/uploads/${filename}`;
+  if (/^data:/i.test(filename)) return filename;
+  if (/^https?:\/\//i.test(filename)) return normalizeHost(filename);
+  const base = normalizeHost(API_BASE_URL || "");
+  if (filename.startsWith("/uploads/")) return `${base}${filename}`;
+  return `${base}/uploads/${filename}`;
 }
 
 /**

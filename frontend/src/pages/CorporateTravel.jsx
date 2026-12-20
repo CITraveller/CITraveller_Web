@@ -40,6 +40,8 @@ import { uploadUrl } from "../utils/imageUrl";
 import Button from "../components/ui/Button";
 import { useDomesticDestinations } from "../hooks/useDomesticDestinations";
 import { useInternationalDestinations } from "../hooks/useInternationalDestinations";
+import SeoHead from "../seo/SeoHead";
+import { breadcrumbSchema } from "../seo/schema";
 
 // ---------------------------------------------------------------------------
 // Content data — lifted straight from the corporate-travel copy doc.
@@ -341,6 +343,18 @@ function CorporateTravel() {
 
   return (
     <div className="corp-travel-page">
+      <SeoHead
+        title="Corporate Travel & MICE Solutions — Team Outings & Offsites"
+        description="End-to-end corporate travel, MICE events, team outings, and incentive trips across India and abroad managed by CITraveller."
+        path="/corporate-travel"
+        imageAlt="CITraveller Corporate Travel and MICE Solutions"
+        schema={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Corporate Travel", path: "/corporate-travel" },
+          ]),
+        ]}
+      />
       {/* ---------------- Hero ---------------- */}
       <section
         className="seo-hero seo-hero-compact"

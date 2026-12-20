@@ -1,33 +1,22 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admindashboard
+Disallow: /api/
 
-# Block admin panel from crawlers
-Disallow: /admin/
-Disallow: /admindashboard/
-Disallow: /admin/login
-Disallow: /admin/packages
-Disallow: /admin/add-package
-Disallow: /admin/edit-package/
-
-# Allow important crawlable content
+User-agent: GPTBot
 Allow: /
-Allow: /tours
-Allow: /destinations/
-Allow: /destination/
-Allow: /package/
-Allow: /packages/
-Allow: /about
-Allow: /contact
-Allow: /blogs
-Allow: /blogs/
-Allow: /domestic-destinations
-Allow: /international-destinations
-Allow: /promos/
-Allow: /privacy-policy
-Allow: /terms-and-conditions
 
-# Sitemap location
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://www.citraveller.com/sitemap.xml
-
-# Crawl delay for bots that respect it
-Crawl-delay: 1

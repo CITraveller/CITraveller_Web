@@ -1,3 +1,5 @@
+import { normalizeDisplayCopy } from "../constants/brand";
+
 function parseArray(value) {
   if (!value) return [];
   if (Array.isArray(value)) return value;
@@ -22,7 +24,8 @@ function cleanLocation(value) {
     .map((part) => part.trim())
     .filter(Boolean);
 
-  return routeParts.length ? routeParts[routeParts.length - 1] : text;
+  const chosen = routeParts.length ? routeParts[routeParts.length - 1] : text;
+  return normalizeDisplayCopy(chosen);
 }
 
 function dayStayLocation(day) {

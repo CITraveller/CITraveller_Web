@@ -1,4 +1,5 @@
 function Heading({
+  as = "h2",
   eyebrow,
   title,
   subtitle,
@@ -7,10 +8,12 @@ function Heading({
   className = "",
   children,
 }) {
+  const Tag = as;
+  const cleanTitle = typeof title === "string" ? title.trim() : title;
   return (
     <div className={`ds-heading ds-heading-${align} ${light ? "ds-heading-light" : ""} ${className}`.trim()}>
       {eyebrow ? <span className="ds-eyebrow">{eyebrow}</span> : null}
-      {title ? <h2>{title}</h2> : children}
+      {cleanTitle ? <Tag>{cleanTitle}</Tag> : children}
       {subtitle ? <p>{subtitle}</p> : null}
     </div>
   );

@@ -605,10 +605,10 @@ function Home() {
         title="Customized Tour Packages India and International Holidays"
         description="Explore customized domestic and international tour packages with flexible itineraries, expert planning, transparent pricing and WhatsApp-first travel support."
         path="/"
+        imageAlt="CITraveller — Customized India and International Tour Packages"
         robots="index, follow, max-image-preview:large"
         schema={[
           breadcrumbSchema([{ name: "Home", path: "/" }]),
-          reviewSchema(),
           websiteSchema(),
           localBusinessSchema(),
         ]}
@@ -645,9 +645,6 @@ function Home() {
       {/* ── Explore Tours by Category ── */}
       {/* ── Honeymoon Highlight (below Categories) ── */}
       <HoneymoonHighlight />
-
-      {/* ── All Featured Tours (existing tab-filtered section) ── */}
-      <div style={{display:"none"}} aria-hidden="true"><FeaturedTours /></div>
 
       <TestimonialsSection />
       <SeoTravelSection />

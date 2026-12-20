@@ -7,11 +7,15 @@ import {
 import Section from "../components/ui/Section";
 import Heading from "../components/ui/Heading";
 import Button from "../components/ui/Button";
+import SeoHead from "../seo/SeoHead";
+import { breadcrumbSchema } from "../seo/schema";
+import { BRAND_FACTS } from "../constants/brand";
 
+// TODO(owner-confirm): Verify "5000+ Happy Travelers" and "200+ Destinations" in docs/open-questions.md
 const stats = [
   { value: "5000+", label: "Happy Travelers", icon: Users },
   { value: "200+", label: "Destinations", icon: MapPin },
-  { value: "10+", label: "Years Experience", icon: Award },
+  { value: BRAND_FACTS.yearsExperience, label: "Years Experience", icon: Award },
   { value: "24×7", label: "Customer Support", icon: Headphones },
 ];
 
@@ -60,6 +64,18 @@ function SectionLabel({ children }) {
 export default function AboutUs() {
   return (
     <div style={{ background: "#fff" }}>
+      <SeoHead
+        title="About CITraveller — Customized India & International Holidays"
+        description="Learn about CITraveller's customized domestic and international travel planning, transparent pricing, curated stays, and dedicated 24x7 support."
+        path="/about"
+        imageAlt="About CITraveller Travel Experts"
+        schema={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "About Us", path: "/about" },
+          ]),
+        ]}
+      />
 
       {/* ── HERO ── */}
       <section className="about-hero">

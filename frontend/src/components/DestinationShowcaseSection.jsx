@@ -91,7 +91,7 @@ export default function DestinationShowcaseSection({ config, destinations = [], 
                 return (
                   <Link
                     key={dest.id}
-                    to={`/destination/${dest.slug || dest.id}`}
+                    to={`/destinations/${dest.slug || dest.id}`}
                     className="destination-showcase-card"
                     aria-label={`View ${dest.name} tour packages`}
                   >

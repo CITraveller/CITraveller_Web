@@ -15,8 +15,17 @@ function escapeXml(value = "") {
 }
 
 function absolute(path) {
-  if (/^https?:\/\//i.test(path)) return path;
+  if (/^https?:\/\//i.test(path)) {
+    return path.replace(/^https?:\/\/citraveller\.com/i, SITE_URL);
+  }
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+function safeImageUrl(value) {
+  if (!value || /^data:/i.test(value)) return undefined;
+  if (/^https?:\/\//i.test(value)) return absolute(value);
+  if (value.startsWith("/uploads/")) return absolute(value);
+  return absolute(`/uploads/${value}`);
 }
 
 function urlSet(rows) {
@@ -48,7 +57,28 @@ async function getPackageRows() {
       lastmod: (row.created_at || new Date()).toISOString().slice(0, 10),
       changefreq: "weekly",
       priority: "0.78",
-      image: row.image ? absolute(`/uploads/${row.image}`) : undefined,
+      image: safeImageUrl(row.image),
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function getDestinationRows() {
+  try {
+    const result = await pool.query(
+      `SELECT slug, image_url, created_at
+       FROM destinations
+       WHERE slug IS NOT NULL AND slug <> ''
+       ORDER BY id ASC
+       LIMIT 1000`
+    );
+    return result.rows.map((row) => ({
+      path: `/destinations/${row.slug}`,
+      lastmod: (row.created_at || new Date()).toISOString().slice(0, 10),
+      changefreq: "weekly",
+      priority: "0.85",
+      image: safeImageUrl(row.image_url),
     }));
   } catch {
     return [];
@@ -69,15 +99,11 @@ async function getBlogRows() {
       lastmod: (row.updated_at || row.created_at || new Date()).toISOString().slice(0, 10),
       changefreq: "monthly",
       priority: "0.72",
-      image: row.image || undefined,
+      image: safeImageUrl(row.image),
     }));
   } catch {
     return [];
   }
-}
-
-async function getSeoPageRows() {
-  return [];
 }
 
 async function getPromoRows() {
@@ -106,10 +132,22 @@ Disallow: /admin
 Disallow: /admindashboard
 Disallow: /api/
 
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: ${SITE_URL}/sitemap.xml
-Sitemap: ${SITE_URL}/sitemap-destinations.xml
-Sitemap: ${SITE_URL}/sitemap-blogs.xml
-Sitemap: ${SITE_URL}/sitemap-images.xml
 `);
 });
 
@@ -124,10 +162,10 @@ router.get("/sitemap.xml", (_req, res) => {
 });
 
 router.get("/sitemap-destinations.xml", async (_req, res) => {
-  const rows = await getSeoPageRows();
-  const seen = new Set();
+  const destRows = await getDestinationRows();
   const promoRows = await getPromoRows();
-  const merged = [...rows, ...promoRows, ...staticSeoRoutes, ...staticBlogRoutes].filter((row) => {
+  const seen = new Set();
+  const merged = [...staticSeoRoutes, ...destRows, ...promoRows, ...staticBlogRoutes].filter((row) => {
     if (seen.has(row.path)) return false;
     seen.add(row.path);
     return true;
@@ -146,10 +184,12 @@ router.get("/sitemap-blogs.xml", async (_req, res) => {
 });
 
 router.get("/sitemap-images.xml", async (_req, res) => {
-  const packageRows = await getPackageRows();
-  const blogRows = await getBlogRows();
-  const seoRows = await getSeoPageRows();
-  const rows = [...seoRows, ...staticSeoRoutes, ...packageRows, ...blogRows].filter((row) => row.image);
+  const [destRows, packageRows, blogRows] = await Promise.all([
+    getDestinationRows(),
+    getPackageRows(),
+    getBlogRows(),
+  ]);
+  const rows = [...destRows, ...packageRows, ...blogRows].filter((row) => row.image);
   res.type("application/xml").send(urlSet(rows));
 });
 

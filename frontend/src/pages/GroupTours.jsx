@@ -16,6 +16,8 @@ import PackageCarouselCard from "../components/packages/PackageCarouselCard";
 import QuoteModal from "../components/QuoteModal";
 import PackageQuoteForm from "../components/PackageQuoteForm";
 import { getPackageQuoteSummary } from "../utils/packagePricing";
+import SeoHead from "../seo/SeoHead";
+import { breadcrumbSchema } from "../seo/schema";
 
 // ---------------------------------------------------------------------------
 // Live data: packages tagged with "group_tours_domestic" / "group_tours_international"
@@ -92,6 +94,18 @@ function GroupTours() {
 
   return (
     <div className="group-tours-page">
+      <SeoHead
+        title="Group Tours & Fixed Departures — India & International"
+        description="Join curated domestic and international group tours with experienced tour leaders, handpicked stays, and transparent pricing from CITraveller."
+        path="/group-tours"
+        imageAlt="CITraveller Group Tours and Fixed Departures"
+        schema={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Group Tours", path: "/group-tours" },
+          ]),
+        ]}
+      />
       {/* ---------------- Hero ---------------- */}
       <section className="seo-hero seo-hero-compact">
         <img src={groupToursHero} alt="Group of travelers on a tour" />

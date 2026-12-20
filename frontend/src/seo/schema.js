@@ -1,8 +1,13 @@
-import { BRAND_NAME, DEFAULT_IMAGE, SITE_URL } from "./destinationClusters";
+import { BRAND_NAME, DEFAULT_IMAGE, SITE_URL } from "./destinationClusters.js";
+import { normalizeCanonicalUrl, truncateMetaDescription } from "./canonical.js";
 
 export function absoluteUrl(path = "/") {
-  if (/^https?:\/\//i.test(path)) return path;
-  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+  return normalizeCanonicalUrl(path, "/");
+}
+
+function defaultPriceValidUntil(daysAhead = 90) {
+  const date = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
+  return date.toISOString().slice(0, 10);
 }
 
 export function organizationSchema() {
@@ -11,7 +16,7 @@ export function organizationSchema() {
     "@type": "TravelAgency",
     "@id": `${SITE_URL}/#organization`,
     name: BRAND_NAME,
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     logo: `${SITE_URL}/favicon.png`,
     telephone: "+917030306620",
     email: "info@citraveller.com",
@@ -23,7 +28,7 @@ export function organizationSchema() {
     },
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
       opens: "09:00",
       closes: "20:00",
     },
@@ -35,29 +40,34 @@ export function organizationSchema() {
   };
 }
 
-export function breadcrumbSchema(items) {
+export function breadcrumbSchema(items = []) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: items.map((item, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      name: item.name,
+      name: String(item.name || "").trim(),
       item: absoluteUrl(item.path),
     })),
   };
 }
 
 export function faqSchema(faqs = []) {
+  const validFaqs = (Array.isArray(faqs) ? faqs : []).filter(
+    (entry) => Array.isArray(entry) && entry[0] && entry[1]
+  );
+  if (!validFaqs.length) return null;
+
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: faqs.map(([question, answer]) => ({
+    mainEntity: validFaqs.map(([question, answer]) => ({
       "@type": "Question",
-      name: question,
+      name: String(question).trim(),
       acceptedAnswer: {
         "@type": "Answer",
-        text: answer,
+        text: String(answer).trim(),
       },
     })),
   };
@@ -82,7 +92,7 @@ export function destinationTourPackageSchema(destination) {
     touristType: ["Couples", "Families", "Groups", "Honeymoon Travellers"],
     itinerary: {
       "@type": "ItemList",
-      itemListElement: destination.highlights.map((highlight, index) => ({
+      itemListElement: (destination.highlights || []).map((highlight, index) => ({
         "@type": "ListItem",
         position: index + 1,
         name: highlight,
@@ -91,32 +101,41 @@ export function destinationTourPackageSchema(destination) {
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
-      price: destination.startingPrice.replace(/[^0-9]/g, ""),
+      price: String(destination.startingPrice || "").replace(/[^0-9]/g, "") || undefined,
       availability: "https://schema.org/InStock",
+      priceValidUntil: defaultPriceValidUntil(),
       url: absoluteUrl(destination.pillarPath),
     },
     provider: { "@id": `${SITE_URL}/#organization` },
   };
 }
 
-export function reviewSchema() {
+/**
+ * Only emit AggregateRating when real verified review data is passed in.
+ * Never emit hardcoded/fabricated ratings or review counts.
+ */
+export function reviewSchema(realRating = null) {
+  if (!realRating || !Number(realRating.ratingValue) || !Number(realRating.reviewCount)) {
+    return null;
+  }
   return {
     "@context": "https://schema.org",
     "@type": "AggregateRating",
-    ratingValue: "4.8",
-    reviewCount: "250",
+    ratingValue: Number(realRating.ratingValue).toFixed(1),
+    reviewCount: Number(realRating.reviewCount),
     bestRating: "5",
     itemReviewed: { "@id": `${SITE_URL}/#organization` },
   };
 }
 
-export function blogPostingSchema({ title, description, path, image, author = BRAND_NAME, datePublished }) {
+export function blogPostingSchema({ title, description, path, image, author = BRAND_NAME, datePublished, dateModified }) {
+  const validImage = image && !/^data:/i.test(image) ? image : DEFAULT_IMAGE;
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    headline: title,
-    description,
-    image: image || DEFAULT_IMAGE,
+    headline: String(title || "").trim(),
+    description: truncateMetaDescription(description, 155),
+    image: validImage,
     url: absoluteUrl(path),
     author: {
       "@type": "Organization",
@@ -124,35 +143,48 @@ export function blogPostingSchema({ title, description, path, image, author = BR
     },
     publisher: { "@id": `${SITE_URL}/#organization` },
     datePublished: datePublished || new Date().toISOString(),
-    dateModified: new Date().toISOString(),
+    dateModified: dateModified || datePublished || new Date().toISOString(),
     mainEntityOfPage: absoluteUrl(path),
   };
 }
 
 export function packageProductSchema(pkg, path) {
-  const price = Number(pkg.price || 0);
-  return {
+  const mrp = Number(pkg.price || 0);
+  const discount = Number(pkg.discount || 0);
+  const sellingPrice = discount > 0 && mrp > 0 ? Math.round(mrp * (1 - discount / 100)) : mrp;
+  const reviewCount = Number(pkg.review_count || 0);
+  const ratingValue = Number(pkg.calculated_rating || 0);
+  const rawImage = pkg.images?.[0] || pkg.image || DEFAULT_IMAGE;
+  const validImage = rawImage && !/^data:/i.test(rawImage) ? rawImage : DEFAULT_IMAGE;
+
+  const schema = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: pkg.title,
-    description: pkg.description,
-    image: pkg.images?.[0] || pkg.image || DEFAULT_IMAGE,
+    "@type": ["Product", "TouristTrip"],
+    name: String(pkg.title || "").trim(),
+    description: truncateMetaDescription(pkg.description, 260),
+    image: validImage,
     brand: { "@type": "Brand", name: BRAND_NAME },
+    provider: { "@id": `${SITE_URL}/#organization` },
     offers: {
       "@type": "Offer",
       priceCurrency: "INR",
-      price: price || undefined,
+      price: sellingPrice > 0 ? sellingPrice : undefined,
       availability: "https://schema.org/InStock",
+      priceValidUntil: pkg.valid_until || defaultPriceValidUntil(),
       url: absoluteUrl(path),
     },
-    aggregateRating: pkg.calculated_rating
-      ? {
-          "@type": "AggregateRating",
-          ratingValue: Number(pkg.calculated_rating).toFixed(1),
-          reviewCount: Number(pkg.review_count || 1),
-        }
-      : undefined,
   };
+
+  if (reviewCount > 0 && ratingValue > 0) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: ratingValue.toFixed(1),
+      reviewCount,
+      bestRating: "5",
+    };
+  }
+
+  return schema;
 }
 
 export function websiteSchema() {
@@ -161,7 +193,7 @@ export function websiteSchema() {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,
     name: BRAND_NAME,
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     potentialAction: {
       "@type": "SearchAction",
       target: {
@@ -173,13 +205,13 @@ export function websiteSchema() {
   };
 }
 
-export function localBusinessSchema() {
-  return {
+export function localBusinessSchema(realRating = null) {
+  const schema = {
     "@context": "https://schema.org",
     "@type": ["TravelAgency", "LocalBusiness"],
     "@id": `${SITE_URL}/#localbusiness`,
     name: BRAND_NAME,
-    url: SITE_URL,
+    url: `${SITE_URL}/`,
     image: `${SITE_URL}/og-hero.jpg`,
     logo: `${SITE_URL}/favicon.png`,
     telephone: "+917030306620",
@@ -202,15 +234,9 @@ export function localBusinessSchema() {
     },
     openingHoursSpecification: {
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
       opens: "09:00",
       closes: "20:00",
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.8",
-      reviewCount: "250",
-      bestRating: "5",
     },
     sameAs: [
       "https://www.facebook.com/CITraveller/",
@@ -218,4 +244,15 @@ export function localBusinessSchema() {
       "https://www.linkedin.com/company/celebrate-india-traveller",
     ],
   };
+
+  if (realRating && Number(realRating.ratingValue) > 0 && Number(realRating.reviewCount) > 0) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      ratingValue: Number(realRating.ratingValue).toFixed(1),
+      reviewCount: Number(realRating.reviewCount),
+      bestRating: "5",
+    };
+  }
+
+  return schema;
 }

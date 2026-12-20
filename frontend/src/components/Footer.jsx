@@ -38,6 +38,7 @@ function Footer() {
     <footer className="site-footer">
       <div className="container footer-newsletter">
         <div>
+          {/* TODO(owner-confirm): Verify "Up to 50% OFF!" claim vs live 5-15% discounts in docs/open-questions.md */}
           <h3>Unlock Exclusive Travel Deals - Up to 50% OFF!</h3>
           <p>Subscribe for handpicked deals, travel tips, and exclusive savings on top destinations.</p>
         </div>
