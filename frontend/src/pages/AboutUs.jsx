@@ -9,11 +9,13 @@ import Heading from "../components/ui/Heading";
 import Button from "../components/ui/Button";
 import SeoHead from "../seo/SeoHead";
 import { breadcrumbSchema } from "../seo/schema";
+import { BRAND_FACTS } from "../constants/brand";
 
+// TODO(owner-confirm): Verify "5000+ Happy Travelers" and "200+ Destinations" in docs/open-questions.md
 const stats = [
   { value: "5000+", label: "Happy Travelers", icon: Users },
   { value: "200+", label: "Destinations", icon: MapPin },
-  { value: "10+", label: "Years Experience", icon: Award },
+  { value: BRAND_FACTS.yearsExperience, label: "Years Experience", icon: Award },
   { value: "24×7", label: "Customer Support", icon: Headphones },
 ];
 

@@ -83,7 +83,10 @@ function PackageHorizontalCard({ pkg, index = 0, onGetQuote }) {
 
         <div className="pkg-bottom-icons">
           <span><FaCalendarAlt /> {pkg.days} days / {pkg.nights} nights</span>
-          <span><FaUserFriends /> Up to {pkg.max_travelers || "?"} travellers</span>
+          <span>
+            <FaUserFriends />{" "}
+            {pkg.max_travelers ? `Up to ${pkg.max_travelers} travellers` : "Flexible group size"}
+          </span>
           <span><FaMapMarkerAlt /> {destination}</span>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { FaStar } from "react-icons/fa";
 import { uploadUrl } from "../../utils/imageUrl";
 import { fallbackStaySummary, packageStaySummary } from "../../utils/staySummary";
+import { normalizeDisplayCopy } from "../../constants/brand";
 
 function uniquePackageImages(pkg) {
   return [
@@ -68,7 +69,7 @@ export default function PackageCarouselCard({ pkg, onGetQuote }) {
         <div className="pkg-carousel-card-title-row">
           <h3 className="pkg-carousel-card-title">
             <Link to={packageHref} style={{ color: "inherit", textDecoration: "none" }}>
-              {pkg.title}
+              {normalizeDisplayCopy(pkg.title)}
             </Link>
           </h3>
           {(days || nights) && (
