@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { FaStar } from "react-icons/fa";
 import { uploadUrl } from "../../utils/imageUrl";
 import { fallbackStaySummary, packageStaySummary } from "../../utils/staySummary";
@@ -18,7 +18,6 @@ function uniquePackageImages(pkg) {
  * All carousel cards are below the fold → always lazy-load.
  */
 export default function PackageCarouselCard({ pkg, onGetQuote }) {
-  const navigate = useNavigate();
   if (!pkg) return null;
 
   const price = parseInt(pkg.price, 10) || 0;
@@ -36,23 +35,26 @@ export default function PackageCarouselCard({ pkg, onGetQuote }) {
         ? parseFloat(pkg.hotel_rating).toFixed(1)
         : null;
 
-  const goToPackage = () => navigate(`/package/${pkg.slug || pkg.id}`);
+  const packageHref = `/package/${pkg.slug || pkg.id}`;
 
   return (
     <article className="pkg-carousel-card" role="listitem">
-      <div className="pkg-carousel-card-img" onClick={goToPackage}>
+      <Link to={packageHref} className="pkg-carousel-card-img" aria-label={pkg.title || "View tour package"}>
         <div className="pkg-carousel-card-img-track">
-          {images.map((image, index) => (
-            <img
-              key={`${image || "package"}-${index}`}
-              src={uploadUrl(image)}
-              alt={pkg.title || "Tour package"}
-              width="400"
-              height="260"
-              loading="lazy"
-              decoding="async"
-            />
-          ))}
+          {images.map((image, index) => {
+            const src = uploadUrl(image);
+            return src ? (
+              <img
+                key={`${image || "package"}-${index}`}
+                src={src}
+                alt={pkg.title || "Tour package"}
+                width="400"
+                height="260"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : null;
+          })}
         </div>
         {images.length > 1 && (
           <div className="pkg-carousel-card-dots" aria-hidden="true">
@@ -61,11 +63,13 @@ export default function PackageCarouselCard({ pkg, onGetQuote }) {
             ))}
           </div>
         )}
-      </div>
+      </Link>
       <div className="pkg-carousel-card-body">
         <div className="pkg-carousel-card-title-row">
-          <h3 className="pkg-carousel-card-title" onClick={goToPackage}>
-            {pkg.title}
+          <h3 className="pkg-carousel-card-title">
+            <Link to={packageHref} style={{ color: "inherit", textDecoration: "none" }}>
+              {pkg.title}
+            </Link>
           </h3>
           {(days || nights) && (
             <span className="pkg-carousel-card-duration-pill">

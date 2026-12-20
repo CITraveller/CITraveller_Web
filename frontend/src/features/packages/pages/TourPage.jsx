@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import Hero from "../../../components/Hero";
 import Filter from "../../../components/TourFilter";
 import PackageQuoteForm from "../../../components/PackageQuoteForm";
@@ -19,15 +20,16 @@ import { SITE_URL } from "../../../seo/destinationClusters";
 const PAGE_SIZE = 12;
 
 const Tour = () => {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [packages, setPackages]           = useState([]);
   const [pagination, setPagination]       = useState(null);
   const [page, setPage]                   = useState(1);
-  const [search, setSearch]               = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
-  const [minPrice, setMinPrice]           = useState("");
-  const [maxPrice, setMaxPrice]           = useState("");
-  const [selectedDuration, setSelectedDuration] = useState("");
-  const [selectedStyle, setSelectedStyle] = useState("");
+  const [search, setSearch]               = useState(() => searchParams.get("q") || searchParams.get("search") || "");
+  const [selectedCategory, setSelectedCategory] = useState(() => searchParams.get("destination") || "");
+  const [minPrice, setMinPrice]           = useState(() => searchParams.get("minPrice") || "");
+  const [maxPrice, setMaxPrice]           = useState(() => searchParams.get("maxPrice") || "");
+  const [selectedDuration, setSelectedDuration] = useState(() => searchParams.get("duration") || "");
+  const [selectedStyle, setSelectedStyle] = useState(() => searchParams.get("category") || searchParams.get("style") || "");
   const [showMobileFilter, setShowMobileFilter] = useState(false);
   const [inquiryPkg, setInquiryPkg]       = useState(null);
   const [categories, setCategories]       = useState([]);
@@ -37,6 +39,17 @@ const Tour = () => {
   const debouncedSearch   = useDebounce(search, 300);
   const debouncedMinPrice = useDebounce(minPrice, 300);
   const debouncedMaxPrice = useDebounce(maxPrice, 300);
+
+  // Sync external URL query param changes (e.g. navigating from homepage search or SearchAction)
+  useEffect(() => {
+    const qParam = searchParams.get("q") || searchParams.get("search") || "";
+    const destParam = searchParams.get("destination") || "";
+    const catParam = searchParams.get("category") || searchParams.get("style") || "";
+    if (qParam !== search) setSearch(qParam);
+    if (destParam !== selectedCategory) setSelectedCategory(destParam);
+    if (catParam !== selectedStyle) setSelectedStyle(catParam);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   useEffect(() => {
     categoryService
@@ -50,6 +63,17 @@ const Tour = () => {
 
   // Reset to page 1 whenever filters change
   useEffect(() => { setPage(1); }, [debouncedSearch, selectedCategory, debouncedMinPrice, debouncedMaxPrice, selectedDuration, selectedStyle]);
+
+  const handleResetAllFilters = useCallback(() => {
+    setSearch("");
+    setSelectedCategory("");
+    setSelectedDuration("");
+    setMinPrice("");
+    setMaxPrice("");
+    setSelectedStyle("");
+    setPage(1);
+    setSearchParams({}, { replace: true });
+  }, [setSearchParams]);
 
   useEffect(() => {
     let active = true;
@@ -93,10 +117,11 @@ const Tour = () => {
   return (
     <>
       <SeoHead
-        title="Tour Packages — Domestic &amp; International Holidays"
-        description="Browse all tour packages offered by CITraveller. Filter by destination, duration, price, and travel style to find your perfect trip."
+        title="Tour Packages — Domestic & International Holidays"
+        description="Browse all customized domestic and international tour packages from CITraveller. Filter by destination, duration, price, and travel style."
         path="/tours"
         image={`${SITE_URL}/og-hero.jpg`}
+        imageAlt="CITraveller Domestic and International Tour Packages"
         schema={[
           breadcrumbSchema([
             { name: "Home", path: "/" },
@@ -124,7 +149,7 @@ const Tour = () => {
           <div className="mobile-filter-drawer">
             <div className="mobile-filter-header">
               <strong>Filters</strong>
-              <button type="button" onClick={() => setShowMobileFilter(false)} className="icon-close-btn">
+              <button type="button" onClick={() => setShowMobileFilter(false)} className="icon-close-btn" aria-label="Close filters">
                 <FaTimes size={20} />
               </button>
             </div>
@@ -134,6 +159,7 @@ const Tour = () => {
               minPrice={minPrice} setMinPrice={setMinPrice}
               maxPrice={maxPrice} setMaxPrice={setMaxPrice}
               selectedStyle={selectedStyle} setSelectedStyle={setSelectedStyle}
+              onResetAll={handleResetAllFilters}
             />
           </div>
         </div>
@@ -147,12 +173,13 @@ const Tour = () => {
             minPrice={minPrice} setMinPrice={setMinPrice}
             maxPrice={maxPrice} setMaxPrice={setMaxPrice}
             selectedStyle={selectedStyle} setSelectedStyle={setSelectedStyle}
+            onResetAll={handleResetAllFilters}
           />
         </div>
 
         <div className="tour-content-area">
           <div className="listing-header">
-            <h2>Tours & Packages</h2>
+            <h1 style={{ fontSize: "clamp(24px, 3vw, 32px)", margin: 0 }}>Tours &amp; Packages</h1>
             {pagination && (
               <span style={{ fontSize: "14px", color: "#64748b", fontWeight: 500 }}>
                 {pagination.total} package{pagination.total !== 1 ? "s" : ""} found

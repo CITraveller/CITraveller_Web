@@ -20,6 +20,9 @@ export default function BlogDetail() {
       .then(r => r.json())
       .then(d => {
         if (d.success) {
+          if (d.redirectSlug && d.redirectSlug !== slug) {
+            navigate(`/blogs/${d.redirectSlug}`, { replace: true });
+          }
           setBlog(d.blog);
           // fetch related blogs same category
           apiFetch(`/api/blogs?category=${encodeURIComponent(d.blog.category)}`)
@@ -31,7 +34,7 @@ export default function BlogDetail() {
       })
       .catch(console.error)
       .finally(() => setLoading(false));
-  }, [slug]);
+  }, [slug, navigate]);
 
   const fmt = (d) => d ? new Date(d).toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric" }) : "";
 
@@ -65,6 +68,7 @@ export default function BlogDetail() {
         description={blog.description || `Read ${blog.title} by CITraveller with practical destination planning tips.`}
         path={`/blogs/${blog.slug}`}
         image={uploadUrl(blog.image) || blog.image}
+        imageAlt={blog.title}
         type="article"
         schema={[
           breadcrumbSchema([

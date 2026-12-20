@@ -379,7 +379,7 @@ export default function AddDestination({ mode = "create" }) {
                 excludeId={editId}
                 slugFromTitle={!editId}
                 titleSource={form.name}
-                pathPrefix="/destination/"
+                pathPrefix="/destinations/"
                 onAvailabilityChange={setSlugOk}
               />
               <label className="aap-field full">
@@ -568,7 +568,7 @@ export default function AddDestination({ mode = "create" }) {
                 <Save size={16} /> {loading ? "Saving..." : editId ? "Save destination page" : "Create destination page"}
               </button>
               {editId && slug && (
-                <a href={`/destination/${slug}`} target="_blank" rel="noreferrer" className="aap-preview-link">View live page</a>
+                <a href={`/destinations/${slug}`} target="_blank" rel="noreferrer" className="aap-preview-link">View live page</a>
               )}
             </div>
           </form>

@@ -12,7 +12,7 @@ import { WHATSAPP_NUMBER } from "../../app/config";
 import { uploadUrl } from "../../utils/imageUrl";
 import SeoHead from "../../seo/SeoHead";
 import { SITE_URL } from "../../seo/destinationClusters";
-import { faqSchema } from "../../seo/schema";
+import { breadcrumbSchema, faqSchema } from "../../seo/schema";
 
 const sectionConfig = [
   { key: "trending", title: (name) => `Trending ${name} Tours` },
@@ -295,12 +295,20 @@ export default function DestinationDetails() {
       <SeoHead
         title={destination.meta_title || `${destinationName} Tour Packages`}
         description={destination.meta_description || destination.description || `Explore ${destinationName} tour packages with CITraveller.`}
-        path={`/destination/${destination.slug || destination.id}`}
+        path={`/destinations/${destination.slug || destination.id}`}
         canonicalUrl={destination.canonical_url}
         keywords={destination.seo_keywords}
         image={seoImage}
+        imageAlt={`${destinationName} tour packages — CITraveller`}
         type="website"
-        schema={[faqJsonLd]}
+        schema={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Tours", path: "/tours" },
+            { name: destinationName, path: `/destinations/${destination.slug || destination.id}` },
+          ]),
+          faqJsonLd,
+        ]}
       />
 
       <section className="bali-hero" aria-label={`${destinationName} tour packages hero`}>

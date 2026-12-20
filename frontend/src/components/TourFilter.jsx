@@ -13,10 +13,15 @@ export default function Filter({
   selectedStyle,
   setSelectedStyle,
   resetStyleValue = "",
+  onResetAll,
 }) {
   const categoryOptions = categories.length ? categories : PACKAGE_CATEGORIES;
 
   const handleReset = () => {
+    if (typeof onResetAll === "function") {
+      onResetAll();
+      return;
+    }
     setSelectedDuration("");
     setMinPrice("");
     setMaxPrice("");

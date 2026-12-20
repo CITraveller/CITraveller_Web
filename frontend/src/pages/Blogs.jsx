@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { apiFetch } from "../services/apiClient";
 import { Search, BookOpen } from "lucide-react";
 import Pagination from "../components/ui/Pagination";
 import SeoHead from "../seo/SeoHead";
 import { SITE_URL } from "../seo/destinationClusters";
-import { blogPostingSchema, breadcrumbSchema } from "../seo/schema";
+import { breadcrumbSchema } from "../seo/schema";
 
 const CATEGORIES = [
   "All","Adventure","Honeymoon","Family","Cultural","Beach","Hill Stations",
@@ -14,14 +14,16 @@ const CATEGORIES = [
 
 const BLOGS_PER_PAGE = 10;
 
-function BlogCard({ blog, fmt, navigate }) {
+function BlogCard({ blog, fmt }) {
   const [hovered, setHovered] = useState(false);
   return (
-    <div
-      onClick={() => navigate(`/blogs/${blog.slug}`)}
+    <Link
+      to={`/blogs/${blog.slug}`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
+        display: "block",
+        textDecoration: "none",
         position: "relative",
         width: "100%",
         height: "300px",
@@ -90,7 +92,7 @@ function BlogCard({ blog, fmt, navigate }) {
           )}
         </div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -101,15 +103,25 @@ export default function Blogs() {
   const [category, setCategory]       = useState("All");
   const [sort, setSort]               = useState("latest");
   const [loading, setLoading]         = useState(true);
+  const [fetchError, setFetchError]   = useState("");
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage]               = useState(1);
-  const navigate = useNavigate();
 
   useEffect(() => {
     apiFetch("/api/blogs")
-      .then(r => r.json())
-      .then(d => { if (d.success) { setBlogs(d.blogs); setFiltered(d.blogs); } })
-      .catch(console.error)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((d) => {
+        const list = Array.isArray(d) ? d : Array.isArray(d?.blogs) ? d.blogs : [];
+        setBlogs(list);
+        setFiltered(list);
+      })
+      .catch((err) => {
+        console.error(err);
+        setFetchError("Unable to load blog articles right now. Please try again shortly.");
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -145,17 +157,13 @@ export default function Blogs() {
         description="Read destination guides, trip costs, itineraries, honeymoon planning tips and expert travel ideas from CITraveller."
         path="/blogs"
         image={`${SITE_URL}/og-hero.jpg`}
-        type="blog"
+        imageAlt="CITraveller Travel Blogs and Destination Guides"
+        type="website"
         schema={[
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "Blogs", path: "/blogs" },
           ]),
-          blogPostingSchema({
-            title: "CITraveller Travel Blogs",
-            description: "Destination guides and package planning ideas from CITraveller.",
-            path: "/blogs",
-          }),
         ]}
       />
 
@@ -240,6 +248,12 @@ export default function Blogs() {
                 <div key={i} style={{ height: "300px", borderRadius: "8px", background: "#f1f5f9", animation: "pulse 1.5s ease infinite" }} />
               ))}
             </div>
+          ) : fetchError ? (
+            <div style={{ textAlign: "center", padding: "80px 20px", background: "#f8fafc", borderRadius: "12px" }}>
+              <BookOpen size={48} color="#cbd5e1" style={{ marginBottom: "16px" }} />
+              <h3 style={{ margin: "0 0 8px", color: "#0f172a", fontWeight: "700" }}>Unable to load articles</h3>
+              <p style={{ margin: 0, color: "#64748b" }}>{fetchError}</p>
+            </div>
           ) : filtered.length === 0 ? (
             <div style={{ textAlign: "center", padding: "80px 20px", background: "#f8fafc", borderRadius: "12px" }}>
               <BookOpen size={48} color="#cbd5e1" style={{ marginBottom: "16px" }} />
@@ -263,7 +277,7 @@ export default function Blogs() {
               {/* 3-column grid */}
               <div className="blog-grid">
                 {paginated.map(blog => (
-                  <BlogCard key={blog.id} blog={blog} fmt={fmt} navigate={navigate} />
+                  <BlogCard key={blog.id} blog={blog} fmt={fmt} />
                 ))}
               </div>
 

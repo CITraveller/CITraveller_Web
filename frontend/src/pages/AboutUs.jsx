@@ -7,6 +7,8 @@ import {
 import Section from "../components/ui/Section";
 import Heading from "../components/ui/Heading";
 import Button from "../components/ui/Button";
+import SeoHead from "../seo/SeoHead";
+import { breadcrumbSchema } from "../seo/schema";
 
 const stats = [
   { value: "5000+", label: "Happy Travelers", icon: Users },
@@ -60,6 +62,18 @@ function SectionLabel({ children }) {
 export default function AboutUs() {
   return (
     <div style={{ background: "#fff" }}>
+      <SeoHead
+        title="About CITraveller — Customized India & International Holidays"
+        description="Learn about CITraveller's customized domestic and international travel planning, transparent pricing, curated stays, and dedicated 24x7 support."
+        path="/about"
+        imageAlt="About CITraveller Travel Experts"
+        schema={[
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "About Us", path: "/about" },
+          ]),
+        ]}
+      />
 
       {/* ── HERO ── */}
       <section className="about-hero">

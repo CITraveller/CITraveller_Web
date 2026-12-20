@@ -105,7 +105,7 @@ function RelatedDestinationsSection({ configs, destinations }) {
         <h2 id="promo-related-destinations">Popular Related Destinations</h2>
         <div className="bali-related-grid">
           {cards.map(({ cfg, dest }) => (
-            <a key={dest.id} className="bali-related-card" href={`/destination/${dest.slug || dest.id}`}>
+            <a key={dest.id} className="bali-related-card" href={`/destinations/${dest.slug || dest.id}`}>
               <img src={uploadUrl(dest.image_url)} alt={dest.name} loading="lazy" />
               <div>
                 <h3>{dest.name}</h3>

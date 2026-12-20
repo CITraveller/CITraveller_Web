@@ -230,15 +230,16 @@ export default function PackageDetailsPage() {
   return (
     <div className="pd-root">
       <SeoHead
-        title={`${pkg.title} Tour Package`}
-        description={pkg.description || `Book ${pkg.title} with CITraveller. Get custom itinerary, hotels, transfers and expert travel support.`}
+        title={`${String(pkg.title || "").trim()} Tour Package`}
+        description={pkg.description || `Book ${String(pkg.title || "").trim()} with CITraveller. Get custom itinerary, hotels, transfers and expert travel support.`}
         path={`/package/${pkg.slug || slug}`}
         image={galleryImages[0] ? uploadUrl(galleryImages[0]) : undefined}
+        imageAlt={`${String(pkg.title || "").trim()} — CITraveller`}
         schema={[
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "Tours", path: "/tours" },
-            { name: pkg.title, path: `/package/${pkg.slug || slug}` },
+            { name: String(pkg.title || "").trim(), path: `/package/${pkg.slug || slug}` },
           ]),
           packageProductSchema(
             { ...pkg, images: galleryImages.map(uploadUrl) },

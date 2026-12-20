@@ -1,7 +1,7 @@
 import GroupTours from "../pages/GroupTours";
 import CorporateTravel from "../pages/CorporateTravel";
 import { lazy, Suspense } from "react";
-import { Route, Routes, Navigate } from "react-router-dom";
+import { Route, Routes, Navigate, useParams } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
 import ProtectedAdminRoute from "../components/admin/ProtectedAdminRoute";
@@ -66,6 +66,11 @@ function RouteLoader() {
   );
 }
 
+function DestinationRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/destinations/${slug}`} replace />;
+}
+
 export default function AppRoutes() {
   return (
     <Suspense fallback={<RouteLoader />}>
@@ -77,7 +82,7 @@ export default function AppRoutes() {
           <Route path="domestic-destinations" element={<DomesticDestinations />} />
           <Route path="international-destinations" element={<InternationalDestinations />} />
           <Route path="destinations/:slug" element={<DestinationDetails />} />
-          <Route path="destination/:slug" element={<DestinationDetails />} />
+          <Route path="destination/:slug" element={<DestinationRedirect />} />
           <Route path="package/:slug" element={<PackageDetails />} />
           <Route path="about" element={<AboutUs />} />
           <Route path="contact" element={<ContactUs />} />

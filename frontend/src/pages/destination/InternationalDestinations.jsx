@@ -622,7 +622,7 @@ function DestinationTile({ destination }) {
   const startingPrice = Number(destination.starting_price);
 
   return (
-    <DestinationGridCard to={`/destination/${destination.slug || destination.id}`}>
+    <DestinationGridCard to={`/destinations/${destination.slug || destination.id}`}>
       <img
         src={uploadUrl(destination.image_url)}
         alt={destination.name}
@@ -847,7 +847,7 @@ const [destinations, setDestinations] = useState([]);
     setSearchOpen(false);
     setActiveSearchIndex(-1);
 
-    navigate(`/destination/${destination.slug || destination.id}`);
+    navigate(`/destinations/${destination.slug || destination.id}`);
   };
 
   const handleSearchSubmit = () => {
