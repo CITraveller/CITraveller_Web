@@ -26,6 +26,7 @@ import QuoteModal from "../../../components/QuoteModal";
 import Section from "../../../components/ui/Section";
 import PackagePdfDownloadModal from "../../../components/packages/PackagePdfDownloadModal";
 import PackageReviewsSection from "../../../components/packages/PackageReviewsSection";
+import SeatLockButton from "../../../components/packages/SeatLockButton";
 import { uploadUrl } from "../../../utils/imageUrl";
 import { packageService } from "../../../services/packageService";
 import { couponService } from "../../../services/couponService";
@@ -646,6 +647,7 @@ export default function PackageDetailsPage() {
                 <Button onClick={() => setQuoteOpen(true)} fullWidth style={{ minHeight: "48px" }}>
                   Get Quote
                 </Button>
+                <SeatLockButton pkg={pkg} />
                 <Button
                   as="a"
                   href={whatsappUrl}
