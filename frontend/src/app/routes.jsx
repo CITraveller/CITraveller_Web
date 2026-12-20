@@ -20,6 +20,8 @@ const TermsConditions = lazy(() => import("../pages/TermsConditions"));
 const PrivacyPolicy = lazy(() => import("../pages/PrivacyPolicy"));
 const Blogs = lazy(() => import("../pages/Blogs"));
 const BlogDetail = lazy(() => import("../pages/BlogDetail"));
+const SeoGuidesIndexPage = lazy(() => import("../pages/seo/SeoGuidesIndexPage"));
+const SeoGuidePage = lazy(() => import("../pages/seo/SeoGuidePage"));
 const AdminDashboard = lazy(() => import("../pages/admin/AdminDashboard"));
 const PackageManagement = lazy(() => import("../pages/admin/PackageManagement"));
 const ManageCoupons = lazy(() => import("../pages/admin/ManageCoupons"));
@@ -94,6 +96,8 @@ export default function AppRoutes() {
           <Route path="privacy" element={<Navigate to="/privacy-policy" replace />} />
           <Route path="blogs" element={<Blogs />} />
           <Route path="blogs/:slug" element={<BlogDetail />} />
+          <Route path="guides" element={<SeoGuidesIndexPage />} />
+          <Route path="guides/:slug" element={<SeoGuidePage />} />
           <Route path="group-tours" element={<GroupTours />} />
           <Route path="corporate-travel" element={<CorporateTravel />} />
         </Route>
