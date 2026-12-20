@@ -1,12 +1,14 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { inquiryService } from "../services/inquiryService";
+import { getAttributionPayload } from "../utils/utm";
+import { trackLead } from "../utils/tracking";
 import Button from "./ui/Button";
 
 // Simple "Get Quote" form used inside the package quote modal (see the
-// packageSummary header rendered by QuoteModal). Kept deliberately minimal —
-// name, email, phone, travel date, traveller count, message — to match the
-// compact quote-request pattern used across package/tour/promo pages.
+// packageSummary header rendered by QuoteModal). Minimal friction: name +
+// phone required; email, travel date & traveller count optional.
 function PackageQuoteForm({
   packageName = "",
   packageId = null,
@@ -16,6 +18,7 @@ function PackageQuoteForm({
   couponCode = "",
   submitLabel = "Get Quote",
 }) {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
     email: "",
@@ -23,6 +26,7 @@ function PackageQuoteForm({
     travel_date: "",
     travellers: "",
     message: "",
+    website: "", // Honeypot spam protection
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -34,8 +38,10 @@ function PackageQuoteForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.phone.trim() || !form.travel_date || !form.travellers) {
-      setError("Please fill in your name, email, phone, travel date and traveller count.");
+    if (form.website) return; // Spam bot caught by honeypot
+    const cleanPhone = form.phone.replace(/[^\d+]/g, "");
+    if (!form.name.trim() || cleanPhone.length < 10) {
+      setError("Please fill in your name and a valid 10-digit phone or WhatsApp number.");
       return;
     }
 
@@ -43,24 +49,37 @@ function PackageQuoteForm({
     setSubmitting(true);
 
     try {
+      const attr = getAttributionPayload();
       const sourceLine = leadSource ? `Captured from ${leadSource}` : "";
-      const message = [sourceLine, form.message].filter(Boolean).join("\n\n");
+      const message = [sourceLine, form.message, attr.summary].filter(Boolean).join("\n\n");
       await inquiryService.create({
-        ...form,
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        travel_date: form.travel_date,
+        travellers: form.travellers || 2,
         destination: destination || packageName,
         message,
         package_id: packageId,
         coupon_code: couponCode || undefined,
+        utm_source: attr.utm_source,
+        utm_medium: attr.utm_medium,
+        utm_campaign: attr.utm_campaign,
+        utm_content: attr.utm_content,
+        utm_term: attr.utm_term,
+        fbclid: attr.fbclid,
+        gclid: attr.gclid,
       });
-      // Meta Pixel — Lead event
-      if (typeof window.fbq === "function") {
-        window.fbq("track", "Lead", {
-          content_name: packageName || "General Inquiry",
-          content_category: "Tour Package",
-          lead_source: leadSource || undefined,
-        });
-      }
+      trackLead({
+        contentName: packageName || destination || "General Inquiry",
+        leadSource: leadSource || undefined,
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        name: form.name.trim(),
+      });
       setSubmitted(true);
+      if (onClose) onClose();
+      navigate(`/thank-you?package=${encodeURIComponent(packageName || destination || "")}`);
     } catch {
       setError("Could not reach the server. Please try again.");
     } finally {
