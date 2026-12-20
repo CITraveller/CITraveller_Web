@@ -43,15 +43,18 @@
 }
 
 .ds-section.pd-hero-section {
-  padding-top: clamp(24px, 4vw, 48px);
+  padding-top: calc(var(--navbar-height, 84px) + 16px);
   padding-bottom: 0;
+  scroll-margin-top: 96px;
 }
 
 .pd-back-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 18px;
+  min-height: 44px;
+  padding: 6px 10px 6px 0;
+  margin-bottom: 14px;
   border: 0;
   background: transparent;
   color: var(--color-text-dark);
