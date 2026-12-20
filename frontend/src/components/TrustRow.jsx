@@ -1,3 +1,5 @@
+import { BRAND_FACTS } from "../constants/brand";
+
 function TrustRow() {
   return (
     <div className="container footer-trust">
@@ -7,11 +9,11 @@ function TrustRow() {
       </span>
       <span>
         <span className="trust-icon" aria-hidden="true">{"\u2713"}</span>
-        Verified & Secured Hotels
+        Verified &amp; Secured Hotels
       </span>
       <span>
         <span className="trust-icon" aria-hidden="true">{"\u{1F3C6}"}</span>
-        9+ Years Industry Experience 
+        {BRAND_FACTS.yearsExperienceLabel}
       </span>
     </div>
   );

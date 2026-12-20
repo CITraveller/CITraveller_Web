@@ -30,6 +30,7 @@ const Tour = () => {
   const [maxPrice, setMaxPrice]           = useState(() => searchParams.get("maxPrice") || "");
   const [selectedDuration, setSelectedDuration] = useState(() => searchParams.get("duration") || "");
   const [selectedStyle, setSelectedStyle] = useState(() => searchParams.get("category") || searchParams.get("style") || "");
+  const [sortBy, setSortBy]               = useState("recommended");
   const [showMobileFilter, setShowMobileFilter] = useState(false);
   const [inquiryPkg, setInquiryPkg]       = useState(null);
   const [categories, setCategories]       = useState([]);
@@ -114,6 +115,20 @@ const Tour = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
+  const effectivePrice = (pkg) => {
+    const p = Number(pkg.price || 0);
+    const d = Number(pkg.discount || 0);
+    return d > 0 ? Math.round(p * (1 - d / 100)) : p;
+  };
+
+  const sortedPackages = [...packages].sort((a, b) => {
+    if (sortBy === "price-asc") return effectivePrice(a) - effectivePrice(b);
+    if (sortBy === "price-desc") return effectivePrice(b) - effectivePrice(a);
+    if (sortBy === "duration-asc") return Number(a.days || 0) - Number(b.days || 0);
+    if (sortBy === "duration-desc") return Number(b.days || 0) - Number(a.days || 0);
+    return 0;
+  });
+
   return (
     <>
       <SeoHead
@@ -138,7 +153,7 @@ const Tour = () => {
       />
 
       <div className="tour-mobile-filter-bar">
-        <Button size="sm" onClick={() => setShowMobileFilter(true)}>
+        <Button size="sm" onClick={() => setShowMobileFilter(true)} style={{ minHeight: "44px" }}>
           <FaSlidersH /> Filters
         </Button>
       </div>
@@ -149,7 +164,7 @@ const Tour = () => {
           <div className="mobile-filter-drawer">
             <div className="mobile-filter-header">
               <strong>Filters</strong>
-              <button type="button" onClick={() => setShowMobileFilter(false)} className="icon-close-btn" aria-label="Close filters">
+              <button type="button" onClick={() => setShowMobileFilter(false)} className="icon-close-btn" aria-label="Close filters" style={{ minWidth: "44px", minHeight: "44px" }}>
                 <FaTimes size={20} />
               </button>
             </div>
@@ -166,7 +181,7 @@ const Tour = () => {
       )}
 
       <div className="tour-page-layout">
-        <div className="tour-filter-sidebar">
+        <div className="tour-filter-sidebar" style={{ top: "96px" }}>
           <Filter
             categories={categories}
             selectedDuration={selectedDuration} setSelectedDuration={setSelectedDuration}
@@ -178,13 +193,39 @@ const Tour = () => {
         </div>
 
         <div className="tour-content-area">
-          <div className="listing-header">
-            <h1 style={{ fontSize: "clamp(24px, 3vw, 32px)", margin: 0 }}>Tours &amp; Packages</h1>
-            {pagination && (
-              <span style={{ fontSize: "14px", color: "#64748b", fontWeight: 500 }}>
-                {pagination.total} package{pagination.total !== 1 ? "s" : ""} found
-              </span>
-            )}
+          <div className="listing-header" style={{ flexWrap: "wrap", gap: "12px" }}>
+            <div>
+              <h1 style={{ fontSize: "clamp(24px, 3vw, 32px)", margin: 0 }}>Tours &amp; Packages</h1>
+              {pagination && (
+                <span style={{ fontSize: "14px", color: "#64748b", fontWeight: 500 }}>
+                  {pagination.total} package{pagination.total !== 1 ? "s" : ""} found
+                </span>
+              )}
+            </div>
+            <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "14px", fontWeight: 600, color: "#1e293b" }}>
+              <span>Sort by:</span>
+              <select
+                aria-label="Sort tour packages"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                style={{
+                  minHeight: "44px",
+                  padding: "0 12px",
+                  borderRadius: "8px",
+                  border: "1px solid #cbd5e1",
+                  background: "#fff",
+                  color: "#0f172a",
+                  fontSize: "14px",
+                  cursor: "pointer",
+                }}
+              >
+                <option value="recommended">Recommended</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="duration-asc">Duration: Shortest First</option>
+                <option value="duration-desc">Duration: Longest First</option>
+              </select>
+            </label>
           </div>
 
           <div className="packages-list-hz">
@@ -192,8 +233,8 @@ const Tour = () => {
               <div className="empty-state">Loading packages...</div>
             ) : error ? (
               <div className="empty-state">{error}</div>
-            ) : packages.length > 0 ? (
-              packages.map((pkg, idx) => (
+            ) : sortedPackages.length > 0 ? (
+              sortedPackages.map((pkg, idx) => (
                 <PackageHorizontalCard key={pkg.id} pkg={pkg} index={idx} onGetQuote={setInquiryPkg} />
               ))
             ) : (

@@ -85,64 +85,84 @@ function PackageQuoteForm({
   return (
     <form onSubmit={handleSubmit} className="pkg-quote-form">
       <label className="pkg-quote-field">
+        <span className="sr-only">Full Name (required)</span>
         <input
           name="name"
+          aria-label="Full Name"
           value={form.name}
           onChange={handleChange}
           placeholder="Full Name"
           required
+          style={{ minHeight: "44px" }}
         />
-        <em>*</em>
+        <em aria-hidden="true">*</em>
       </label>
 
       <label className="pkg-quote-field">
+        <span className="sr-only">Email Address (required)</span>
         <input
           name="email"
           type="email"
+          aria-label="Email Address"
           value={form.email}
           onChange={handleChange}
           placeholder="Email"
           required
+          style={{ minHeight: "44px" }}
         />
-        <em>*</em>
+        <em aria-hidden="true">*</em>
       </label>
 
       <div className="pkg-quote-phone-row">
-        <span className="pkg-quote-code">
+        <span className="pkg-quote-code" aria-hidden="true">
           +91 <ChevronDown size={14} />
         </span>
         <label className="pkg-quote-field pkg-quote-field-grow">
+          <span className="sr-only">Phone or WhatsApp Number (required)</span>
           <input
             name="phone"
             type="tel"
+            aria-label="Phone or WhatsApp Number"
             value={form.phone}
             onChange={handleChange}
-            placeholder="Your Phone"
+            placeholder="Your Phone / WhatsApp"
             required
+            style={{ minHeight: "44px" }}
           />
-          <em>*</em>
+          <em aria-hidden="true">*</em>
         </label>
       </div>
 
       <div className="pkg-quote-two-col">
         <label className="pkg-quote-field pkg-quote-date-field">
+          <span className="sr-only">Travel Date (required)</span>
           {!form.travel_date ? (
-            <span className="pkg-quote-floating-label">
+            <span className="pkg-quote-floating-label" aria-hidden="true">
               Travel Date<em>*</em>
             </span>
           ) : null}
           <input
             name="travel_date"
             type="date"
+            aria-label="Travel Date"
             value={form.travel_date}
             onChange={handleChange}
             min={new Date().toISOString().split("T")[0]}
             required
+            style={{ minHeight: "44px" }}
           />
         </label>
 
         <label className="pkg-quote-field">
-          <select name="travellers" value={form.travellers} onChange={handleChange} required>
+          <span className="sr-only">Traveller Count (required)</span>
+          <select
+            name="travellers"
+            aria-label="Traveller Count"
+            value={form.travellers}
+            onChange={handleChange}
+            required
+            style={{ minHeight: "44px" }}
+          >
             <option value="" disabled>
               Traveller Count
             </option>
@@ -153,20 +173,22 @@ function PackageQuoteForm({
             ))}
             <option value={15}>10+ Travellers</option>
           </select>
-          <em>*</em>
+          <em aria-hidden="true">*</em>
         </label>
       </div>
 
       <label className="pkg-quote-field pkg-quote-field-wide">
+        <span className="sr-only">Additional Message</span>
         <textarea
           name="message"
+          aria-label="Additional Message"
           value={form.message}
           onChange={handleChange}
           placeholder="Message..."
         />
       </label>
 
-      {error ? <p className="form-error">{error}</p> : null}
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
 
       {couponCode ? (
         <p className="form-coupon-note">
@@ -174,7 +196,7 @@ function PackageQuoteForm({
         </p>
       ) : null}
 
-      <Button type="submit" fullWidth disabled={submitting}>
+      <Button type="submit" fullWidth disabled={submitting} style={{ minHeight: "48px" }}>
         {submitting ? "Sending..." : submitLabel}
       </Button>
     </form>
