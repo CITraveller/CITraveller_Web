@@ -71,6 +71,11 @@ function Footer() {
           <a href="/tours">Tours</a>
           <a href="/domestic-destinations">Domestic Tours</a>
           <a href="/international-destinations">International Tours</a>
+          <a href="/group-tours">Group Tours</a>
+          <a href="/guides">Travel Guides</a>
+          <a href="/guides/kerala-trip-cost-from-pune-mumbai">Kerala Trip Cost</a>
+          <a href="/guides/best-time-to-visit-bali-from-india">Best Time for Bali</a>
+          <a href="/guides/manali-kasol-trip-cost-and-itinerary-guide">Manali &amp; Kasol Guide</a>
           <a href="/blogs">Blogs</a>
           <a href="/about">About Us</a>
           <a href="/contact">Contact Us</a>
