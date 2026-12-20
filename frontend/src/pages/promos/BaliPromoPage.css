@@ -1,0 +1,1677 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   BaliPromoPage.css — scoped styles for /promos/bali-tour-packages
+   Uses CITraveller design tokens from global.css:
+     --color-primary-gradient, --color-black, --color-white,
+     --color-text-dark, --color-text-light, --color-border-light,
+     --shadow-soft, --shadow-glow, --radius-card, --section-y
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* Sticky mobile bar height (used for page + footer offset) */
+.bali-promo-page {
+  --bali-sticky-h: 0px;
+  background: var(--color-white, #fff);
+}
+
+/* ── HERO ────────────────────────────────────────────────────────────────── */
+.bali-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  background: #000;
+  overflow: hidden;
+}
+
+.bali-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+
+.bali-hero-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1s ease, transform 6s ease;
+  will-change: opacity, transform;
+}
+
+.bali-hero-img--active {
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+.bali-hero-img--placeholder {
+  background: linear-gradient(135deg, #1a3a4a 0%, #0d1f2d 50%, #2d4a3e 100%);
+}
+
+.bali-hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg,
+      rgba(0,0,0,0.40) 0%,
+      rgba(0,0,0,0.28) 38%,
+      rgba(0,0,0,0.64) 100%),
+    radial-gradient(circle at 30% 60%, rgba(0,0,0,0.10), rgba(0,0,0,0.28));
+}
+
+.bali-hero-dots {
+  position: absolute;
+  left: clamp(16px, 3.5vw, 52px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bali-hero-dots button {
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.65);
+  background: rgba(255,255,255,0.28);
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.bali-hero-dots button.is-active,
+.bali-hero-dots button:hover {
+  background: #ffb000;
+  border-color: #ffb000;
+  transform: scale(1.25);
+  box-shadow: 0 0 0 4px rgba(255,176,0,0.20);
+}
+
+/* Hero content inherits .hero-grid / .hero-content from global.css (homepage) */
+.bali-hero .hero-content {
+  color: #fff;
+}
+
+/* Eyebrow pill badge */
+.bali-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 20px;
+  padding: 7px 16px 7px 12px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.bali-hero-eyebrow-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ffb000;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(255, 176, 0, 0.28);
+}
+
+.bali-hero-h1-main {
+  display: block;
+  font-size: clamp(36px, 5.4vw, 68px);
+  font-weight: 700;
+  line-height: 1.06;
+  color: #fff;
+  text-shadow: 0 4px 24px rgba(0,0,0,0.32);
+  margin: 0;
+}
+
+.bali-hero-h1-price {
+  display: block;
+  font-size: clamp(22px, 3.2vw, 42px);
+  font-weight: 400;
+  color: rgba(255,255,255,0.88);
+  margin: 8px 0 22px;
+  text-shadow: 0 2px 16px rgba(0,0,0,0.32);
+}
+
+.bali-hero-h1-price strong {
+  color: #ffb000;
+  font-weight: 800;
+  text-shadow: 0 2px 18px rgba(255,176,0,0.44);
+}
+
+.bali-hero-sub {
+  margin: 0 auto 22px;
+  font-size: clamp(15px, 1.3vw, 18px);
+  font-weight: 400;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.84);
+  max-width: 520px;
+  text-shadow: 0 1px 12px rgba(0,0,0,0.35);
+}
+
+.bali-hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 28px;
+  justify-content: center;
+}
+
+.bali-hero-trust span {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.90);
+  white-space: nowrap;
+}
+
+/* Hero form */
+.bali-hero-form-wrap {
+  background: rgba(255,255,255,0.97);
+  border-radius: var(--radius-card);
+  padding: clamp(22px, 3vw, 32px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+  backdrop-filter: blur(10px);
+}
+
+.bali-form-header {
+  margin-bottom: 18px;
+}
+
+.bali-form-heading {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-dark);
+}
+
+.bali-form-sub {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-light);
+}
+
+.bali-hero-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bali-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .bali-form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bali-finput {
+  width: 100%;
+  border: 1px solid var(--color-border-light);
+  border-radius: 10px;
+  padding: 11px 13px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--color-text-dark);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+}
+
+.bali-finput:focus {
+  border-color: #FFA500;
+  box-shadow: 0 0 0 3px rgba(255,165,0,0.12);
+}
+
+.bali-form-cta {
+  margin-top: 4px;
+}
+
+.bali-form-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-text-light);
+  text-align: center;
+}
+
+.bali-form-err {
+  margin: 0;
+  font-size: 13px;
+  color: #dc2626;
+}
+
+/* Form success state */
+.bali-form-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 16px;
+  background: #fff;
+  border-radius: var(--radius-card);
+}
+
+.bali-success-check {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--color-primary-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: #000;
+}
+
+.bali-form-success p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--color-text-dark);
+  line-height: 1.55;
+}
+
+.bali-wa-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #25d366;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.bali-wa-inline:hover { background: #1fba5a; }
+
+/* ── TRUST STRIP ────────────────────────────────────────────────────────── */
+.bali-trust-strip {
+  background: var(--color-white, #fff);
+  border-bottom: 1px solid var(--color-border-light);
+  padding: 14px 0;
+}
+
+.bali-trust-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 28px;
+  flex-wrap: wrap;
+}
+
+.bali-trust-inner span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .bali-trust-inner {
+    gap: 10px 14px;
+    justify-content: center;
+  }
+
+  .bali-trust-inner span {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 960px) {
+  .bali-deal-card {
+    grid-template-columns: 1fr;
+  }
+
+  .bali-deal-countdown {
+    text-align: left;
+  }
+
+  .bali-deal-clock {
+    justify-content: flex-start;
+  }
+
+  .bali-related-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .bali-deal-card {
+    padding: 20px;
+  }
+
+  .bali-deal-clock {
+    gap: 8px;
+  }
+
+  .bali-deal-clock div {
+    min-width: 0;
+  }
+
+  .bali-deal-clock strong {
+    width: 50px;
+    height: 50px;
+    font-size: 25px;
+  }
+
+  .bali-related-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bali-related-card {
+    min-height: 220px;
+  }
+
+  .bali-deal-phone-row {
+    grid-template-columns: 1fr;
+  }
+
+  .bali-deal-form button {
+    margin-top: 32px;
+  }
+}
+
+/* ── SECTION COMMON ─────────────────────────────────────────────────────── */
+.bali-section {
+  padding: var(--section-y) 0;
+}
+
+.bali-section-hd {
+  text-align: center;
+  margin-bottom: clamp(32px, 4vw, 52px);
+}
+
+.bali-section-label {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  color: #FFA500;
+}
+
+.bali-section-hd h2 {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
+  color: var(--color-text-dark);
+  line-height: 1.12;
+}
+
+.bali-section-sub {
+  margin: 0 auto;
+  max-width: 560px;
+  font-size: clamp(14px, 1.2vw, 16px);
+  color: var(--color-text-light);
+  line-height: 1.65;
+}
+
+/* ── WHY BALI – EXPERIENCES GRID ────────────────────────────────────────── */
+.bali-why-bali {
+  background: var(--color-white, #fff);
+}
+
+.bali-exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.bali-exp-card {
+  background: #fff;
+  border-radius: var(--radius-card);
+  padding: 26px 24px;
+  border: 1px solid var(--color-border-light);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.bali-exp-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-soft);
+}
+
+.bali-exp-icon {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+
+.bali-exp-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-dark);
+}
+
+.bali-exp-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-light);
+  line-height: 1.6;
+}
+
+/* ── PACKAGES SECTION ───────────────────────────────────────────────────── */
+.bali-pkgs-section {
+  background: var(--color-white, #fff);
+  padding-top: clamp(40px, 5vw, 56px);
+  padding-bottom: clamp(40px, 5vw, 56px);
+}
+
+.bali-pkgs-section + .bali-pkgs-section {
+  padding-top: 0;
+}
+
+/* Left-aligned section heading (matches screenshot style) */
+.bali-section-hd--left {
+  text-align: left;
+}
+
+.bali-section-sub--left {
+  margin: 0;
+  max-width: 800px;
+  font-size: 15px;
+  color: #64748b;
+  line-height: 1.7;
+}
+
+.bali-section-hd--left h2 {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 700;
+  color: #000;
+  margin: 0 0 8px;
+}
+
+/* Carousel wrapper */
+.bali-pkg-carousel-wrap {
+  position: relative;
+  padding: 0 4px;
+}
+
+.bali-pkg-carousel {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 6px;
+}
+
+.bali-pkg-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Carousel nav arrows */
+.bali-pkg-carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  cursor: pointer;
+  font-size: 14px;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+  flex-shrink: 0;
+}
+
+.bali-pkg-carousel-btn:hover {
+  background: #fff7ed;
+  color: #f97316;
+  border-color: #e2e8f0;
+}
+
+.bali-pkg-carousel-btn--prev {
+  left: -18px;
+}
+
+.bali-pkg-carousel-btn--next {
+  right: -18px;
+}
+
+@media (max-width: 650px) {
+  .bali-pkg-carousel-btn {
+    display: none;
+  }
+}
+
+/* Package card — carousel item */
+.bali-pkg-card {
+  background: #fff;
+  border-radius: 14px;
+  border: none;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  max-width: 240px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.bali-pkg-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 28px rgba(0,0,0,0.12);
+}
+
+.bali-pkg-img {
+  position: relative;
+  height: 150px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #e5e7eb;
+}
+
+.bali-pkg-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+  display: block;
+}
+
+.bali-pkg-card:hover .bali-pkg-img img {
+  transform: scale(1.06);
+}
+
+/* Discount badge — red pill like screenshot */
+.bali-pkg-disc {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.bali-pkg-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.bali-pkg-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111;
+  line-height: 1.35;
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Rating + Duration row */
+.bali-pkg-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.bali-pkg-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.bali-pkg-rating svg {
+  color: #f97316;
+  font-size: 11px;
+}
+
+.bali-pkg-meta-sep {
+  color: #cbd5e1;
+}
+
+.bali-pkg-dur {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.bali-pkg-title:hover {
+  color: #FFA500;
+}
+
+.bali-pkg-price-old {
+  font-size: 12px;
+  color: #94a3b8;
+  text-decoration: line-through;
+  margin-bottom: 1px;
+}
+
+.bali-pkg-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 2px;
+}
+
+.bali-pkg-price-new {
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
+}
+
+.bali-pkg-price-pp {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.bali-pkg-quote-btn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 8px 0;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  color: #000;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.2s;
+  font-family: inherit;
+}
+
+.bali-pkg-quote-btn:hover {
+  filter: brightness(1.06);
+}
+
+/* Skeleton loader */
+.bali-pkg-loading {
+  display: flex;
+  gap: 18px;
+  overflow: hidden;
+  padding: 8px 4px 16px;
+}
+
+.bali-pkg-skeleton {
+  flex: 0 0 240px;
+  height: 320px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #f8f8f8 50%, #f0f0f0 75%);
+  background-size: 400% 100%;
+  animation: bali-shimmer 1.4s infinite;
+}
+
+@keyframes bali-shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Error / empty states */
+.bali-pkg-error,
+.bali-pkg-empty {
+  text-align: center;
+  padding: clamp(40px, 6vw, 72px) 20px;
+  background: var(--color-white, #fff);
+  border-radius: var(--radius-card);
+  border: 1px dashed var(--color-border-light);
+}
+
+.bali-pkg-empty-icon {
+  font-size: 3rem;
+  margin: 0 0 14px;
+}
+
+.bali-pkg-empty h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-text-dark);
+}
+
+.bali-pkg-empty p,
+.bali-pkg-error p {
+  margin: 0 0 18px;
+  color: var(--color-text-light);
+}
+
+/* Bottom promo deal banner */
+.bali-deal-band {
+  background: #fff;
+  padding: clamp(34px, 5vw, 58px) 0;
+  border-top: 1px solid #f1f5f9;
+}
+
+.bali-deal-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 72px);
+  background: #111;
+  color: #fff;
+  border-radius: 8px;
+  padding: clamp(22px, 3vw, 34px);
+  font-family: "Inter", "DM Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+.bali-deal-copy h2 {
+  margin: 0 0 4px;
+  font-size: clamp(24px, 2.5vw, 30px);
+  line-height: 1.12;
+  font-weight: 800;
+  color: #fff;
+}
+
+.bali-deal-subline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.bali-deal-subline strong {
+  font-size: clamp(18px, 2vw, 23px);
+  line-height: 1.2;
+}
+
+.bali-deal-subline span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffc107;
+  color: #111827;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.bali-deal-copy p {
+  margin: 0 0 12px;
+  color: rgba(255,255,255,0.92);
+  font-size: 15px;
+}
+
+.bali-deal-copy button,
+.bali-deal-form button {
+  border: 0;
+  border-radius: 8px;
+  background: #ffc107;
+  color: #111827;
+  min-height: 44px;
+  padding: 0 22px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bali-deal-countdown {
+  text-align: right;
+}
+
+.bali-deal-countdown p {
+  margin: 0 0 10px;
+  font-size: clamp(17px, 2vw, 20px);
+  font-weight: 700;
+  color: #fff;
+}
+
+.bali-deal-clock {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.bali-deal-clock div {
+  min-width: 72px;
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.bali-deal-clock strong {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  background: #1f2937;
+  box-shadow: inset 0 -18px 0 rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.bali-deal-clock span {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Deal inquiry popup */
+.bali-deal-form {
+  display: grid;
+  gap: 12px;
+}
+
+.bali-deal-form input,
+.bali-deal-form select,
+.bali-deal-form textarea {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  min-height: 58px;
+  padding: 0 16px;
+  font: inherit;
+  color: #111827;
+  background: #fff;
+  outline: none;
+}
+
+.bali-deal-form textarea {
+  min-height: 98px;
+  padding-top: 14px;
+  resize: vertical;
+}
+
+.bali-deal-phone-row {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 8px;
+}
+
+.bali-deal-form button {
+  margin-top: 128px;
+  background: #f97316;
+  min-height: 52px;
+}
+
+.bali-deal-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 0;
+}
+
+.bali-deal-success {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  min-height: 260px;
+  text-align: center;
+}
+
+/* Related destinations */
+.bali-related-section {
+  background: #fff;
+  padding: clamp(36px, 5vw, 62px) 0;
+}
+
+.bali-related-section h2,
+.bali-bottom-faq h2 {
+  margin: 0 0 22px;
+  color: #0f172a;
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 800;
+}
+
+.bali-related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.bali-related-card {
+  position: relative;
+  min-height: 255px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+  background: #111;
+  box-shadow: 0 12px 26px rgba(15,23,42,0.16);
+}
+
+.bali-related-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.bali-related-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,0.02) 20%, rgba(0,0,0,0.85) 100%);
+}
+
+.bali-related-card:hover img {
+  transform: scale(1.06);
+}
+
+.bali-related-card div {
+  position: relative;
+  z-index: 1;
+  padding: 16px;
+}
+
+.bali-related-card h3 {
+  margin: 0 0 2px;
+  font-size: 18px;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.bali-related-card p {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bali-related-card strong {
+  color: #ffc107;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Bottom FAQ */
+.bali-bottom-faq {
+  background: #fff;
+  padding: clamp(28px, 5vw, 52px) 0 clamp(48px, 6vw, 78px);
+}
+
+.bali-bottom-faq-inner {
+  max-width: 880px;
+}
+
+.bali-bottom-faq-list {
+  display: grid;
+  gap: 2px;
+}
+
+.bali-bottom-faq details {
+  border-bottom: 1px solid transparent;
+}
+
+.bali-bottom-faq summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 0 8px 26px;
+  position: relative;
+  color: #111827;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.bali-bottom-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.bali-bottom-faq summary::before {
+  content: "+";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  color: #f97316;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.bali-bottom-faq details[open] summary::before {
+  content: "-";
+}
+
+.bali-bottom-faq details p {
+  margin: 0 0 12px 26px;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ── INCLUSIONS ─────────────────────────────────────────────────────────── */
+.bali-incl-section {
+  background: var(--color-white, #fff);
+}
+
+.bali-incl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.bali-incl-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #fff;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-light);
+  padding: 20px 18px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.bali-incl-icon {
+  flex-shrink: 0;
+  font-size: 1.5rem;
+  margin-top: 2px;
+}
+
+.bali-incl-card h3 {
+  margin: 0 0 5px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text-dark);
+}
+
+.bali-incl-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-light);
+  line-height: 1.55;
+}
+
+/* ── WHY CITRAVELLER ────────────────────────────────────────────────────── */
+.bali-why-us {
+  background: var(--color-white, #fff);
+}
+
+.bali-why-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+.bali-why-card {
+  background: var(--color-white, #fff);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-light);
+  padding: 28px 22px;
+  text-align: center;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.bali-why-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-soft);
+}
+
+.bali-why-icon {
+  display: block;
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+  color: #FFA500;
+  font-weight: 900;
+}
+
+.bali-why-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text-dark);
+}
+
+.bali-why-card p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-light);
+  line-height: 1.6;
+}
+
+/* ── TESTIMONIALS ───────────────────────────────────────────────────────── */
+.bali-testimonials {
+  background: var(--color-white, #fff);
+}
+
+.bali-testi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.bali-testi-card {
+  background: #fff;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-light);
+  padding: 24px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bali-testi-stars {
+  font-size: 16px;
+  color: #FFA500;
+  letter-spacing: 1px;
+}
+
+.bali-testi-text {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-dark);
+  line-height: 1.7;
+  flex: 1;
+  font-style: italic;
+}
+
+.bali-testi-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-light);
+}
+
+.bali-testi-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary-gradient);
+  color: var(--color-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.bali-testi-author strong {
+  display: block;
+  font-size: 14px;
+  color: var(--color-text-dark);
+}
+
+.bali-testi-author span {
+  font-size: 12px;
+  color: var(--color-text-light);
+}
+
+/* ── FAQ ────────────────────────────────────────────────────────────────── */
+.bali-faq-section {
+  background: var(--color-white, #fff);
+}
+
+.bali-faq-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.bali-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bali-faq-item {
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border-light);
+  background: var(--color-white, #fff);
+  overflow: hidden;
+}
+
+.bali-faq-open {
+  border-color: #FFA500;
+}
+
+.bali-faq-q {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-dark);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+  min-height: 54px;
+}
+
+.bali-faq-q:hover {
+  background: rgba(255,165,0,0.06);
+}
+
+.bali-faq-icon {
+  flex-shrink: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #FFA500;
+  line-height: 1;
+}
+
+.bali-faq-a {
+  padding: 0 20px 18px;
+  font-size: 14px;
+  color: var(--color-text-light);
+  line-height: 1.7;
+}
+
+/* ── STICKY MOBILE CTA ──────────────────────────────────────────────────── */
+.bali-sticky-cta {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 990;
+  background: var(--color-black);
+  border-top: 2px solid #FFA500;
+  padding: 10px 16px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bali-sticky-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #25d366;
+  color: #fff;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.bali-sticky-wa:hover {
+  background: #1fba5a;
+}
+
+.bali-sticky-wa svg {
+  width: 22px;
+  height: 22px;
+}
+
+.bali-sticky-price {
+  display: flex;
+  flex-direction: column;
+}
+
+.bali-sticky-from {
+  font-size: 11px;
+  color: rgba(255,255,255,0.6);
+  font-weight: 500;
+}
+
+.bali-sticky-price strong {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffb000;
+  line-height: 1.1;
+}
+
+.bali-sticky-price strong span {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.6);
+}
+
+.bali-sticky-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Show sticky CTA only on mobile */
+@media (max-width: 768px) {
+  html.bali-promo-page-active {
+    --bali-sticky-h: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .bali-promo-page {
+    padding-bottom: var(--bali-sticky-h);
+  }
+
+  .bali-sticky-cta {
+    display: flex;
+  }
+
+  /* Footer renders outside .bali-promo-page (MainLayout) */
+  html.bali-promo-page-active .site-footer {
+    padding-bottom: calc(28px + var(--bali-sticky-h));
+  }
+
+  /* Hero: allow content to grow past viewport (no clipping) */
+  .bali-hero {
+    min-height: 100svh;
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: visible;
+    align-items: flex-start;
+  }
+
+  .bali-hero .hero-grid {
+    padding-bottom: 72px;
+  }
+
+  /* Slide dots: bottom center on mobile (avoids overlapping headline) */
+  .bali-hero-dots {
+    left: 50%;
+    top: auto;
+    bottom: 18px;
+    transform: translateX(-50%);
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .bali-hero-dots button.is-active,
+  .bali-hero-dots button:hover {
+    transform: scale(1.2);
+  }
+
+  .bali-hero-trust {
+    gap: 6px 10px;
+    margin-bottom: 22px;
+  }
+
+  .bali-hero-trust span {
+    white-space: normal;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .bali-hero-eyebrow {
+    font-size: 12px;
+    max-width: 100%;
+    text-align: left;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .bali-hero-h1-main {
+    font-size: clamp(30px, 8.5vw, 44px);
+  }
+
+  .bali-hero-h1-price {
+    font-size: clamp(20px, 5.5vw, 28px);
+    margin-bottom: 16px;
+  }
+
+  .bali-pkg-carousel {
+    scroll-padding-inline: 16px;
+    padding-left: 2px;
+    padding-right: 12px;
+  }
+
+  /* Push global WhatsApp floating button above the sticky bar (other pages) */
+  .whatsapp-float,
+  .whatsapp-btn,
+  .whatsapp-button,
+  [class*="WhatsApp"],
+  [class*="whatsapp"] {
+    bottom: 80px !important;
+  }
+}
+
+/* ── RESPONSIVE TWEAKS ──────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .bali-exp-grid,
+  .bali-incl-grid,
+  .bali-testi-grid,
+  .bali-why-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bali-section-sub--left br {
+    display: none;
+  }
+
+}
+
+/* ── CONTAINER (reuse global .container width if not already set) ─────── */
+.bali-trust-inner.container,
+.bali-faq-inner.container {
+  /* inherits from global .container */
+}
+
+/* Final mobile overrides for promo bottom sections */
+@media (max-width: 768px) {
+  .bali-deal-band,
+  .bali-related-section,
+  .bali-bottom-faq {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .bali-deal-card {
+    width: min(100% - 24px, 520px);
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 18px;
+    border-radius: 8px;
+  }
+
+  .bali-deal-copy {
+    min-width: 0;
+  }
+
+  .bali-deal-copy h2 {
+    font-size: 22px;
+    line-height: 1.18;
+    overflow-wrap: anywhere;
+  }
+
+  .bali-deal-subline {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .bali-deal-subline strong {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .bali-deal-subline span {
+    font-size: 10px;
+    line-height: 1.2;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .bali-deal-copy p {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .bali-deal-copy button {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+  }
+
+  .bali-deal-countdown {
+    text-align: left;
+    min-width: 0;
+  }
+
+  .bali-deal-countdown p {
+    font-size: 16px;
+  }
+
+  .bali-deal-clock {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    justify-content: stretch;
+  }
+
+  .bali-deal-clock div {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .bali-deal-clock strong {
+    width: 100%;
+    max-width: 58px;
+    height: 46px;
+    font-size: 24px;
+  }
+
+  .bali-deal-clock span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .bali-related-section h2,
+  .bali-bottom-faq h2 {
+    font-size: 22px;
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+
+  .bali-related-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .bali-related-card {
+    min-height: 190px;
+    border-radius: 8px;
+  }
+
+  .bali-related-card div {
+    padding: 14px;
+  }
+
+  .bali-related-card h3 {
+    font-size: 18px;
+  }
+
+  .bali-bottom-faq {
+    padding-bottom: calc(44px + var(--bali-sticky-h, 0px));
+  }
+
+  .bali-bottom-faq summary {
+    padding: 10px 0 10px 24px;
+    font-size: 15px;
+  }
+
+  .bali-bottom-faq summary::before {
+    top: 7px;
+    font-size: 22px;
+  }
+
+  .bali-bottom-faq details p {
+    margin-left: 24px;
+    font-size: 14px;
+  }
+
+  html.bali-promo-page-active .quote-modal-overlay {
+    align-items: flex-start;
+    padding: 10px;
+    overflow-y: auto;
+  }
+
+  html.bali-promo-page-active .quote-modal-box {
+    width: 100%;
+    max-height: calc(100dvh - 20px);
+    padding: 16px;
+    border-radius: 14px;
+    margin: 0;
+  }
+
+  html.bali-promo-page-active .quote-modal-header {
+    margin-bottom: 12px;
+  }
+
+  html.bali-promo-page-active .quote-modal-header h2 {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  html.bali-promo-page-active .quote-modal-header p {
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  html.bali-promo-page-active .form-grid {
+    gap: 10px;
+  }
+
+  html.bali-promo-page-active .form-field input,
+  html.bali-promo-page-active .form-field select,
+  html.bali-promo-page-active .form-field textarea {
+    min-height: 42px;
+    padding: 9px 12px;
+    font-size: 14px;
+  }
+
+  html.bali-promo-page-active .form-field textarea {
+    min-height: 82px;
+  }
+}
+
+@media (max-width: 420px) {
+  .bali-deal-card {
+    width: calc(100% - 20px);
+    padding: 16px;
+  }
+
+  .bali-deal-clock strong {
+    height: 42px;
+    font-size: 21px;
+  }
+
+  .bali-related-card {
+    min-height: 176px;
+  }
+}

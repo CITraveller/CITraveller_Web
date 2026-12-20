@@ -1,0 +1,156 @@
+import express from "express";
+import pool from "../config/db.js";
+import { SITE_URL, staticBlogRoutes, staticSeoRoutes } from "../seo/staticSeoData.js";
+
+const router = express.Router();
+const today = () => new Date().toISOString().slice(0, 10);
+
+function escapeXml(value = "") {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function absolute(path) {
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+function urlSet(rows) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${rows
+  .map((row) => `  <url>
+    <loc>${escapeXml(absolute(row.path))}</loc>
+    <lastmod>${escapeXml(row.lastmod || today())}</lastmod>
+    <changefreq>${escapeXml(row.changefreq || "weekly")}</changefreq>
+    <priority>${escapeXml(row.priority || "0.7")}</priority>${row.image ? `
+    <image:image><image:loc>${escapeXml(row.image)}</image:loc></image:image>` : ""}
+  </url>`)
+  .join("\n")}
+</urlset>`;
+}
+
+async function getPackageRows() {
+  try {
+    const result = await pool.query(
+      `SELECT slug, image, created_at
+       FROM packages
+       WHERE slug IS NOT NULL AND slug <> ''
+       ORDER BY created_at DESC NULLS LAST, id DESC
+       LIMIT 5000`
+    );
+    return result.rows.map((row) => ({
+      path: `/package/${row.slug}`,
+      lastmod: (row.created_at || new Date()).toISOString().slice(0, 10),
+      changefreq: "weekly",
+      priority: "0.78",
+      image: row.image ? absolute(`/uploads/${row.image}`) : undefined,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function getBlogRows() {
+  try {
+    const result = await pool.query(
+      `SELECT slug, image, updated_at, created_at
+       FROM blogs
+       WHERE status = 'published' AND slug IS NOT NULL AND slug <> ''
+       ORDER BY updated_at DESC NULLS LAST, created_at DESC
+       LIMIT 5000`
+    );
+    return result.rows.map((row) => ({
+      path: `/blogs/${row.slug}`,
+      lastmod: (row.updated_at || row.created_at || new Date()).toISOString().slice(0, 10),
+      changefreq: "monthly",
+      priority: "0.72",
+      image: row.image || undefined,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+async function getSeoPageRows() {
+  return [];
+}
+
+async function getPromoRows() {
+  try {
+    const result = await pool.query(
+      `SELECT slug, updated_at, created_at
+       FROM promo_pages
+       WHERE status = 'published' AND slug IS NOT NULL AND slug <> ''
+       ORDER BY updated_at DESC NULLS LAST`
+    );
+    return result.rows.map((row) => ({
+      path: `/promos/${row.slug}`,
+      lastmod: (row.updated_at || row.created_at || new Date()).toISOString().slice(0, 10),
+      changefreq: "weekly",
+      priority: "0.8",
+    }));
+  } catch {
+    return [];
+  }
+}
+
+router.get("/robots.txt", (_req, res) => {
+  res.type("text/plain").send(`User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admindashboard
+Disallow: /api/
+
+Sitemap: ${SITE_URL}/sitemap.xml
+Sitemap: ${SITE_URL}/sitemap-destinations.xml
+Sitemap: ${SITE_URL}/sitemap-blogs.xml
+Sitemap: ${SITE_URL}/sitemap-images.xml
+`);
+});
+
+router.get("/sitemap.xml", (_req, res) => {
+  res.type("application/xml").send(`<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>${SITE_URL}/sitemap-destinations.xml</loc><lastmod>${today()}</lastmod></sitemap>
+  <sitemap><loc>${SITE_URL}/sitemap-packages.xml</loc><lastmod>${today()}</lastmod></sitemap>
+  <sitemap><loc>${SITE_URL}/sitemap-blogs.xml</loc><lastmod>${today()}</lastmod></sitemap>
+  <sitemap><loc>${SITE_URL}/sitemap-images.xml</loc><lastmod>${today()}</lastmod></sitemap>
+</sitemapindex>`);
+});
+
+router.get("/sitemap-destinations.xml", async (_req, res) => {
+  const rows = await getSeoPageRows();
+  const seen = new Set();
+  const promoRows = await getPromoRows();
+  const merged = [...rows, ...promoRows, ...staticSeoRoutes, ...staticBlogRoutes].filter((row) => {
+    if (seen.has(row.path)) return false;
+    seen.add(row.path);
+    return true;
+  });
+  res.type("application/xml").send(urlSet(merged));
+});
+
+router.get("/sitemap-packages.xml", async (_req, res) => {
+  const rows = await getPackageRows();
+  res.type("application/xml").send(urlSet(rows));
+});
+
+router.get("/sitemap-blogs.xml", async (_req, res) => {
+  const rows = [...staticBlogRoutes, ...(await getBlogRows())];
+  res.type("application/xml").send(urlSet(rows));
+});
+
+router.get("/sitemap-images.xml", async (_req, res) => {
+  const packageRows = await getPackageRows();
+  const blogRows = await getBlogRows();
+  const seoRows = await getSeoPageRows();
+  const rows = [...seoRows, ...staticSeoRoutes, ...packageRows, ...blogRows].filter((row) => row.image);
+  res.type("application/xml").send(urlSet(rows));
+});
+
+export default router;

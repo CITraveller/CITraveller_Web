@@ -1,0 +1,10 @@
+export const mainGrid = { display: "grid", gridTemplateColumns: "2fr 1fr", gap: "30px", padding: "40px 5%", maxWidth: "1300px", margin: "0 auto" };
+export const card = { background: "#fff", padding: "35px", borderRadius: "18px", boxShadow: "0 18px 45px rgba(0,0,0,0.08)", border: "1px solid #EAEAEA", marginBottom: "24px" };
+export const cardH2 = { fontSize: "22px", marginBottom: "20px", marginTop: 0 };
+export const subCard = { padding: "20px", borderRadius: "14px", border: "1px solid" };
+export const sidebar = { background: "#fff", padding: "28px", borderRadius: "18px", boxShadow: "0 18px 45px rgba(0,0,0,0.08)", border: "1px solid #EAEAEA", position: "sticky", top: "90px" };
+export const tabBase = { padding: "12px 4px", cursor: "pointer", color: "#64748b", fontWeight: "600", borderBottom: "3px solid transparent", whiteSpace: "nowrap", transition: "all 0.2s", fontSize: "15px" };
+export const tabActive = { ...tabBase, color: "#000", borderBottomColor: "#FFA500" };
+export const waBtn = { display: "flex", alignItems: "center", justifyContent: "center", gap: "10px", width: "100%", padding: "14px", background: "transparent", color: "#000", border: "1px solid #000", borderRadius: "999px", fontSize: "15px", fontWeight: "600", cursor: "pointer", textDecoration: "none", boxSizing: "border-box" };
+export const trustRow = { display: "flex", alignItems: "center", gap: "10px", fontSize: "13px", color: "#64748b" };
+export const waFloating = { position: "absolute", bottom: "20px", right: "20px", display: "flex", alignItems: "center", gap: "8px", background: "linear-gradient(135deg, #FFD700, #FFA500)", color: "#000", padding: "10px 18px", borderRadius: "999px", fontWeight: "600", fontSize: "14px", textDecoration: "none", boxShadow: "0 14px 34px rgba(255,184,0,0.36)", zIndex: 10 };

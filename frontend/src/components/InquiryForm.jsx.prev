@@ -1,0 +1,187 @@
+import { useState } from "react";
+import { inquiryService } from "../services/inquiryService";
+import Button from "./ui/Button";
+
+const BUDGET_OPTIONS = [
+  "Under Rs 20,000",
+  "Rs 20,000 - Rs 50,000",
+  "Rs 50,000 - Rs 1,00,000",
+  "Rs 1,00,000 - Rs 2,00,000",
+  "Above Rs 2,00,000",
+  "Flexible / Need advice",
+];
+
+function InquiryForm({
+  packageName = "",
+  packageId = null,
+  destination = "",
+  onClose,
+  leadSource = "",
+  initialMessage = "",
+  submitLabel = "Get Quote",
+}) {
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    destination: destination || packageName,
+    travel_date: "",
+    travellers: 2,
+    budget: "",
+    message: initialMessage,
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleChange = (event) => {
+    setForm({ ...form, [event.target.name]: event.target.value });
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!form.name.trim() || !form.phone.trim()) {
+      setError("Name and phone number are required.");
+      return;
+    }
+
+    setError("");
+    setSubmitting(true);
+
+    try {
+      const sourceLine = leadSource ? `Captured from ${leadSource}` : "";
+      const message = [sourceLine, form.message].filter(Boolean).join("\n\n");
+      await inquiryService.create({ ...form, message, package_id: packageId });
+      // Meta Pixel — Lead event
+      if (typeof window.fbq === "function") {
+        window.fbq("track", "Lead", {
+          content_name: packageName || "General Inquiry",
+          content_category: "Tour Package",
+          lead_source: leadSource || undefined,
+        });
+      }
+      setSubmitted(true);
+    } catch {
+      setError("Could not reach the server. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (submitted) {
+    return (
+      <div className="inquiry-success">
+        <div className="inquiry-success-mark">✓</div>
+        <h3>We have your inquiry</h3>
+        <p>
+          A travel expert will call you within <strong>2 hours</strong>. You can also
+          WhatsApp us anytime at <a href="https://wa.me/917030306620">+91 70303 06620</a>.
+        </p>
+        {onClose ? <Button onClick={onClose}>Close</Button> : null}
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="inquiry-form">
+      <div className="form-grid">
+        <label className="form-field">
+          <span>Full Name <em>*</em></span>
+          <input
+            name="name"
+            value={form.name}
+            onChange={handleChange}
+            placeholder="Your full name"
+            required
+          />
+        </label>
+
+        <label className="form-field">
+          <span>Phone Number <em>*</em></span>
+          <input
+            name="phone"
+            type="tel"
+            value={form.phone}
+            onChange={handleChange}
+            placeholder="+91 98765 43210"
+            required
+          />
+        </label>
+
+        <label className="form-field">
+          <span>Email <small>(optional)</small></span>
+          <input
+            name="email"
+            type="email"
+            value={form.email}
+            onChange={handleChange}
+            placeholder="your@email.com"
+          />
+        </label>
+
+        <label className="form-field">
+          <span>Destination / Package</span>
+          <input
+            name="destination"
+            value={form.destination}
+            onChange={handleChange}
+            placeholder="Goa, Kerala, Dubai..."
+          />
+        </label>
+
+        <label className="form-field">
+          <span>Travel Date <small>(optional)</small></span>
+          <input
+            name="travel_date"
+            type="date"
+            value={form.travel_date}
+            onChange={handleChange}
+            min={new Date().toISOString().split("T")[0]}
+          />
+        </label>
+
+        <label className="form-field">
+          <span>Number of Travellers</span>
+          <select name="travellers" value={form.travellers} onChange={handleChange}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => (
+              <option key={number} value={number}>
+                {number} {number === 1 ? "person" : "people"}
+              </option>
+            ))}
+            <option value={15}>10+ people (Group)</option>
+          </select>
+        </label>
+
+        <label className="form-field form-field-wide">
+          <span>Budget Range <small>(optional)</small></span>
+          <select name="budget" value={form.budget} onChange={handleChange}>
+            <option value="">Select your budget</option>
+            {BUDGET_OPTIONS.map((budget) => (
+              <option key={budget} value={budget}>{budget}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="form-field form-field-wide">
+          <span>Message / Requirements <small>(optional)</small></span>
+          <textarea
+            name="message"
+            value={form.message}
+            onChange={handleChange}
+            placeholder="Tell us about your preferred destination, dates, hotel type, and special requests."
+          />
+        </label>
+      </div>
+
+      {error ? <p className="form-error">{error}</p> : null}
+
+      <Button type="submit" fullWidth disabled={submitting}>
+        {submitting ? "Sending..." : submitLabel}
+      </Button>
+
+      <p className="form-disclaimer">Your information is private. We never spam or share your details.</p>
+    </form>
+  );
+}
+
+export default InquiryForm;

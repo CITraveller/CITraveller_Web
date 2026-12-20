@@ -1,0 +1,161 @@
+.home-banner-carousel {
+  background: #fff;
+  padding: clamp(32px, 5vw, 54px) 0 clamp(22px, 3.5vw, 34px);
+  overflow: hidden;
+}
+
+.home-banner-carousel-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  aspect-ratio: 24 / 9;
+  min-height: 300px;
+  max-height: 470px;
+  background: #111827;
+}
+
+.home-banner-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  display: block;
+}
+
+.home-banner-slide.is-active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.home-banner-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.home-banner-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  transform: translateY(-50%);
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+}
+
+.home-banner-nav:hover {
+  background: #fff7ed;
+  color: #f97316;
+}
+
+.home-banner-nav--prev {
+  left: 18px;
+}
+
+.home-banner-nav--next {
+  right: 18px;
+}
+
+.home-banner-dots {
+  position: absolute;
+  right: 0;
+  bottom: 12px;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.home-banner-dots button {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+}
+
+.home-banner-dots button.is-active {
+  width: 28px;
+  background: var(--color-primary-gradient, linear-gradient(135deg, #ffd700, #ffa500));
+}
+
+@media (max-width: 760px) {
+  .home-banner-carousel {
+    padding: 24px 0 18px;
+  }
+
+  .home-banner-carousel-frame {
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 16 / 9;
+    border-radius: 24px;
+    background: #f8fafc;
+  }
+
+  .home-banner-slide img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .home-banner-nav {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+
+  .home-banner-nav--prev {
+    left: 10px;
+  }
+
+  .home-banner-nav--next {
+    right: 10px;
+  }
+
+  .home-banner-dots {
+    bottom: 14px;
+    gap: 8px;
+  }
+
+  .home-banner-dots button {
+    width: 7px;
+    height: 7px;
+  }
+
+  .home-banner-dots button.is-active {
+    width: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-banner-carousel {
+    padding-top: 18px;
+  }
+
+  .home-banner-carousel-frame {
+    aspect-ratio: 16 / 9;
+    border-radius: 22px;
+  }
+
+  .home-banner-slide img {
+    object-position: center;
+  }
+
+  .home-banner-nav {
+    width: 30px;
+    height: 30px;
+  }
+}

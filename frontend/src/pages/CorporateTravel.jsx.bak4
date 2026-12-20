@@ -1,0 +1,413 @@
+import { Link } from "react-router-dom";
+import {
+  Send,
+  Users,
+  Briefcase,
+  Trophy,
+  Mic,
+  Palmtree,
+  Laptop,
+  Handshake,
+  Target,
+  Building2,
+  MapPin,
+  BedDouble,
+  Car,
+  Plane,
+  Utensils,
+  ShieldCheck,
+  Phone,
+  Headphones,
+  Compass,
+  Globe2,
+  Wallet,
+  RefreshCw,
+  Mountain,
+  Waves,
+  PartyPopper,
+  Landmark,
+} from "lucide-react";
+import PlanTripForm from "../components/PlanTripForm";
+import { useDomesticDestinations } from "../hooks/useDomesticDestinations";
+import { useInternationalDestinations } from "../hooks/useInternationalDestinations";
+
+// ---------------------------------------------------------------------------
+// Content data — lifted straight from the corporate-travel copy doc.
+// Icons are emoji to match the existing .seo-highlight-icon convention used
+// on other SEO-style pages across the site (font-size driven, no new deps).
+// ---------------------------------------------------------------------------
+
+const SOLUTIONS = [
+  {
+    icon: Users,
+    title: "Team Outings",
+    text: "Customised outings combining stays, transportation, sightseeing, activities and entertainment built around your team's preferences.",
+  },
+  {
+    icon: Briefcase,
+    title: "Corporate Trips",
+    text: "End-to-end coordination — transportation, accommodation, meals, activities and on-ground assistance — for domestic or international trips.",
+  },
+  {
+    icon: Trophy,
+    title: "Incentive Tours",
+    text: "Customised domestic and international incentive tours that combine relaxation, exploration and premium experiences.",
+  },
+  {
+    icon: Mic,
+    title: "Meetings & Conferences",
+    text: "Venue and hotel coordination, transfers, meals and sightseeing for destination meetings, leadership conferences and annual events.",
+  },
+  {
+    icon: Palmtree,
+    title: "Corporate Retreats",
+    text: "Customised retreats that balance productive sessions with relaxation and memorable destination experiences.",
+  },
+  {
+    icon: Laptop,
+    title: "Workations",
+    text: "Accommodation, transportation, meals and local experiences arranged for teams that want to work, collaborate and unwind together.",
+  },
+];
+
+const MICE = [
+  { icon: Handshake, title: "Meetings", text: "Destinations that encourage focus, collaboration and fresh perspectives." },
+  { icon: Target, title: "Incentives", text: "Thoughtfully planned travel experiences that reward performance." },
+  { icon: Mic, title: "Conferences", text: "Simplified group travel and hospitality for seminars and professional gatherings." },
+  { icon: Building2, title: "Events & Exhibitions", text: "Coordinated accommodation, transfers and group logistics for trade shows and events." },
+];
+
+const INCLUSIONS = [
+  { icon: MapPin, title: "Customised Itineraries", text: "Designed around your objectives, group size, destination, duration and budget." },
+  { icon: BedDouble, title: "Group Accommodation", text: "From comfortable hotels to premium and luxury properties suited to your team." },
+  { icon: Car, title: "Transportation", text: "Airport transfers, railway transfers, private vehicles, coaches and local transport." },
+  { icon: Plane, title: "Flights & Travel Coordination", text: "Simplified planning and movement coordination across cities or countries." },
+  { icon: Utensils, title: "Meals & Experiences", text: "Planned meals, group dinners and destination experiences worked into the itinerary." },
+  { icon: Users, title: "Team-Building Activities", text: "Carefully selected activities that encourage interaction and stronger connections." },
+  { icon: ShieldCheck, title: "Visa Assistance", text: "Guidance on applicable visa documentation for international corporate travel." },
+  { icon: Phone, title: "Dedicated Trip Assistance", text: "Our team stays available from the planning stage through the actual journey." },
+];
+
+const WHY_CHOOSE = [
+  { icon: Headphones, title: "One Point of Contact", text: "All your travel needs managed by a single, dedicated team." },
+  { icon: Compass, title: "Tailor-Made Planning", text: "No rigid, one-size-fits-all itineraries — built around your requirements." },
+  { icon: Globe2, title: "Domestic & International", text: "Plan travel across India or take your team to select international destinations." },
+  { icon: Wallet, title: "Flexible Budget Planning", text: "Options for every budget, from value-focused trips to premium experiences." },
+  { icon: RefreshCw, title: "End-to-End Coordination", text: "From itinerary planning to accommodation, transportation and experiences." },
+  { icon: ShieldCheck, title: "Support When You Need It", text: "Our team is available to help coordinate throughout your journey." },
+];
+
+const EXPERIENCES = [
+  { icon: Mountain, title: "Adventure", text: "Trekking, rafting, camping and outdoor challenges." },
+  { icon: Waves, title: "Relaxation", text: "Resorts, beaches, mountains and wellness experiences." },
+  { icon: Users, title: "Team Building", text: "Opportunities to interact outside the everyday work environment." },
+  { icon: PartyPopper, title: "Celebration", text: "Milestones, achievements and company successes, marked in style." },
+  { icon: Landmark, title: "Culture & Exploration", text: "New destinations, cuisines, traditions and experiences, together." },
+];
+
+const STEPS = [
+  { n: "01", title: "Tell Us Your Requirements", text: "Share group size, dates, destination ideas, departure city, budget and purpose of travel." },
+  { n: "02", title: "Get a Custom Travel Plan", text: "Our team creates a customised itinerary and quotation based on your requirements." },
+  { n: "03", title: "Refine & Confirm", text: "We finalise the itinerary, accommodation, transportation, activities and other arrangements." },
+  { n: "04", title: "Travel With Confidence", text: "Your team focuses on the experience while we assist with travel coordination." },
+];
+
+const FAQS = [
+  {
+    q: "What types of corporate travel does CITraveller organise?",
+    a: "CITraveller can help plan team outings, corporate retreats, incentive tours, workations, meetings, conferences, events, and customised domestic and international corporate trips.",
+  },
+  {
+    q: "Can you customise a corporate trip according to our budget?",
+    a: "Yes. Corporate itineraries can be designed according to your group size, destination, duration, accommodation preferences, activities, and available budget.",
+  },
+  {
+    q: "Do you organise international corporate trips?",
+    a: "Yes. We can help plan customised international corporate travel, including accommodation, transportation, sightseeing, experiences, and applicable travel assistance.",
+  },
+  {
+    q: "Can you handle large corporate groups?",
+    a: "Group travel requirements can be planned according to the size and complexity of the trip. Share your approximate number of travellers with our team so we can recommend the appropriate travel arrangements.",
+  },
+  {
+    q: "Do you provide team-building activities?",
+    a: "Team-building and group activities can be incorporated into the itinerary based on the destination and your organisation's objectives.",
+  },
+  {
+    q: "How do we get a corporate travel quotation?",
+    a: "Share your travel dates, departure city, approximate group size, preferred destination, trip duration, and estimated budget. Our team can then prepare a customised travel proposal based on your requirements.",
+  },
+];
+
+const FEATURED_NAMES = ["Goa", "Kerala", "Udaipur", "Dubai", "Bali", "Singapore"];
+
+function openQuoteModal() {
+  window.dispatchEvent(new Event("openQuoteModal"));
+}
+
+function pickFeatured(list, names) {
+  const byName = names
+    .map((name) => list.find((d) => d.name?.toLowerCase().includes(name.toLowerCase())))
+    .filter(Boolean);
+  if (byName.length >= 4) return byName;
+  const rest = list.filter((d) => !byName.includes(d));
+  return [...byName, ...rest].slice(0, 6);
+}
+
+function DestinationCard({ dest }) {
+  const image = dest.image || dest.thumbnail || dest.coverImage || dest.photo || null;
+  const slug = dest.slug || dest.id;
+  return (
+    <Link to={`/destinations/${slug}`} className="seo-package-card seo-package-image" style={{ textDecoration: "none", color: "inherit" }}>
+      {image ? (
+        <img src={image} alt={dest.name} />
+      ) : (
+        <div
+          aria-hidden="true"
+          style={{
+            width: "100%",
+            aspectRatio: "16 / 10",
+            background: "linear-gradient(135deg, #1A1A1A 0%, #000000 100%)",
+            display: "grid",
+            placeItems: "center",
+            color: "#FFD700",
+            fontWeight: 800,
+            fontSize: 18,
+          }}
+        >
+          {dest.name}
+        </div>
+      )}
+      <div className="seo-package-body">
+        <h3>{dest.name}</h3>
+        <p>Popular with corporate groups and incentive teams.</p>
+      </div>
+    </Link>
+  );
+}
+
+function CorporateTravel() {
+  const { data: domesticData, loading: domesticLoading } = useDomesticDestinations();
+  const { data: intlData, loading: intlLoading } = useInternationalDestinations();
+  const domestic = domesticData?.data || [];
+  const international = intlData?.data || [];
+  const destinationsLoading = domesticLoading || intlLoading;
+  const featured = !destinationsLoading ? pickFeatured([...domestic, ...international], FEATURED_NAMES) : [];
+
+  return (
+    <div className="corp-travel-page">
+      {/* ---------------- Hero ---------------- */}
+      <section className="seo-hero seo-hero-compact" style={{ background: "linear-gradient(135deg, #1A1A1A 0%, #000000 100%)" }}>
+        <div className="seo-hero-overlay" aria-hidden="true" />
+        <div className="seo-hero-content">
+          <p className="seo-eyebrow">Corporate Travel</p>
+          <h1>
+            Corporate Travel, <span style={{ color: "#FFD700" }}>Reimagined</span>
+          </h1>
+          <p>
+            Take your team beyond meetings, deadlines and boardrooms. We design corporate travel
+            experiences around your organisation, your people, and your goals — from team outings
+            and incentive trips to conferences, retreats, and workations.
+          </p>
+          <div className="seo-hero-actions">
+            <button type="button" className="btn btn-primary" onClick={openQuoteModal}>
+              Plan Your Corporate Trip <Send size={16} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="seo-content">
+        {/* ---------------- Intro strip ---------------- */}
+        <section className="seo-section ds-section-gradient" style={{ borderRadius: 14, padding: "clamp(28px, 5vw, 44px)", textAlign: "center" }}>
+          <div className="ds-heading ds-heading-center" style={{ maxWidth: 760, margin: "0 auto" }}>
+            <h2>Corporate Travel That Works for Your Business</h2>
+            <p>
+              CITraveller provides end-to-end corporate travel planning for businesses of all sizes.
+              Tell us your objective, destination preferences, group size, dates and budget.{" "}
+              <strong>We take care of the rest.</strong>
+            </p>
+          </div>
+        </section>
+
+        {/* ---------------- Solutions ---------------- */}
+        <section className="seo-section">
+          <div className="seo-section-head">
+            <span>What We Offer</span>
+            <h2>Our Corporate Travel Solutions</h2>
+          </div>
+          <div className="seo-highlight-grid-6">
+            {SOLUTIONS.map((item) => (
+              <article key={item.title} className="seo-highlight-card">
+                <div className="seo-highlight-icon">
+                  <item.icon size={24} strokeWidth={1.8} />
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- MICE ---------------- */}
+        <section className="seo-section">
+          <div className="seo-section-head">
+            <span>MICE Travel</span>
+            <h2>Meetings. Incentives. Conferences. Events.</h2>
+            <p>
+              Our MICE travel solutions help organisations plan and coordinate business-focused
+              group travel across India and international destinations.
+            </p>
+          </div>
+          <div className="seo-highlight-grid-6" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
+            {MICE.map((item) => (
+              <article key={item.title} className="seo-highlight-card">
+                <div className="seo-highlight-icon">
+                  <item.icon size={24} strokeWidth={1.8} />
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Inclusions ---------------- */}
+        <section className="seo-section">
+          <div className="seo-section-head">
+            <span>What's Included</span>
+            <h2>Everything Your Corporate Trip Needs</h2>
+            <p>One travel partner. Complete coordination.</p>
+          </div>
+          <div className="seo-highlight-grid-6">
+            {INCLUSIONS.map((item) => (
+              <article key={item.title} className="seo-highlight-card">
+                <div className="seo-highlight-icon">
+                  <item.icon size={24} strokeWidth={1.8} />
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Why choose us ---------------- */}
+        <section className="seo-section">
+          <div className="seo-section-head">
+            <span>Why CITraveller</span>
+            <h2>Why Choose CITraveller for Corporate Travel?</h2>
+          </div>
+          <div className="seo-highlight-grid-6">
+            {WHY_CHOOSE.map((item) => (
+              <article key={item.title} className="seo-highlight-card">
+                <div className="seo-highlight-icon">
+                  <item.icon size={24} strokeWidth={1.8} />
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Experiences ---------------- */}
+        <section className="seo-section">
+          <div className="seo-section-head">
+            <span>Tailored For Your Team</span>
+            <h2>Experiences Designed Around Your Team</h2>
+          </div>
+          <div className="corp-experience-grid">
+            {EXPERIENCES.map((item) => (
+              <article key={item.title} className="seo-highlight-card">
+                <div className="seo-highlight-icon">
+                  <item.icon size={24} strokeWidth={1.8} />
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Process ---------------- */}
+        <section className="seo-section">
+          <div className="seo-section-head">
+            <span>How It Works</span>
+            <h2>From Planning to Take-Off, We've Got Your Team Covered</h2>
+          </div>
+          <div className="corp-steps">
+            {STEPS.map((step) => (
+              <div className="corp-step" key={step.n}>
+                <span className="corp-step-num">{step.n}</span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ---------------- Popular destinations ---------------- */}
+        <section className="seo-section">
+          <div className="seo-section-head">
+            <span>Where To Go</span>
+            <h2>Popular Corporate Destinations</h2>
+          </div>
+          {destinationsLoading ? (
+            <div className="seo-package-skeleton" style={{ borderRadius: 8 }} />
+          ) : (
+            <div className="seo-package-grid">
+              {featured.map((dest) => (
+                <DestinationCard key={dest.id || dest.slug} dest={dest} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* ---------------- CTA + inline enquiry form ---------------- */}
+      <section className="corp-cta-band">
+        <div className="seo-content corp-cta-inner">
+          <div className="corp-cta-copy">
+            <p className="seo-eyebrow" style={{ color: "#FFD700" }}>Ready to Plan?</p>
+            <h2>Ready to Take Your Team Somewhere Amazing?</h2>
+            <p>
+              From a quick team outing to a large corporate retreat, tell us what you're planning
+              and we'll help turn it into a seamless travel experience.
+            </p>
+            <p style={{ fontWeight: 700, marginTop: 18 }}>
+              Your Team. Your Goals. Your Journey.
+              <br />
+              Planned by CITraveller.
+            </p>
+          </div>
+          <div className="corp-cta-form-card">
+            <h3>Let's Plan Your Corporate Trip</h3>
+            <p>Share your details and we'll get in touch with you.</p>
+            <PlanTripForm leadSource="Corporate Travel Page" submitLabel="Submit Enquiry" />
+          </div>
+        </div>
+      </section>
+
+      {/* ---------------- FAQ ---------------- */}
+      <div className="seo-content">
+        <section className="seo-section">
+          <div className="seo-section-head">
+            <span>FAQs</span>
+            <h2>Frequently Asked Questions</h2>
+          </div>
+          <div className="seo-faq-list">
+            {FAQS.map((faq) => (
+              <details key={faq.q}>
+                <summary>{faq.q}</summary>
+                <p>{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+export default CorporateTravel;

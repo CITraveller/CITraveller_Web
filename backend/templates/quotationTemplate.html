@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>{{PACKAGE_TITLE}} – CITraveller Quote</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    background: #fff;
+    color: #1a1a1a;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  /* ── US Letter Landscape: 11in × 8.5in = 279.4mm × 215.9mm ── */
+  @page {
+    size: 279.4mm 215.9mm;
+    margin: 14mm 12mm 12mm 12mm;
+  }
+  @page cover-page {
+    margin: 0;
+  }
+
+  :root {
+    --ink:    #111111;
+    --deep:   #111111;
+    --accent: #f97316;
+    --paper:  #ffffff;
+    --line:   #e0e0e0;
+    --muted:  #666666;
+    --soft:   #f7f7f7;
+    --W:      279.4mm;
+    --H:      215.9mm;
+    --mg:     12mm;     /* page side margin for content pages */
+    --hdr:    14mm;     /* header height */
+    --ftr:    10mm;     /* footer height */
+  }
+
+  /* ── Every page wrapper ──────────────────────────── */
+  .page {
+    width: 100%;
+    position: relative;
+    background: #fff;
+  }
+
+  /* ════════════════════════════════════════════════════
+     COVER PAGE
+  ════════════════════════════════════════════════════ */
+  .cover {
+    width: 279.4mm;
+    height: 215.9mm;
+    background: #111;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    page: cover-page;
+    page-break-after: always;
+  }
+  .cover-media {
+    position: absolute;
+    inset: 0;
+  }
+  .cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(1.05) contrast(1.05);
+  }
+  /* dual-gradient overlay: darken bottom + left */
+  .cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,.15) 0%, rgba(0,0,0,.10) 35%, rgba(0,0,0,.82) 100%),
+      linear-gradient(90deg,  rgba(0,0,0,.55) 0%, rgba(0,0,0,.08) 55%, rgba(0,0,0,.22) 100%);
+    z-index: 1;
+  }
+  .cover-top {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 2;
+    padding: 9mm 12mm 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .logo-box { display: flex; align-items: center; }
+  .logo-img  { max-width: 140px; max-height: 46px; object-fit: contain; display: block; }
+  .logo-fallback {
+    font-size: 20px; font-weight: 800; color: #fff; letter-spacing: .02em;
+  }
+  /* dark-page logo inherits colour from parent */
+  .header .logo-fallback { color: var(--deep); }
+
+  .quote-meta {
+    text-align: right;
+    font-size: 9px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,.75);
+  }
+  .quote-meta strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    letter-spacing: .05em;
+    color: #fff;
+  }
+
+  /* bottom copy block */
+  .cover-copy {
+    position: absolute;
+    z-index: 2;
+    left: 12mm; right: 12mm;
+    bottom: 10mm;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 28px; height: 2px;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+  .cover-title {
+    font-size: 38px;
+    line-height: 1.0;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    max-width: 520px;
+    margin-bottom: 5px;
+  }
+  .cover-destination {
+    font-size: 14px;
+    color: rgba(255,255,255,.82);
+    margin-bottom: 10px;
+  }
+  .cover-panel {
+    background: rgba(255,255,255,.94);
+    color: var(--ink);
+    border-left: 4px solid var(--accent);
+    padding: 10px 14px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .cover-panel label {
+    display: block;
+    color: var(--muted);
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .cover-panel span {
+    display: block;
+    color: var(--deep);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ════════════════════════════════════════════════════
+     CONTENT PAGES  (all inner pages share .content-page)
+  ════════════════════════════════════════════════════ */
+  .content-page {
+    padding: 0 0 8mm 0;
+    page-break-after: auto;
+  }
+
+  /* Page header */
+  .header {
+    position: relative;
+    height: var(--hdr);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1.5px solid var(--line);
+    margin-bottom: 6mm;
+  }
+  .header .logo-img  { max-width: 110px; max-height: 32px; }
+  .header-text {
+    text-align: right;
+    color: var(--muted);
+    font-size: 9px;
+    line-height: 1.55;
+  }
+
+  /* Page footer */
+  .footer {
+    margin-top: 8mm;
+    border-top: 1px solid var(--line);
+    padding-top: 5px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 8.5px;
+    page-break-inside: avoid;
+  }
+  .footer strong { color: var(--deep); }
+
+  /* ── Sections ───────────────────────────────────── */
+  .section { margin-bottom: 14px; }
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: #111;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  /* ── Trip Snapshot ──────────────────────────────── */
+  .intro-card {
+    border: 1px solid var(--line);
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 14px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .intro-card h2 {
+    font-size: 20px;
+    line-height: 1.1;
+    color: var(--deep);
+    margin-bottom: 6px;
+  }
+  .intro-card p {
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.55;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .fact {
+    border: 1px solid var(--line);
+    padding: 7px 9px;
+    background: var(--soft);
+  }
+  .fact label {
+    display: block;
+    color: var(--muted);
+    font-size: 7.5px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .fact span {
+    display: block;
+    color: var(--deep);
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  /* ── Itinerary ──────────────────────────────────── */
+  .day-card {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    border: 1px solid var(--line);
+    margin-bottom: 6px;
+    background: #fff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    orphans: 2;
+    widows: 2;
+  }
+  .day-number {
+    background: #111;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    min-height: 52px;
+    flex-shrink: 0;
+  }
+  .day-number strong { font-size: 16px; line-height: 1; }
+  .day-number span   { font-size: 7px; font-weight: 800; letter-spacing: .12em; margin-top: 2px; }
+  .day-body          { padding: 7px 10px; min-width: 0; }
+  .day-body h3       { font-size: 11.5px; color: var(--deep); margin-bottom: 2px; line-height: 1.25; }
+  .day-body p        { font-size: 9.8px; color: #333; line-height: 1.42; overflow-wrap: anywhere; }
+
+  /* ── Inclusions & Exclusions ────────────────────── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .list-box { border: 1px solid var(--line); background: #fff; }
+  .list-head {
+    padding: 7px 11px;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line);
+    background: var(--soft);
+  }
+  .clean-list {
+    list-style: none;
+    padding: 7px 11px 9px;
+  }
+  .clean-list li {
+    position: relative;
+    padding: 4px 0 4px 15px;
+    border-bottom: 1px solid #efefef;
+    color: #222;
+    font-size: 10px;
+  }
+  .clean-list li:last-child { border-bottom: 0; }
+  .clean-list li::before   { position: absolute; left: 0; top: 4px; font-weight: 900; }
+  .include-list li::before { content: "+"; color: var(--accent); }
+  .exclude-list li::before { content: "–"; color: var(--accent); }
+
+  /* ── Pricing ────────────────────────────────────── */
+  .price-card {
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    background: #fff;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .price-kicker {
+    font-size: 8.5px; font-weight: 800;
+    letter-spacing: .15em; text-transform: uppercase; color: #111;
+    margin-bottom: 4px;
+  }
+  .price-main  { font-size: 30px; line-height: 1; font-weight: 900; color: #111; }
+  .price-sub   { margin-top: 4px; color: var(--muted); font-size: 10px; }
+  .price-lines { display: grid; gap: 7px; }
+  .price-line  { border: 1px solid var(--line); padding: 8px 10px; background: var(--soft); }
+  .price-line label { display: block; color: var(--muted); font-size: 7.5px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; margin-bottom: 2px; }
+  .price-line span  { color: #111; font-size: 11px; font-weight: 800; }
+
+  /* ── Hotels ─────────────────────────────────────── */
+  .hotels-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .hotel-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    border: 1px solid var(--line);
+    padding: 9px 11px;
+    background: var(--soft);
+    break-inside: avoid;
+  }
+  .hotel-icon  { font-size: 16px; flex-shrink: 0; line-height: 1; }
+  .hotel-info  { display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+  .hotel-name  { font-size: 11px; font-weight: 800; color: var(--deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hotel-stars { font-size: 10px; color: var(--accent); letter-spacing: .03em; }
+  .hotel-cat-label { font-size: 9px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+  /* ── Notes ──────────────────────────────────────── */
+  .notes-box {
+    border: 1px solid var(--line);
+    padding: 11px 13px;
+    color: #222;
+    font-size: 10.5px;
+    background: var(--soft);
+    line-height: 1.55;
+  }
+
+  /* ── Terms ──────────────────────────────────────── */
+  .terms-list {
+    list-style: none;
+    columns: 2;
+    column-gap: 16px;
+  }
+  .terms-list li {
+    break-inside: avoid;
+    display: flex;
+    gap: 6px;
+    margin-bottom: 5px;
+    font-size: 9.5px;
+    color: #222;
+    line-height: 1.45;
+  }
+  .terms-num {
+    width: 15px; height: 15px; min-width: 15px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    color: #111;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 900;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ══════════ PAGE 1: COVER ══════════ -->
+  <div class="page cover">
+    <div class="cover-media">{{COVER_IMAGE_TAG}}</div>
+    <div class="cover-top">
+      <div class="logo-box">{{LOGO_MARK}}</div>
+      <div class="quote-meta">Travel Quotation<strong>Ref&nbsp;CIT-{{QUOTE_REF}}</strong></div>
+    </div>
+    <div class="cover-copy">
+      <div class="eyebrow">Curated Holiday Proposal</div>
+      <h1 class="cover-title">{{PACKAGE_TITLE}}</h1>
+      <div class="cover-destination">{{DESTINATION_LINE}}</div>
+      <div class="cover-panel">
+        <div><label>Prepared for</label><span>{{CUSTOMER_NAME}}</span></div>
+        <div><label>Duration</label><span>{{DAYS}}D / {{NIGHTS}}N</span></div>
+        <div><label>Travel Date</label><span>{{TRAVEL_DATE}}</span></div>
+        <div><label>Travellers</label><span>{{TOTAL_PAX}}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ PAGE 2: TRIP SNAPSHOT + ITINERARY ══════════ -->
+  <div class="page content-page">
+    <header class="header">
+      <div class="logo-box">{{LOGO_MARK_DARK}}</div>
+      <div class="header-text">+91 75888 00770 &nbsp;|&nbsp; info@citraveller.com &nbsp;|&nbsp; www.citraveller.com</div>
+    </header>
+
+    <section class="section">
+      <div class="section-title">Trip Snapshot</div>
+      <div class="intro-card">
+        <div>
+          <h2>{{PACKAGE_TITLE}}</h2>
+          <p>{{PACKAGE_DESCRIPTION}}</p>
+        </div>
+        <div class="facts">
+          <div class="fact"><label>Destination</label><span>{{DESTINATION_NAME}}</span></div>
+          <div class="fact"><label>Quote Date</label><span>{{QUOTE_DATE}}</span></div>
+          <div class="fact"><label>Hotel Category</label><span>{{HOTEL_CATEGORY}}</span></div>
+          <div class="fact"><label>Meal Plan</label><span>{{MEAL_PLAN}}</span></div>
+          <div class="fact"><label>Flight</label><span>{{FLIGHT_LABEL}}</span></div>
+          <div class="fact"><label>Guests</label><span>{{ADULTS}} Adult(s){{CHILDREN_LINE}}</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-title">Day Wise Itinerary</div>
+      {{ITINERARY_HTML}}
+    </section>
+
+    <footer class="footer">
+      <div><strong>www.citraveller.com</strong> &nbsp;|&nbsp; Customized Travel Experiences</div>
+      <div>Quote valid for 7 days &nbsp;·&nbsp; Ref CIT-{{QUOTE_REF}}</div>
+    </footer>
+  </div>
+
+  <!-- ══════════ PAGE 3+: INCLUSIONS · EXCLUSIONS · PRICING · HOTELS · NOTES · TERMS ══════════ -->
+  <div class="page content-page">
+    <header class="header">
+      <div class="logo-box">{{LOGO_MARK_DARK}}</div>
+      <div class="header-text">+91 75888 00770 &nbsp;|&nbsp; info@citraveller.com &nbsp;|&nbsp; www.citraveller.com</div>
+    </header>
+
+    <section class="section">
+      <div class="section-title">Inclusions &amp; Exclusions</div>
+      <div class="two-col">
+        <div class="list-box">
+          <div class="list-head include">✓ &nbsp;Included</div>
+          <ul class="clean-list include-list">{{INCLUSIONS_HTML}}</ul>
+        </div>
+        <div class="list-box">
+          <div class="list-head exclude">✕ &nbsp;Not Included</div>
+          <ul class="clean-list exclude-list">{{EXCLUSIONS_HTML}}</ul>
+        </div>
+      </div>
+    </section>
+
+    {{PRICING_SECTION}}
+    {{HOTELS_SECTION}}
+    {{NOTES_SECTION}}
+
+    <section class="section">
+      <div class="section-title">Terms &amp; Conditions</div>
+      <ul class="terms-list">{{TERMS_HTML}}</ul>
+    </section>
+
+    <footer class="footer">
+      <div><strong>www.citraveller.com</strong> &nbsp;|&nbsp; Customized Travel Experiences</div>
+      <div>Quote valid for 7 days from {{QUOTE_DATE}}</div>
+    </footer>
+  </div>
+
+</body>
+</html>

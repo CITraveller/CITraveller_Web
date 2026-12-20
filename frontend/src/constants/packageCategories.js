@@ -1,0 +1,16 @@
+export const PACKAGE_CATEGORIES = [
+  "Luxury",
+  "Family",
+  "Honeymoon",
+  "Adventure",
+  "Leisure",
+  "Group",
+  "Couple",
+  "Small Group Tours",
+  "Cultural Tours",
+  "Senior Tours",
+  "Wildlife Tours",
+  "River Cruises",
+  "Walking & Trekking",
+  "Wildlife & Nature",
+];

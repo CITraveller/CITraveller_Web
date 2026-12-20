@@ -1,0 +1,678 @@
+import { useEffect, useState, useCallback, useRef } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import styled from "styled-components";
+import { FaSearch, FaStar, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { destinationService } from "../../services/destinationService";
+import { packageService } from "../../services/packageService";
+import { uploadUrl } from "../../utils/imageUrl";
+import SeoHead from "../../seo/SeoHead";
+import { SITE_URL } from "../../seo/destinationClusters";
+import Pagination from "../../components/ui/Pagination";
+import Breadcrumbs from "../../components/seo/Breadcrumbs";
+import InquiryForm from "../../components/InquiryForm";
+import QuoteModal from "../../components/QuoteModal";
+import { fallbackStaySummary, packageStaySummary } from "../../utils/staySummary";
+
+function uniquePackageImages(pkg) {
+  return [
+    ...(Array.isArray(pkg?.images) ? pkg.images : []),
+    ...(Array.isArray(pkg?.gallery) ? pkg.gallery : []),
+    pkg?.image,
+  ]
+    .filter(Boolean)
+    .filter((image, index, images) => images.indexOf(image) === index);
+}
+
+// ── Styled components ─────────────────────────────────────────────────────────
+const Hero = styled.section`
+  background: #000;
+  padding: 90px 0;
+  color: white;
+  @media (max-width: 650px) { padding: 70px 20px; }
+`;
+
+const Container = styled.div`
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 20px;
+`;
+
+const HeroContent = styled.div`
+  max-width: 1150px;
+  margin: 0 auto;
+  text-align: left;
+  h1 { font-size: 40px; font-weight: 700; margin-bottom: 12px; @media (max-width: 650px) { font-size: 30px; } }
+  p { font-size: 14px; opacity: 0.9; margin-bottom: 30px; max-width: 600px; }
+`;
+
+const SearchBox = styled.div`
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 8px;
+  max-width: 500px;
+  padding: 6px;
+  input { flex: 1; border: none; padding: 10px; outline: none; }
+  button {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: #000; border: none; padding: 10px 18px;
+    border-radius: 999px; font-weight: 600; cursor: pointer;
+  }
+`;
+
+const BreadcrumbWrapper = styled.div`
+  max-width: 1150px;
+  margin: 0 auto;
+  padding: 14px 20px 0;
+  .seo-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    color: #64748b;
+    a { color: #f97316; text-decoration: none; &:hover { text-decoration: underline; } }
+    span[aria-hidden] { color: #94a3b8; margin: 0 2px; }
+    strong { color: #1e293b; font-weight: 600; }
+  }
+`;
+
+const Section = styled.section`
+  max-width: 1150px;
+  margin: 60px auto;
+  padding: 0 20px;
+`;
+
+const SectionHeading = styled.h2`
+  text-align: left;
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 700;
+  color: #000;
+  line-height: 1.16;
+  margin: 0 0 12px;
+  @media (max-width: 650px) { font-size: 24px; }
+`;
+
+const SeoCopy = styled.p`
+  max-width: 980px;
+  margin: 0 0 28px;
+  color: var(--color-text-light, #64748b);
+  font-size: 15px;
+  line-height: 1.75;
+`;
+
+const CardGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  align-items: start;
+  > * { width: 100%; }
+  @media (max-width: 1024px) { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 640px) { grid-template-columns: repeat(2, 1fr); }
+`;
+
+const DestinationGridCard = styled(Link)`
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  display: block;
+  cursor: pointer;
+  text-decoration: none;
+  img {
+    width: 100%; height: 160px; object-fit: cover;
+    display: block; transition: transform 0.4s ease; filter: brightness(0.75);
+  }
+  &:hover img { transform: scale(1.06); filter: brightness(0.6); }
+  @media (max-width: 640px) { img { height: 130px; } }
+`;
+
+const DestinationGridOverlay = styled.div`
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 16px 14px 12px;
+  background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 100%);
+  h3 { color: #fff; font-size: 1rem; font-weight: 700; margin: 0 0 2px; line-height: 1.2; }
+  p { color: rgba(255,255,255,0.85); font-size: 0.78rem; margin: 0; }
+`;
+
+const BestTimeWrapper = styled.div`
+  margin: 32px 0 0;
+`;
+
+const BestTimeTitle = styled.h3`
+  font-size: 20px;
+  font-weight: 700;
+  color: #111;
+  margin: 0 0 14px;
+`;
+
+const BestTimeTable = styled.table`
+  width: 100%;
+  max-width: 520px;
+  border-collapse: collapse;
+  font-size: 14px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 8px rgba(0,0,0,0.08);
+  thead tr {
+    background: #1e293b;
+    th {
+      padding: 11px 18px;
+      text-align: left;
+      font-weight: 700;
+      color: #fff;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+  }
+  tbody tr {
+    background: #fff;
+    border-bottom: 1px solid #f1f5f9;
+    &:last-child { border-bottom: none; }
+    &:nth-child(even) { background: #f8fafc; }
+    td {
+      padding: 10px 18px;
+      color: #334155;
+      &:first-child { font-weight: 600; color: #111; }
+      &:last-child { color: #334155; font-weight: 500; }
+    }
+  }
+`;
+
+const ScrollerSection = styled.div`
+  max-width: 1150px;
+  margin: 0 auto 60px;
+  padding: 0 20px;
+`;
+
+const ScrollerHeading = styled.h2`
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 700;
+  color: #000;
+  margin: 0 0 8px;
+`;
+
+const ScrollerSubtitle = styled.p`
+  font-size: 15px;
+  color: #64748b;
+  line-height: 1.7;
+  margin: 0 0 22px;
+  max-width: 800px;
+`;
+
+const ScrollerTrackWrapper = styled.div`
+  position: relative;
+`;
+
+const ScrollerTrack = styled.div`
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+`;
+
+const ScrollBtn = styled.button`
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  ${({ side }) => side === "left" ? "left: -18px;" : "right: -18px;"}
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #334155;
+  font-size: 14px;
+  z-index: 2;
+  transition: background 0.2s;
+  &:hover { background: #fff7ed; color: #f97316; }
+  @media (max-width: 650px) { display: none; }
+`;
+
+const PackageCard = styled.div`
+  min-width: 240px;
+  max-width: 240px;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  cursor: pointer;
+  transition: transform 0.25s, box-shadow 0.25s;
+  flex-shrink: 0;
+  &:hover { transform: translateY(-4px); box-shadow: 0 6px 20px rgba(0,0,0,0.13); }
+`;
+
+const PackageCardImg = styled.div`
+  position: relative;
+  height: 150px;
+  overflow: hidden;
+  img {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    scroll-snap-align: start;
+    display: block;
+  }
+`;
+
+const PackageImageTrack = styled.div`
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+`;
+
+const PackageImageDots = styled.div`
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.18);
+  span {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.9);
+    box-shadow: 0 1px 3px rgba(15,23,42,0.2);
+  }
+  span:first-child { width: 20px; }
+`;
+
+const PackageCardBody = styled.div`
+  padding: 12px 14px 14px;
+`;
+
+const PackageCardTitle = styled.h4`
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111;
+  margin: 0;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+`;
+
+const PackageCardTitleRow = styled.div`
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 8px;
+`;
+
+const PackageDurationPill = styled.span`
+  flex: 0 0 auto;
+  border: 1px solid #ff5a3d;
+  border-radius: 6px;
+  color: #111;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 5px 6px;
+  white-space: nowrap;
+`;
+
+const PackageStayStrip = styled.div`
+  margin: 0 0 9px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fff3df;
+  color: #3f3f46;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+const PackageCardMeta = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #64748b;
+  margin-bottom: 8px;
+  svg { color: #f97316; font-size: 11px; }
+`;
+
+const PackageCardPrice = styled.div`
+  font-size: 16px;
+  font-weight: 700;
+  color: #111;
+  span { font-size: 11px; font-weight: 400; color: #94a3b8; margin-left: 3px; }
+`;
+
+const PackageCardOldPrice = styled.span`
+  display: inline;
+  font-size: 12px;
+  color: #94a3b8;
+  text-decoration: line-through;
+  margin-left: 4px;
+`;
+
+const PackagePriceRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+`;
+
+const PackageSaveBadge = styled.span`
+  flex: 0 0 auto;
+  border-radius: 4px;
+  background: #dcfce7;
+  color: #16803c;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 7px 8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+`;
+
+const QuoteBtn = styled.button`
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background: linear-gradient(135deg, #FFD700, #FFA500);
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #000;
+  cursor: pointer;
+  transition: filter 0.2s;
+  &:hover { filter: brightness(1.06); }
+`;
+
+// ── Sub-components ────────────────────────────────────────────────────────────
+function DestinationTile({ destination }) {
+  return (
+    <DestinationGridCard to={`/destination/${destination.slug || destination.id}`}>
+      <img src={uploadUrl(destination.image_url)} alt={destination.name} />
+      <DestinationGridOverlay>
+        <h3>{destination.name}</h3>
+        <p>{destination.package_count} tours</p>
+      </DestinationGridOverlay>
+    </DestinationGridCard>
+  );
+}
+
+function PkgCard({ pkg, onGetQuote }) {
+  const navigate = useNavigate();
+  const price = parseInt(pkg.price) || 0;
+  const discounted = pkg.discount > 0 ? Math.round(price * (1 - pkg.discount / 100)) : null;
+  const display = discounted ?? price;
+  const savings = discounted ? price - discounted : 0;
+  const images = uniquePackageImages(pkg);
+  const staySummary = packageStaySummary(pkg) || fallbackStaySummary(pkg);
+  const nights = Number(pkg.nights) || 0;
+  const days = Number(pkg.days) || (nights ? nights + 1 : 0);
+  const rating = pkg.review_count > 0
+    ? parseFloat(pkg.calculated_rating).toFixed(1)
+    : pkg.hotel_rating ? parseFloat(pkg.hotel_rating).toFixed(1) : null;
+
+  return (
+    <PackageCard onClick={() => navigate(`/package/${pkg.slug || pkg.id}`)}>
+      <PackageCardImg>
+        <PackageImageTrack>
+          {images.map((image, index) => (
+            <img key={`${image || "package"}-${index}`} src={uploadUrl(image)} alt={pkg.title} />
+          ))}
+        </PackageImageTrack>
+        {images.length > 1 && (
+          <PackageImageDots aria-hidden="true">
+            {images.slice(0, 5).map((image, index) => <span key={`${image}-${index}`} />)}
+          </PackageImageDots>
+        )}
+      </PackageCardImg>
+      <PackageCardBody>
+        <PackageCardTitleRow>
+          <PackageCardTitle>{pkg.title}</PackageCardTitle>
+          {(days || nights) && <PackageDurationPill>{nights}N/{days}D</PackageDurationPill>}
+        </PackageCardTitleRow>
+        {staySummary && (
+          <PackageStayStrip>
+            {staySummary}
+          </PackageStayStrip>
+        )}
+        <PackageCardMeta>
+          {rating && <><FaStar /><span>{rating}</span></>}
+          <span>{days} days / {nights} nights</span>
+        </PackageCardMeta>
+        <PackagePriceRow>
+          <PackageCardPrice>
+            Rs. {display.toLocaleString("en-IN")}
+            {discounted && <PackageCardOldPrice>Rs. {price.toLocaleString("en-IN")}</PackageCardOldPrice>}
+            <span> / person</span>
+          </PackageCardPrice>
+          {savings > 0 && <PackageSaveBadge>Save Rs. {savings.toLocaleString("en-IN")}</PackageSaveBadge>}
+        </PackagePriceRow>
+        <QuoteBtn onClick={(e) => { e.stopPropagation(); onGetQuote(pkg); }}>
+          Get Quote
+        </QuoteBtn>
+      </PackageCardBody>
+    </PackageCard>
+  );
+}
+
+function PackageScroller({ title, subtitle, packages, onGetQuote }) {
+  const trackRef = useRef(null);
+  const scroll = (dir) => {
+    if (trackRef.current) trackRef.current.scrollBy({ left: dir * 270, behavior: "smooth" });
+  };
+  if (!packages.length) return null;
+  return (
+    <ScrollerSection>
+      <ScrollerHeading>{title}</ScrollerHeading>
+      <ScrollerSubtitle>{subtitle}</ScrollerSubtitle>
+      <ScrollerTrackWrapper>
+        <ScrollBtn side="left" onClick={() => scroll(-1)} aria-label="Scroll left"><FaChevronLeft /></ScrollBtn>
+        <ScrollerTrack ref={trackRef}>
+          {packages.map(pkg => (
+            <PkgCard key={pkg.id} pkg={pkg} onGetQuote={onGetQuote} />
+          ))}
+        </ScrollerTrack>
+        <ScrollBtn side="right" onClick={() => scroll(1)} aria-label="Scroll right"><FaChevronRight /></ScrollBtn>
+      </ScrollerTrackWrapper>
+    </ScrollerSection>
+  );
+}
+
+const DOMESTIC_BEST_TIME = [
+  { destination: "Kerala",    time: "Sep – March" },
+  { destination: "Himachal",  time: "March – June" },
+  { destination: "Kashmir",   time: "April – October" },
+  { destination: "Rajasthan", time: "October – March" },
+  { destination: "Andaman",   time: "October – May" },
+];
+
+// ── Main component ────────────────────────────────────────────────────────────
+function DomesticDestinations() {
+  const [destinations, setDestinations] = useState([]);
+  const [pagination, setPagination]     = useState(null);
+  const [page, setPage]                 = useState(1);
+  const [search, setSearch]             = useState("");
+  const [loading, setLoading]           = useState(true);
+  const [error, setError]               = useState("");
+  const [familyPackages,    setFamilyPackages]    = useState([]);
+  const [honeymoonPackages, setHoneymoonPackages] = useState([]);
+  const [inquiryPkg, setInquiryPkg]               = useState(null);
+
+  const PAGE_SIZE = 24;
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    destinationService
+      .popularDomestic(page, PAGE_SIZE)
+      .then(({ data, pagination: pg }) => {
+        if (active) { setDestinations(Array.isArray(data) ? data : []); setPagination(pg); }
+      })
+      .catch(() => { if (active) setError("Unable to load domestic destinations right now."); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [page]);
+
+  useEffect(() => {
+    packageService
+      .list({ destinationType: "Domestic", category: "Family", sortBy: "created_at", order: "desc" }, 1, 10)
+      .then((res) => {
+        const pkgs = Array.isArray(res) ? res : (res?.data ?? []);
+        setFamilyPackages(pkgs.slice(0, 10));
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    packageService
+      .list({ destinationType: "Domestic", category: "Honeymoon", sortBy: "created_at", order: "desc" }, 1, 10)
+      .then((res) => {
+        const pkgs = Array.isArray(res) ? res : (res?.data ?? []);
+        setHoneymoonPackages(pkgs.slice(0, 10));
+      })
+      .catch(() => {});
+  }, []);
+
+  const filtered = destinations.filter(d =>
+    d.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const handlePage = useCallback((n) => {
+    setPage(n);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
+  return (
+    <>
+      <SeoHead
+        title="Domestic Tour Packages India"
+        description="Explore handpicked domestic tour packages across India — Kerala, Himachal, Rajasthan, Kashmir & more. Customized family, honeymoon & group tours at best prices."
+        path="/domestic-destinations"
+        image={`${SITE_URL}/og-hero.jpg`}
+      />
+      <Hero>
+        <Container>
+          <HeroContent>
+            <h1>Domestic Tour Packages</h1>
+            <p>Discover the diverse beauty of India with our handpicked domestic travel experiences.</p>
+            <SearchBox>
+              <FaSearch />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search domestic destinations..."
+              />
+              <button>Search</button>
+            </SearchBox>
+          </HeroContent>
+        </Container>
+      </Hero>
+
+      <BreadcrumbWrapper>
+        <Breadcrumbs
+          items={[
+            { name: "Home", path: "/" },
+            { name: "Domestic Tour Packages" },
+          ]}
+        />
+      </BreadcrumbWrapper>
+
+      {loading && <Section><SectionHeading>Loading destinations...</SectionHeading></Section>}
+      {error   && <Section><SectionHeading>{error}</SectionHeading></Section>}
+
+      {!loading && !error && (
+        <Section>
+          <SectionHeading>Domestic Tour Packages</SectionHeading>
+          <SeoCopy>
+            Explore the diverse beauty of India with our carefully curated domestic tour packages covering the Himalayas, beaches, deserts, and cultural cities. From the serene backwaters of Kerala to the royal heritage of Rajasthan and the scenic landscapes of Himachal and Kashmir, we offer customized travel experiences for every type of traveler. Whether you're planning a family vacation, honeymoon, or weekend getaway, our India tour packages ensure comfort, affordability, and unforgettable memories.
+          </SeoCopy>
+
+          <BestTimeWrapper>
+            <BestTimeTitle>Best Time To Visit</BestTimeTitle>
+            <BestTimeTable>
+              <thead>
+                <tr>
+                  <th>Destination</th>
+                  <th>Best Time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {DOMESTIC_BEST_TIME.map(({ destination, time }) => (
+                  <tr key={destination}>
+                    <td>{destination}</td>
+                    <td>{time}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </BestTimeTable>
+          </BestTimeWrapper>
+
+          <div style={{ marginTop: 40 }}>
+            {filtered.length > 0 ? (
+              <CardGrid>
+                {filtered.map(dest => (
+                  <DestinationTile key={dest.id} destination={dest} />
+                ))}
+              </CardGrid>
+            ) : (
+              <p style={{ color: "#64748b", fontSize: "16px" }}>No domestic destinations found.</p>
+            )}
+            {!loading && !error && !search && pagination && (
+              <Pagination page={pagination.page} totalPages={pagination.totalPages} onPage={handlePage} />
+            )}
+          </div>
+        </Section>
+      )}
+
+      <PackageScroller
+        title="Trending Domestic Family Tour Packages"
+        subtitle="Discover the latest family-friendly domestic tour packages carefully curated across India's most loved travel destinations. Explore newly added holidays perfect for family vacations, comfort travel, sightseeing, and memorable getaways."
+        packages={familyPackages}
+        onGetQuote={setInquiryPkg}
+      />
+
+      <PackageScroller
+        title="Trending Domestic Honeymoon Tour Packages"
+        subtitle="Explore the latest honeymoon tour packages added by our travel experts across India's most romantic destinations. Discover handpicked couple getaways designed for unforgettable experiences, scenic stays, and memorable honeymoon vacations."
+        packages={honeymoonPackages}
+        onGetQuote={setInquiryPkg}
+      />
+
+      <QuoteModal
+        open={Boolean(inquiryPkg)}
+        title="Get a Free Quote"
+        subtitle={inquiryPkg?.title}
+        onClose={() => setInquiryPkg(null)}
+      >
+        {inquiryPkg && (
+          <InquiryForm
+            packageName={inquiryPkg.title}
+            packageId={inquiryPkg.id}
+            destination={inquiryPkg.destination}
+            onClose={() => setInquiryPkg(null)}
+          />
+        )}
+      </QuoteModal>
+    </>
+  );
+}
+
+export default DomesticDestinations;
