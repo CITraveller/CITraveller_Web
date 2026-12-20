@@ -5,24 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#ffffff" />
 
-  <!-- ── Preconnect to critical origins ── -->
+  <!-- ── Preconnect to critical font origins ── -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="https://www.googletagmanager.com" />
   <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-  <link rel="preconnect" href="https://connect.facebook.net" />
   <link rel="dns-prefetch" href="https://connect.facebook.net" />
-  <link rel="preconnect" href="https://www.facebook.com" />
-  <link rel="dns-prefetch" href="https://images.unsplash.com" />
 
-  <!-- ── LCP hero image: preload first slide to maximise LCP score ── -->
-  <link rel="preload" as="image" type="image/webp" href="/assets/hero-bali-kelingking-BPee1j3_.webp" fetchpriority="high" />
+  <!-- ── Critical web fonts (non-blocking with display=swap) ── -->
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap"
+    media="print"
+    onload="this.media='all'"
+  />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Playfair+Display:wght@700;900&display=swap"
+    />
+  </noscript>
 
   <!-- ── Favicons ── -->
+  <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="apple-touch-icon" href="/favicon.png" />
 
-  <!-- ── Default SEO (overridden per-page by SeoHead.jsx) ── -->
+  <!-- ── Default SEO (overridden per-page by SeoHead.jsx and build-time prerender) ── -->
   <title>Customized Tour Packages India &amp; International Holidays | CITraveller</title>
   <meta name="description" content="Explore customized domestic &amp; international tour packages. Plan your perfect trip with flexible itineraries, best prices, visa support &amp; 24x7 assistance." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -36,7 +44,7 @@
   <meta property="og:image" content="https://www.citraveller.com/og-hero.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Kelingking Beach Bali — CITraveller" />
+  <meta property="og:image:alt" content="CITraveller — Customized India &amp; International Tour Packages" />
   <meta property="og:site_name" content="CITraveller" />
 
   <!-- ── Twitter card ── -->
@@ -48,46 +56,78 @@
 
   <!-- ── Sitemap discovery ── -->
   <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-
-  <!-- ── Google Tag Manager (deferred so it doesn't block render) ── -->
-  <script defer>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.defer=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-T2HN635G');</script>
-
-  <!-- ── GA4 (async, does not block render) ── -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MZMDW84PVY"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-MZMDW84PVY', { send_page_view: false });
-  </script>
-
-  <!-- ── Meta Pixel (deferred to not block LCP) ── -->
-  <script defer>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.defer=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '867438419732514');
-    fbq('track', 'PageView');
-  </script>
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T2HN635G"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-
-  <!-- Meta Pixel noscript -->
-  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=867438419732514&ev=PageView&noscript=1"/></noscript>
-
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
+
+  <!-- ── Deferred third-party tags: load after window.load or first user interaction ── -->
+  <script>
+    (function () {
+      if (window.__ciPrerender) return;
+      var loaded = false;
+      var GTM_ID = "GTM-T2HN635G";
+      var PIXEL_ID = "867438419732514";
+
+      function hasDeclinedConsent() {
+        try {
+          return localStorage.getItem("ci_cookie_consent") === "declined";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function loadThirdPartyTags() {
+        if (loaded || hasDeclinedConsent()) return;
+        loaded = true;
+
+        // Google Tag Manager (GA4 should fire through GTM to avoid duplicate pageviews)
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+        var gtm = document.createElement("script");
+        gtm.async = true;
+        gtm.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM_ID;
+        document.head.appendChild(gtm);
+
+        // Meta Pixel
+        if (!window.fbq) {
+          var n = (window.fbq = function () {
+            n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+          });
+          if (!window._fbq) window._fbq = n;
+          n.push = n;
+          n.loaded = true;
+          n.version = "2.0";
+          n.queue = [];
+          var fb = document.createElement("script");
+          fb.async = true;
+          fb.src = "https://connect.facebook.net/en_US/fbevents.js";
+          document.head.appendChild(fb);
+          window.fbq("init", PIXEL_ID);
+          window.fbq("track", "PageView");
+        }
+      }
+
+      window.__ciLoadTracking = loadThirdPartyTags;
+
+      var events = ["pointerdown", "keydown", "scroll", "touchstart"];
+      function onInteract() {
+        events.forEach(function (ev) {
+          window.removeEventListener(ev, onInteract, { passive: true });
+        });
+        loadThirdPartyTags();
+      }
+      events.forEach(function (ev) {
+        window.addEventListener(ev, onInteract, { passive: true, once: true });
+      });
+      window.addEventListener("load", function () {
+        if ("requestIdleCallback" in window) {
+          window.requestIdleCallback(loadThirdPartyTags, { timeout: 3500 });
+        } else {
+          window.setTimeout(loadThirdPartyTags, 2500);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -216,10 +216,19 @@ export default function PackageDetailsPage() {
 
   if (loading) {
     return (
-      <Section variant="white" className="pd-state-section">
-        <div className="pd-state-card premium-card">
-          <div className="pd-loading-spinner" />
-          <p>Loading package...</p>
+      <Section variant="white" className="pd-hero-section">
+        <div className="pd-skeleton-wrap" aria-busy="true" aria-label="Loading tour package">
+          <div className="pd-skeleton-back" />
+          <div className="pd-skeleton-gallery" />
+          <div className="pd-skeleton-grid">
+            <div className="pd-skeleton-main">
+              <div className="pd-skeleton-line pd-skeleton-line--title" />
+              <div className="pd-skeleton-line pd-skeleton-line--sub" />
+              <div className="pd-skeleton-card" />
+              <div className="pd-skeleton-card" />
+            </div>
+            <div className="pd-skeleton-sidebar" />
+          </div>
         </div>
       </Section>
     );
