@@ -31,6 +31,7 @@ import { packageService } from "../../../services/packageService";
 import { couponService } from "../../../services/couponService";
 import { reviewService } from "../../../services/reviewService";
 import { getHotelCategoryLabel, normalizeDisplayCopy } from "../../../constants/brand";
+import { trackContact, trackViewContent } from "../../../utils/tracking";
 import SeoHead from "../../../seo/SeoHead";
 import { breadcrumbSchema, faqSchema, packageProductSchema } from "../../../seo/schema";
 import "./PackageDetailsPage.css";
@@ -166,6 +167,16 @@ export default function PackageDetailsPage() {
     setRelatedTrips([]);
     setReviews([]);
     if (!pkg?.id) return;
+
+    const basePrice = Number(pkg.price || 0);
+    const discountPct = Number(pkg.discount || 0);
+    const sellingPrice = discountPct > 0 ? Math.round(basePrice * (1 - discountPct / 100)) : basePrice;
+    trackViewContent({
+      id: pkg.slug || pkg.id,
+      name: pkg.title,
+      value: sellingPrice,
+      category: pkg.destination || "Tour Package",
+    });
 
     couponService
       .checkAvailability(pkg.id)

@@ -25,6 +25,7 @@ import promosRouter       from "./routes/promos.js";
 import homeSectionsRouter from "./routes/homeSections.js";
 import couponsRouter       from "./routes/coupons.js";
 import quotationRouter     from "./routes/quotationRoutes.js";
+import metaCapiRouter      from "./routes/metaCapi.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -125,6 +126,7 @@ app.use("/api/slug",       slugRouter);
 app.use("/api/promos",                    promosRouter);
 app.use("/api/home-sections",             homeSectionsRouter);
 app.use("/api/coupons",                   couponsRouter);
+app.use("/api/tracking",                  metaCapiRouter);
 app.use("/admin/quotation",                quotationRouter);
 // generate-quotation-pdf is handled by quotationRouter under /admin/quotation
 

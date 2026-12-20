@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import styled, { keyframes, css } from "styled-components";
-import { WHATSAPP_NUMBER } from "../app/config";
+import { buildWhatsAppUrl, trackContact } from "../utils/tracking";
 
 const pulse = keyframes`
   0%   { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.5); }
@@ -89,8 +89,7 @@ export default function WhatsAppButton({ hideOnMobile = false }) {
 
   if (!visible) return null;
 
-  const message = encodeURIComponent("Hi! I'm interested in a tour package. Can you help me?");
-  const href = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+  const href = buildWhatsAppUrl({ pageUrl: typeof window !== "undefined" ? window.location.href : "" });
 
   return (
     <Wrapper $hideOnMobile={hideOnMobile}>
@@ -100,6 +99,7 @@ export default function WhatsAppButton({ hideOnMobile = false }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
+        onClick={() => trackContact({ channel: "floating_whatsapp", contentName: document.title })}
         onMouseEnter={() => setTooltip(true)}
         onMouseLeave={() => setTooltip(false)}
       >

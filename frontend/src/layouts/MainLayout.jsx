@@ -1,13 +1,23 @@
+import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import WhatsAppButton from "../components/WhatsAppButton";
+import CookieConsentBanner from "../components/CookieConsentBanner";
+import { captureAttribution } from "../utils/utm";
+import { trackPageView } from "../utils/tracking";
 
 function MainLayout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+
+  useEffect(() => {
+    captureAttribution(search, window.location.href);
+    trackPageView();
+  }, [pathname, search]);
 
   const isHomePage  = pathname === "/";
   const isPromoPage = pathname.startsWith("/promos/");
+  const isLandingPage = pathname.startsWith("/lp/");
   // Broad match — used only for the WhatsApp button mobile-hide rule.
   // Covers /destination/:slug, /destinations/:slug, /domestic-destinations,
   // /international-destinations — i.e. any "Destinations" page.
@@ -29,9 +39,9 @@ function MainLayout() {
         <Outlet />
       </main>
       <Footer />
-      {/* Desktop: floating WhatsApp shows on every non-admin page.
-          Mobile: hidden only on Destinations pages. */}
-      {!isAdmin && <WhatsAppButton hideOnMobile={isDestinationPage} />}
+      {/* Desktop: floating WhatsApp shows on every non-admin, non-LP page (LP has its own sticky bar). */}
+      {!isAdmin && !isLandingPage && <WhatsAppButton hideOnMobile={isDestinationPage} />}
+      {!isAdmin && <CookieConsentBanner />}
     </div>
   );
 }
