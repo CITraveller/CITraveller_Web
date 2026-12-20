@@ -1,5 +1,5 @@
 import "../styles/PackageCarousel.css";
-import groupToursHero from "../assets/group-tours-hero.jpg";
+import groupToursHero from "../assets/group-tours-hero.webp";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {

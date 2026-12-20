@@ -4,7 +4,7 @@ import logger from "../utils/logger.js";
 
 const router = express.Router();
 
-const ALLOWED_EVENTS = new Set(["Lead", "Contact", "ViewContent", "InitiateCheckout", "Purchase"]);
+const ALLOWED_EVENTS = new Set(["Lead", "Contact", "ViewContent", "Search"]);
 
 export function sha256Normalize(value = "") {
   const normalized = String(value || "").trim().toLowerCase();

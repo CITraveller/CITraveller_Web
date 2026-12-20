@@ -45,13 +45,11 @@ All frontend events flow through `frontend/src/utils/tracking.js` with a shared 
 
 ## 4. Aggregated Event Measurement (Priority Order)
 
-In **Events Manager → Aggregated Event Measurement → Web Event Configurations** for `citraveller.com`, prioritize from highest to lowest:
-1. `Purchase` (when Phase 6 seat-lock is enabled)
-2. `InitiateCheckout` (when Phase 6 seat-lock is enabled)
-3. `Lead` (Quote / LP form submission + `/thank-you` custom conversion backup)
-4. `Contact` (WhatsApp click)
-5. `ViewContent` (Package detail / LP view)
-6. `Search`
+In **Events Manager → Aggregated Event Measurement → Web Event Configurations** for `citraveller.com`, prioritize from highest to lowest (lead-generation / inquiry funnel):
+1. `Lead` (Quote / LP form submission + `/thank-you` custom conversion backup)
+2. `Contact` (WhatsApp / call click)
+3. `ViewContent` (Package detail / LP view)
+4. `Search` (`/tours` search queries)
 
 ---
 

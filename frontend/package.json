@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:prerender": "vite build && node scripts/prerender.mjs",
+    "prerender": "node scripts/prerender.mjs",
+    "test": "node --test src/**/__tests__/*.test.mjs",
     "lint": "eslint .",
     "preview": "vite preview"
   },

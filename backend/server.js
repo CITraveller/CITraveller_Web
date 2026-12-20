@@ -25,6 +25,7 @@ import promosRouter       from "./routes/promos.js";
 import homeSectionsRouter from "./routes/homeSections.js";
 import couponsRouter       from "./routes/coupons.js";
 import quotationRouter     from "./routes/quotationRoutes.js";
+import ssrMetaRouter       from "./routes/ssrMeta.js";
 import metaCapiRouter      from "./routes/metaCapi.js";
 
 const app = express();
@@ -110,6 +111,7 @@ app.use("/uploads", express.static("uploads", { etag: true, maxAge: "1d" }));
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use("/",              seoRouter);
+app.use("/",              ssrMetaRouter);
 app.use("/admin",          loginLimiter, adminAuthRouter);   // login limiter on /admin/*
 app.use("/api/admin",      loginLimiter, adminAuthRouter);   // api-prefixed alias for frontend
 app.use("/api/tours",      toursRouter);
