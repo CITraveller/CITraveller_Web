@@ -13,14 +13,14 @@ const router = express.Router();
 const get         = (val)   => (Array.isArray(val) ? val[0] : val);
 const hasBodyKey  = (b, k)  => Object.prototype.hasOwnProperty.call(b, k);
 const toArray     = (v)     => (Array.isArray(v) ? v : v ? [v] : []);
-const uniqueImages = (imgs) => [...new Set(imgs.filter(Boolean))].slice(0, 4);
+const uniqueImages = (imgs) => [...new Set(imgs.filter(Boolean))].slice(0, 8);
 const packageDestinationIdsSql =
   "CASE WHEN COALESCE(array_length(p.destination_ids, 1), 0) > 0 THEN p.destination_ids ELSE ARRAY[p.destination_id] END";
 
 const getImageFiles  = (req) =>
-  [...toArray(req.files?.image), ...toArray(req.files?.images)].slice(0, 4);
+  [...toArray(req.files?.image), ...toArray(req.files?.images)].slice(0, 8);
 const getExistingImages = (req) =>
-  toArray(req.body.existing_images).filter(Boolean).slice(0, 4);
+  toArray(req.body.existing_images).filter(Boolean).slice(0, 8);
 
 const parseStoredImages = (value) => {
   if (!value) return [];
