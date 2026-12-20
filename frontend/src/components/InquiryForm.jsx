@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { inquiryService } from "../services/inquiryService";
+import { getAttributionPayload } from "../utils/utm";
+import { trackLead } from "../utils/tracking";
 import Button from "./ui/Button";
 
 function InquiryForm({
@@ -12,6 +15,7 @@ function InquiryForm({
   submitLabel = "Get Quote",
   couponCode = "",
 }) {
+  const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -20,6 +24,7 @@ function InquiryForm({
     travel_date: "",
     travellers: 2,
     message: initialMessage,
+    website: "", // Honeypot spam trap
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -31,8 +36,9 @@ function InquiryForm({
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!form.name.trim() || !form.phone.trim()) {
-      setError("Name and phone number are required.");
+    if (form.website) return;
+    if (!form.name.trim() || form.phone.replace(/[^\d+]/g, "").length < 10) {
+      setError("Name and a valid 10-digit phone number are required.");
       return;
     }
 
@@ -40,23 +46,37 @@ function InquiryForm({
     setSubmitting(true);
 
     try {
+      const attr = getAttributionPayload();
       const sourceLine = leadSource ? `Captured from ${leadSource}` : "";
-      const message = [sourceLine, form.message].filter(Boolean).join("\n\n");
+      const message = [sourceLine, form.message, attr.summary].filter(Boolean).join("\n\n");
       await inquiryService.create({
-        ...form,
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        destination: form.destination || destination || packageName,
+        travel_date: form.travel_date,
+        travellers: form.travellers,
         message,
         package_id: packageId,
         coupon_code: couponCode || undefined,
+        utm_source: attr.utm_source,
+        utm_medium: attr.utm_medium,
+        utm_campaign: attr.utm_campaign,
+        utm_content: attr.utm_content,
+        utm_term: attr.utm_term,
+        fbclid: attr.fbclid,
+        gclid: attr.gclid,
       });
-      // Meta Pixel — Lead event
-      if (typeof window.fbq === "function") {
-        window.fbq("track", "Lead", {
-          content_name: packageName || "General Inquiry",
-          content_category: "Tour Package",
-          lead_source: leadSource || undefined,
-        });
-      }
+      trackLead({
+        contentName: packageName || form.destination || "General Inquiry",
+        leadSource: leadSource || undefined,
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        name: form.name.trim(),
+      });
       setSubmitted(true);
+      if (onClose) onClose();
+      navigate(`/thank-you?package=${encodeURIComponent(packageName || form.destination || "")}`);
     } catch {
       setError("Could not reach the server. Please try again.");
     } finally {
