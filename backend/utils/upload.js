@@ -31,17 +31,26 @@ function fileFilter(_req, file, cb) {
   }
 }
 
-async function compressImage(filePath) {
-  const tmp = filePath + ".tmp";
+async function compressImage(file) {
+  const filePath = file.path;
+  const parsed = path.parse(filePath);
+  const webpPath = path.join(parsed.dir, `${parsed.name}.webp`);
+  const tmp = webpPath + ".tmp";
   try {
     const before = fs.statSync(filePath).size;
     await sharp(filePath)
-      .resize(1920, 1080, { fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 75, progressive: true, mozjpeg: true })
+      .resize(1600, 1200, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 76, effort: 5 })
       .toFile(tmp);
     const after = fs.statSync(tmp).size;
-    fs.renameSync(tmp, filePath);
-    logger.info(`Compressed ${path.basename(filePath)}: ${Math.round(before/1024)}KB → ${Math.round(after/1024)}KB`);
+    fs.renameSync(tmp, webpPath);
+    if (webpPath !== filePath && fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+    file.path = webpPath;
+    file.filename = path.basename(webpPath);
+    file.mimetype = "image/webp";
+    logger.info(`Compressed ${file.filename}: ${Math.round(before / 1024)}KB → ${Math.round(after / 1024)}KB (WebP)`);
   } catch (err) {
     logger.warn(`Image compression failed for ${filePath}: ${err.message}`);
     if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
@@ -53,7 +62,7 @@ async function compressUploadedFiles(req) {
     ...(req.file ? [req.file] : []),
     ...Object.values(req.files || {}).flat(),
   ];
-  await Promise.all(allFiles.map(f => compressImage(f.path)));
+  await Promise.all(allFiles.map((f) => compressImage(f)));
 }
 
 export const uploadSingle = multer({ storage, fileFilter, limits: { fileSize: MAX_FILE_SIZE, files: 1 } }).single("image");
