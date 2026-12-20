@@ -3,8 +3,11 @@ import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
 import { ArrowRight, ChevronDown, Search } from "lucide-react";
 import heroSeaImage from "../assets/hero-sea.webp";
+import heroSeaImage768 from "../assets/hero-sea-768w.webp";
 import heroBaliKelingking from "../assets/hero-bali-kelingking.webp";
+import heroBaliKelingking768 from "../assets/hero-bali-kelingking-768w.webp";
 import heroNusaPenidaTreehouse from "../assets/hero-nusa-penida-treehouse.webp";
+import heroNusaPenidaTreehouse768 from "../assets/hero-nusa-penida-treehouse-768w.webp";
 import Button from "./ui/Button";
 
 const TourHeroSection = styled.div`
@@ -209,9 +212,9 @@ function HomeHero() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [homeQuery, setHomeQuery] = useState("");
   const heroSlides = [
-    { src: heroBaliKelingking, label: "Kelingking Beach, Bali", className: "hero-bg-bali" },
-    { src: heroNusaPenidaTreehouse, label: "Nusa Penida treehouse", className: "hero-bg-treehouse" },
-    { src: heroSeaImage, label: "Coastal escape", className: "hero-bg-sea" },
+    { src: heroBaliKelingking, src768: heroBaliKelingking768, label: "Kelingking Beach, Bali", className: "hero-bg-bali" },
+    { src: heroNusaPenidaTreehouse, src768: heroNusaPenidaTreehouse768, label: "Nusa Penida treehouse", className: "hero-bg-treehouse" },
+    { src: heroSeaImage, src768: heroSeaImage768, label: "Coastal escape", className: "hero-bg-sea" },
   ];
 
   useEffect(() => {
@@ -235,10 +238,12 @@ function HomeHero() {
             key={`${slide.className}-${index}`}
             className={`hero-bg ${slide.className} ${index === activeSlide ? "is-active" : ""}`}
             src={slide.src}
+            srcSet={`${slide.src768} 768w, ${slide.src} 1280w`}
+            sizes="100vw"
             alt=""
-            width="1920"
-            height="1080"
-            fetchpriority={index === 0 ? "high" : "low"}
+            width="1280"
+            height="720"
+            fetchPriority={index === 0 ? "high" : "low"}
             loading={index === 0 ? "eager" : "lazy"}
             decoding={index === 0 ? "sync" : "async"}
           />

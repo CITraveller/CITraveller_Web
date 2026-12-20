@@ -16,29 +16,25 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
-            // Core React runtime — almost never changes
-            if (id.includes("node_modules/react") || id.includes("node_modules/react-dom")) {
-              return "react-core";
-            }
-            // Router
-            if (id.includes("node_modules/react-router")) {
-              return "router";
-            }
-            // Styled-components (large, changes rarely)
-            if (id.includes("node_modules/styled-components")) {
-              return "styled";
-            }
-            // Icon libraries (large)
-            if (id.includes("node_modules/lucide-react") || id.includes("node_modules/react-icons")) {
-              return "icons";
-            }
-            // PDF / heavy admin-only libs — only loaded in admin routes
+            if (!id.includes("node_modules")) return;
             if (id.includes("node_modules/jspdf")) {
               return "pdf";
             }
-            // Other node_modules
-            if (id.includes("node_modules")) {
-              return "vendor";
+            if (id.includes("node_modules/lucide-react") || id.includes("node_modules/react-icons")) {
+              return "icons";
+            }
+            if (id.includes("node_modules/styled-components")) {
+              return "styled";
+            }
+            if (id.includes("node_modules/react-router")) {
+              return "router";
+            }
+            if (
+              id.includes("node_modules/react/") ||
+              id.includes("node_modules/react-dom/") ||
+              id.includes("node_modules/scheduler/")
+            ) {
+              return "react-core";
             }
           },
         },

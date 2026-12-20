@@ -1,11 +1,11 @@
-import GroupTours from "../pages/GroupTours";
-import CorporateTravel from "../pages/CorporateTravel";
 import { lazy, Suspense } from "react";
 import { Route, Routes, Navigate, useParams } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
 import ProtectedAdminRoute from "../components/admin/ProtectedAdminRoute";
 
+const GroupTours = lazy(() => import("../pages/GroupTours"));
+const CorporateTravel = lazy(() => import("../pages/CorporateTravel"));
 const Home = lazy(() => import("../pages/Home"));
 const Tour = lazy(() => import("../features/packages/pages/TourPage"));
 const DestinationDetails = lazy(() => import("../pages/destination/DestinationDetails"));

@@ -10,7 +10,7 @@ import { useDomesticDestinations } from "../hooks/useDomesticDestinations";
 import { useInternationalDestinations } from "../hooks/useInternationalDestinations";
 import logoDark from "../assets/cit-logo-dark.png";
 import logoLight from "../assets/cit-logo-light.png";
-import planTripHero from "../assets/plan-trip-hero.jpg";
+import planTripHero from "../assets/plan-trip-hero.webp";
 
 const Nav = styled.header`
   position: fixed;
