@@ -117,16 +117,20 @@ const TourCategoryTag = styled.button`
 `;
 
 const HomeSearchForm = styled.form`
-  margin-top: 22px;
+  position: relative;
+  z-index: 5;
+  margin: 0 auto 24px;
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 540px;
   width: 100%;
-  background: rgba(255, 255, 255, 0.96);
+  max-width: 600px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.14);
   border-radius: 999px;
   padding: 6px 6px 6px 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(8px);
   box-sizing: border-box;
 
   svg {
@@ -141,9 +145,15 @@ const HomeSearchForm = styled.form`
     border: none;
     background: transparent;
     color: #0f172a;
-    font-size: 15px;
+    font-size: 16px;
+    line-height: 1.3;
     min-height: 44px;
     outline: none;
+  }
+
+  input::placeholder {
+    color: #475569;
+    opacity: 1;
   }
 
   button {
@@ -151,12 +161,25 @@ const HomeSearchForm = styled.form`
     border: none;
     border-radius: 999px;
     background: linear-gradient(135deg, #FFD700, #FFA500);
-    color: #000;
+    color: #0f172a;
     font-weight: 700;
-    font-size: 14px;
-    padding: 0 20px;
+    font-size: 15px;
+    padding: 0 22px;
     min-height: 44px;
     cursor: pointer;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    margin: 0 auto 18px;
+    max-width: 100%;
+    padding: 5px 5px 5px 14px;
+    gap: 6px;
+
+    button {
+      padding: 0 16px;
+      font-size: 14px;
+    }
   }
 `;
 
