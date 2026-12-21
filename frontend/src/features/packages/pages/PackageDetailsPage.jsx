@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { WHATSAPP_NUMBER } from "../../../app/config";
 import Button from "../../../components/ui/Button";
+import PlanMyTripButton from "../../../components/ui/PlanMyTripButton";
 import Heading from "../../../components/ui/Heading";
 import PackageQuoteForm from "../../../components/PackageQuoteForm";
 import QuoteModal from "../../../components/QuoteModal";
@@ -292,8 +293,27 @@ export default function PackageDetailsPage() {
     `Hi! I'm interested in the package: "${displayTitle}" (${pkg.days}D/${pkg.nights}N). Page: ${pageUrl}`
   );
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappMessage}`;
-  const primaryGallerySlice = galleryImages.slice(0, 4);
   const activeHeroImage = galleryImages[activePhotoIndex] || galleryImages[0];
+  const routeStops = Array.from(
+    new Set(
+      itinerary
+        .map((day) => normalizeDisplayCopy(day.location || "").trim())
+        .filter(Boolean)
+    )
+  );
+  const routeLabel = routeStops.length > 0
+    ? routeStops.join(" → ")
+    : normalizeDisplayCopy(pkg.destination || "");
+
+  const staysList = itinerary
+    .map((day, idx) => ({
+      day: day.day || idx + 1,
+      location: normalizeDisplayCopy(day.location || ""),
+      hotelName: normalizeDisplayCopy(day.hotelName || day.hotel || ""),
+      hotelCategory: day.hotelCategory || "",
+      mealPlan: day.mealPlan && day.mealPlan !== "No Meals" ? day.mealPlan : "",
+    }))
+    .filter((s) => Boolean(s.hotelName));
 
   return (
     <div className="pd-root">
@@ -316,55 +336,73 @@ export default function PackageDetailsPage() {
           faqJsonLd,
         ]}
       />
-      <Section variant="white" className="pd-hero-section">
-        <button className="pd-back-link" type="button" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} /> Back
-        </button>
 
-        <div className={`pd-gallery pd-gallery-count-${Math.min(primaryGallerySlice.length, 4)}`}>
-          {primaryGallerySlice.length ? (
-            primaryGallerySlice.map((image, index) => {
-              const src = index === 0 ? activeHeroImage : image;
-              return (
-                <div
-                  className={index === 0 ? "pd-gallery-main" : "pd-gallery-thumb"}
-                  key={`${image}-${index}`}
-                >
-                  {index === 0 ? (
-                    <img
-                      src={uploadUrl(src)}
-                      alt={`${displayTitle} - photo ${activePhotoIndex + 1}`}
-                      width="800"
-                      height="500"
-                      loading="eager"
-                      fetchPriority="high"
-                      decoding="async"
-                    />
-                  ) : (
-                    <button
-                      type="button"
-                      className="pd-gallery-thumb-btn"
-                      onClick={() => setActivePhotoIndex(index)}
-                      aria-label={`View photo ${index + 1} of ${displayTitle}`}
-                    >
-                      <img
-                        src={uploadUrl(image)}
-                        alt={`${displayTitle} - photo ${index + 1}`}
-                        width="200"
-                        height="140"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    </button>
-                  )}
-                </div>
-              );
-            })
-          ) : (
-            <div className="pd-image-fallback pd-gallery-empty">
-              <MapPin size={42} />
+      <Section variant="white" className="pd-hero-section">
+        <div className="pd-hero-banner">
+          {activeHeroImage ? (
+            <img
+              className="pd-hero-banner-img"
+              src={uploadUrl(activeHeroImage)}
+              alt={`${displayTitle} - photo ${activePhotoIndex + 1}`}
+              width="1280"
+              height="720"
+              loading="eager"
+              fetchPriority="high"
+              decoding="sync"
+            />
+          ) : null}
+          <div className="pd-hero-banner-overlay" aria-hidden="true" />
+
+          <div className="pd-hero-banner-content">
+            <div className="pd-hero-top-row">
+              <button className="pd-back-link pd-back-link--hero" type="button" onClick={() => navigate(-1)}>
+                <ArrowLeft size={16} aria-hidden="true" /> Back
+              </button>
+              <div className="pd-badge-row">
+                {hasDiscount ? <span className="pd-badge pd-badge-discount">{pkg.discount}% off</span> : null}
+                {packageTypes.map((packageType) => (
+                  <span className="pd-badge pd-badge-hero" key={packageType}>
+                    <Tag size={13} aria-hidden="true" /> {packageType}
+                  </span>
+                ))}
+              </div>
             </div>
-          )}
+
+            <div className="pd-hero-main-row">
+              <div className="pd-hero-text">
+                <h1>{displayTitle}</h1>
+                <div className="pd-hero-pills">
+                  <span className="pd-hero-pill">
+                    <Calendar size={15} aria-hidden="true" /> {pkg.days} Days / {pkg.nights} Nights
+                  </span>
+                  {routeLabel ? (
+                    <span className="pd-hero-pill">
+                      <MapPin size={15} aria-hidden="true" /> {routeLabel}
+                    </span>
+                  ) : null}
+                  {Number(pkg.review_count) > 0 && Number(pkg.calculated_rating) > 0 ? (
+                    <span className="pd-hero-pill">
+                      <StarRating value={pkg.calculated_rating} />
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="pd-hero-cta-box">
+                <div className="pd-hero-price">
+                  <span className="pd-hero-price-label">Starting from</span>
+                  <div className="pd-hero-price-val">
+                    {quoteHasSavings ? <del>{formatPrice(quoteOriginalValue)}</del> : null}
+                    <strong>{formatPrice(finalPrice)}</strong>
+                    <span>/ person</span>
+                  </div>
+                </div>
+                <PlanMyTripButton onClick={() => setQuoteOpen(true)} fullWidth>
+                  Plan My Trip
+                </PlanMyTripButton>
+              </div>
+            </div>
+          </div>
         </div>
 
         {galleryImages.length > 1 ? (
@@ -375,72 +413,38 @@ export default function PackageDetailsPage() {
                 type="button"
                 className={`pd-gallery-extra-thumb${activePhotoIndex === index ? " is-active" : ""}`}
                 onClick={() => setActivePhotoIndex(index)}
-                aria-label={`Select photo ${index + 1}`}
+                aria-label={`Select photo ${index + 1} of ${displayTitle}`}
                 aria-pressed={activePhotoIndex === index}
               >
-                <img src={uploadUrl(image)} alt="" width="88" height="60" loading="lazy" decoding="async" />
+                <img src={uploadUrl(image)} alt="" width="110" height="72" loading="lazy" decoding="async" />
               </button>
             ))}
           </div>
         ) : null}
 
-        <div className="pd-hero-summary">
-          <div className="pd-hero-copy">
-            <div className="pd-badge-row">
-              {hasDiscount ? <span className="pd-badge pd-badge-discount">{pkg.discount}% off</span> : null}
-              {packageTypes.map((packageType) => (
-                <span className="pd-badge pd-badge-category" key={packageType}>
-                  <Tag size={14} /> {packageType}
-                </span>
-              ))}
-            </div>
-            <h1>{displayTitle}</h1>
-            <div className="pd-hero-meta">
-              {pkg.destination ? (
-                <span>
-                  <MapPin size={16} /> {normalizeDisplayCopy(pkg.destination)}
-                </span>
-              ) : null}
-              {Number(pkg.review_count) > 0 && Number(pkg.calculated_rating) > 0 ? (
-                <StarRating value={pkg.calculated_rating} />
-              ) : null}
-            </div>
-
-            {/* Above-the-fold mobile price + CTA bar */}
-            <div className="pd-mobile-above-fold-cta">
-              <div className="pd-mobile-price-row">
-                {quoteHasSavings ? <del>{formatPrice(quoteOriginalValue)}</del> : null}
-                <strong>{formatPrice(finalPrice)}</strong>
-                <span>per person</span>
-              </div>
-              <div className="pd-mobile-cta-btns">
-                <Button onClick={() => setQuoteOpen(true)} style={{ minHeight: "48px" }}>
-                  Get Quote
-                </Button>
-                <Button variant="secondary" onClick={() => setPdfOpen(true)} style={{ minHeight: "48px" }}>
-                  <Download size={16} /> PDF Itinerary
-                </Button>
-              </div>
-            </div>
-          </div>
-
-          <div className="pd-highlight-grid">
+        <div className="pd-highlight-grid pd-quick-facts-row">
+          <InfoItem
+            icon={Calendar}
+            label="Duration"
+            value={`${pkg.days} Days / ${pkg.nights} Nights`}
+          />
+          <InfoItem
+            icon={Users}
+            label="Group Size"
+            value={pkg.max_travelers ? `Up to ${pkg.max_travelers}` : "Flexible"}
+          />
+          <InfoItem
+            icon={Hotel}
+            label="Stay Category"
+            value={hotelCategoryLabel}
+          />
+          {pkg.destination ? (
             <InfoItem
-              icon={Calendar}
-              label="Duration"
-              value={`${pkg.days} Days / ${pkg.nights} Nights`}
+              icon={MapPin}
+              label="Destination"
+              value={normalizeDisplayCopy(pkg.destination)}
             />
-            <InfoItem
-              icon={Users}
-              label="Travellers"
-              value={pkg.max_travelers ? `Up to ${pkg.max_travelers}` : "Flexible"}
-            />
-            <InfoItem
-              icon={Hotel}
-              label="Stay Category"
-              value={hotelCategoryLabel}
-            />
-          </div>
+          ) : null}
         </div>
       </Section>
 
@@ -549,6 +553,28 @@ export default function PackageDetailsPage() {
                       </div>
                     );
                   })}
+                </div>
+              </section>
+            ) : null}
+
+            {staysList.length > 0 ? (
+              <section className="pd-panel premium-card" aria-labelledby="pd-stays-heading">
+                <Heading
+                  title="Stays &amp; Accommodations"
+                  subtitle="Curated stays included in your itinerary."
+                />
+                <div className="pd-stays-grid">
+                  {staysList.map((stay, idx) => (
+                    <div className="pd-stay-item" key={`${stay.hotelName}-${idx}`}>
+                      <span className="pd-stay-day">Day {stay.day}{stay.location ? ` · ${stay.location}` : ""}</span>
+                      <strong>{stay.hotelName}</strong>
+                      {(stay.hotelCategory || stay.mealPlan) ? (
+                        <span className="pd-stay-meta">
+                          {[stay.hotelCategory, stay.mealPlan].filter(Boolean).join(" • ")}
+                        </span>
+                      ) : null}
+                    </div>
+                  ))}
                 </div>
               </section>
             ) : null}
@@ -663,9 +689,9 @@ export default function PackageDetailsPage() {
               <span>per person</span>
 
               <div className="pd-quote-actions">
-                <Button onClick={() => setQuoteOpen(true)} fullWidth style={{ minHeight: "48px" }}>
-                  Get Quote
-                </Button>
+                <PlanMyTripButton onClick={() => setQuoteOpen(true)} fullWidth>
+                  Plan My Trip
+                </PlanMyTripButton>
                 <Button
                   as="a"
                   href={whatsappUrl}
@@ -673,6 +699,7 @@ export default function PackageDetailsPage() {
                   rel="noreferrer"
                   variant="secondary"
                   fullWidth
+                  onClick={() => trackContact({ channel: "pdp_sidebar_whatsapp", contentName: displayTitle })}
                   style={{ minHeight: "48px" }}
                 >
                   <Phone size={16} /> WhatsApp
@@ -750,12 +777,13 @@ export default function PackageDetailsPage() {
             rel="noopener noreferrer"
             className="pd-sticky-wa"
             aria-label={`WhatsApp about ${displayTitle}`}
+            onClick={() => trackContact({ channel: "pdp_mobile_bar_whatsapp", contentName: displayTitle })}
           >
             <Phone size={18} aria-hidden="true" />
           </a>
-          <Button className="pd-sticky-quote-btn" onClick={() => setQuoteOpen(true)}>
-            Get Quote
-          </Button>
+          <PlanMyTripButton compact onClick={() => setQuoteOpen(true)}>
+            Plan My Trip
+          </PlanMyTripButton>
         </div>
       </div>
 

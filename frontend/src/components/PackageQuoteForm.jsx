@@ -1,14 +1,17 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useState } from "react";
 import { inquiryService } from "../services/inquiryService";
 import { getAttributionPayload } from "../utils/utm";
 import { trackLead } from "../utils/tracking";
 import Button from "./ui/Button";
+import PlanMyTripButton from "./ui/PlanMyTripButton";
 
-// Simple "Get Quote" form used inside the package quote modal (see the
-// packageSummary header rendered by QuoteModal). Minimal friction: name +
-// phone required; email, travel date & traveller count optional.
+/**
+ * Quote / Plan My Trip inquiry form used inside QuoteModal.
+ * - Pre-selects destination (e.g. "Kerala" when opened from a Kerala package)
+ * - Uses visible accessible <label> elements (including "Travel date")
+ * - Blocks past travel dates via `min` + validation
+ * - Shows clear inline errors, loading state, success confirmation, and guards against double submit
+ */
 function PackageQuoteForm({
   packageName = "",
   packageId = null,
@@ -16,15 +19,16 @@ function PackageQuoteForm({
   onClose,
   leadSource = "",
   couponCode = "",
-  submitLabel = "Get Quote",
+  submitLabel = "Plan My Trip",
 }) {
-  const navigate = useNavigate();
+  const todayIso = new Date().toISOString().split("T")[0];
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
+    destination: destination || packageName || "",
     travel_date: "",
-    travellers: "",
+    travellers: "2",
     message: "",
     website: "", // Honeypot spam protection
   });
@@ -32,16 +36,34 @@ function PackageQuoteForm({
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    const resolvedDest = destination || packageName || "";
+    if (resolvedDest) {
+      setForm((prev) => ({ ...prev, destination: resolvedDest }));
+    }
+  }, [destination, packageName]);
+
   const handleChange = (event) => {
-    setForm({ ...form, [event.target.name]: event.target.value });
+    setForm((prev) => ({ ...prev, [event.target.name]: event.target.value }));
+    if (error) setError("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (submitting || submitted) return; // Prevent double submission
     if (form.website) return; // Spam bot caught by honeypot
+
     const cleanPhone = form.phone.replace(/[^\d+]/g, "");
-    if (!form.name.trim() || cleanPhone.length < 10) {
-      setError("Please fill in your name and a valid 10-digit phone or WhatsApp number.");
+    if (!form.name.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (cleanPhone.length < 10) {
+      setError("Please enter a valid 10-digit phone or WhatsApp number.");
+      return;
+    }
+    if (form.travel_date && form.travel_date < todayIso) {
+      setError("Please choose today or a future travel date.");
       return;
     }
 
@@ -52,13 +74,15 @@ function PackageQuoteForm({
       const attr = getAttributionPayload();
       const sourceLine = leadSource ? `Captured from ${leadSource}` : "";
       const message = [sourceLine, form.message, attr.summary].filter(Boolean).join("\n\n");
+      const finalDestination = form.destination.trim() || destination || packageName;
+
       await inquiryService.create({
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
         travel_date: form.travel_date,
         travellers: form.travellers || 2,
-        destination: destination || packageName,
+        destination: finalDestination,
         message,
         package_id: packageId,
         coupon_code: couponCode || undefined,
@@ -70,18 +94,18 @@ function PackageQuoteForm({
         fbclid: attr.fbclid,
         gclid: attr.gclid,
       });
+
       trackLead({
-        contentName: packageName || destination || "General Inquiry",
+        contentName: packageName || finalDestination || "General Inquiry",
         leadSource: leadSource || undefined,
         email: form.email.trim(),
         phone: form.phone.trim(),
         name: form.name.trim(),
       });
+
       setSubmitted(true);
-      if (onClose) onClose();
-      navigate(`/thank-you?package=${encodeURIComponent(packageName || destination || "")}`);
     } catch {
-      setError("Could not reach the server. Please try again.");
+      setError("Could not submit your inquiry right now. Please try again or message us on WhatsApp.");
     } finally {
       setSubmitting(false);
     }
@@ -89,125 +113,147 @@ function PackageQuoteForm({
 
   if (submitted) {
     return (
-      <div className="inquiry-success">
+      <div className="inquiry-success" role="status" aria-live="polite">
         <div className="inquiry-success-mark">✓</div>
-        <h3>We have your inquiry</h3>
+        <h3>Inquiry Received!</h3>
         <p>
-          A travel expert will call you within <strong>2 hours</strong>. You can also
-          WhatsApp us anytime at <a href="https://wa.me/917030306620">+91 70303 06620</a>.
+          Thank you, <strong>{form.name}</strong>. Our travel specialist is preparing your customized{" "}
+          <strong>{form.destination || packageName || "holiday"}</strong> quote and will reach out shortly.
+          You can also WhatsApp us anytime at{" "}
+          <a href="https://wa.me/917030306620" target="_blank" rel="noopener noreferrer">
+            +91 70303 06620
+          </a>.
         </p>
-        {onClose ? <Button onClick={onClose}>Close</Button> : null}
+        {onClose ? (
+          <Button onClick={onClose} style={{ minHeight: "48px" }}>
+            Done
+          </Button>
+        ) : null}
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="pkg-quote-form">
-      <label className="pkg-quote-field">
-        <span className="sr-only">Full Name (required)</span>
+    <form onSubmit={handleSubmit} className="pkg-quote-form pkg-quote-form--labeled" noValidate>
+      {/* Hidden honeypot */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        value={form.website}
+        onChange={handleChange}
+        style={{ position: "absolute", left: "-9999px", width: "1px", height: "1px" }}
+        aria-hidden="true"
+      />
+
+      <div className="pkg-labeled-field">
+        <label htmlFor="pq-name">
+          Full Name <span aria-hidden="true">*</span>
+        </label>
         <input
+          id="pq-name"
           name="name"
-          aria-label="Full Name"
+          type="text"
+          autoComplete="name"
           value={form.name}
           onChange={handleChange}
-          placeholder="Full Name"
+          placeholder="e.g. Priya Sharma"
           required
-          style={{ minHeight: "44px" }}
         />
-        <em aria-hidden="true">*</em>
-      </label>
-
-      <label className="pkg-quote-field">
-        <span className="sr-only">Email Address (required)</span>
-        <input
-          name="email"
-          type="email"
-          aria-label="Email Address"
-          value={form.email}
-          onChange={handleChange}
-          placeholder="Email"
-          required
-          style={{ minHeight: "44px" }}
-        />
-        <em aria-hidden="true">*</em>
-      </label>
-
-      <div className="pkg-quote-phone-row">
-        <span className="pkg-quote-code" aria-hidden="true">
-          +91 <ChevronDown size={14} />
-        </span>
-        <label className="pkg-quote-field pkg-quote-field-grow">
-          <span className="sr-only">Phone or WhatsApp Number (required)</span>
-          <input
-            name="phone"
-            type="tel"
-            aria-label="Phone or WhatsApp Number"
-            value={form.phone}
-            onChange={handleChange}
-            placeholder="Your Phone / WhatsApp"
-            required
-            style={{ minHeight: "44px" }}
-          />
-          <em aria-hidden="true">*</em>
-        </label>
       </div>
 
-      <div className="pkg-quote-two-col">
-        <label className="pkg-quote-field pkg-quote-date-field">
-          <span className="sr-only">Travel Date (required)</span>
-          {!form.travel_date ? (
-            <span className="pkg-quote-floating-label" aria-hidden="true">
-              Travel Date<em>*</em>
-            </span>
-          ) : null}
+      <div className="pkg-labeled-two-col">
+        <div className="pkg-labeled-field">
+          <label htmlFor="pq-phone">
+            Phone / WhatsApp <span aria-hidden="true">*</span>
+          </label>
           <input
+            id="pq-phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            value={form.phone}
+            onChange={handleChange}
+            placeholder="+91 98765 43210"
+            required
+          />
+        </div>
+
+        <div className="pkg-labeled-field">
+          <label htmlFor="pq-email">Email</label>
+          <input
+            id="pq-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+          />
+        </div>
+      </div>
+
+      <div className="pkg-labeled-field">
+        <label htmlFor="pq-destination">Destination</label>
+        <input
+          id="pq-destination"
+          name="destination"
+          type="text"
+          value={form.destination}
+          onChange={handleChange}
+          placeholder="Kerala, Bali, Manali..."
+        />
+      </div>
+
+      <div className="pkg-labeled-two-col">
+        <div className="pkg-labeled-field">
+          <label htmlFor="pq-travel-date">Travel date</label>
+          <input
+            id="pq-travel-date"
             name="travel_date"
             type="date"
-            aria-label="Travel Date"
             value={form.travel_date}
             onChange={handleChange}
-            min={new Date().toISOString().split("T")[0]}
-            required
-            style={{ minHeight: "44px" }}
+            min={todayIso}
           />
-        </label>
+        </div>
 
-        <label className="pkg-quote-field">
-          <span className="sr-only">Traveller Count (required)</span>
+        <div className="pkg-labeled-field">
+          <label htmlFor="pq-travellers">Travellers</label>
           <select
+            id="pq-travellers"
             name="travellers"
-            aria-label="Traveller Count"
             value={form.travellers}
             onChange={handleChange}
-            required
-            style={{ minHeight: "44px" }}
           >
-            <option value="" disabled>
-              Traveller Count
-            </option>
             {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => (
-              <option key={number} value={number}>
+              <option key={number} value={String(number)}>
                 {number} {number === 1 ? "Traveller" : "Travellers"}
               </option>
             ))}
-            <option value={15}>10+ Travellers</option>
+            <option value="15">10+ Travellers</option>
           </select>
-          <em aria-hidden="true">*</em>
-        </label>
+        </div>
       </div>
 
-      <label className="pkg-quote-field pkg-quote-field-wide">
-        <span className="sr-only">Additional Message</span>
+      <div className="pkg-labeled-field">
+        <label htmlFor="pq-message">Notes / Preferences (optional)</label>
         <textarea
+          id="pq-message"
           name="message"
-          aria-label="Additional Message"
+          rows={2}
           value={form.message}
           onChange={handleChange}
-          placeholder="Message..."
+          placeholder="Departure city, hotel preference, special occasion..."
         />
-      </label>
+      </div>
 
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      ) : null}
 
       {couponCode ? (
         <p className="form-coupon-note">
@@ -215,9 +261,9 @@ function PackageQuoteForm({
         </p>
       ) : null}
 
-      <Button type="submit" fullWidth disabled={submitting} style={{ minHeight: "48px" }}>
-        {submitting ? "Sending..." : submitLabel}
-      </Button>
+      <PlanMyTripButton type="submit" fullWidth disabled={submitting}>
+        {submitting ? "Sending your request..." : submitLabel}
+      </PlanMyTripButton>
     </form>
   );
 }

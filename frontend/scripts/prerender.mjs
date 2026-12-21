@@ -120,10 +120,27 @@ async function discoverDynamicRoutes() {
         discovered.add(route);
       }
     } catch {
-      // Offline or unreachable sitemap: continue gracefully with static routes.
+      // Offline or unreachable sitemap: continue gracefully.
     }
   }
-  return [...discovered].slice(0, MAX_DYNAMIC);
+  // Fallback / supplement: fetch live package slugs directly from API
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(`${API_ORIGIN}/api/packages?limit=200`, { signal: controller.signal });
+    clearTimeout(timeout);
+    if (res.ok) {
+      const json = await res.json();
+      const list = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+      for (const pkg of list) {
+        if (pkg?.slug) discovered.add(`/package/${pkg.slug}`);
+      }
+    }
+  } catch {
+    // Offline build: continue with static routes.
+  }
+  const staticSet = new Set(STATIC_PUBLIC_ROUTES);
+  return [...discovered].filter((r) => !staticSet.has(r)).slice(0, MAX_DYNAMIC);
 }
 
 function startDistServer() {

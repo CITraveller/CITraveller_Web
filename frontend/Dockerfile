@@ -9,14 +9,17 @@ ARG VITE_WHATSAPP_NUMBER
 ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
 ENV VITE_WHATSAPP_NUMBER=$VITE_WHATSAPP_NUMBER
 
+# Install Chromium for build-time prerendering of public & package SEO HTML
+RUN apk add --no-cache chromium
+
 # Install dependencies first (layer caching)
 COPY package*.json ./
 RUN npm ci --prefer-offline
 
 COPY . .
 
-# Build production bundle
-RUN npm run build
+# Build production bundle + prerender public & package routes into initial HTML
+RUN CHROME_BIN=/usr/bin/chromium-browser npm run build:prerender || npm run build
 
 # Pre-compress JS/CSS/HTML assets with gzip for gzip_static serving
 RUN find /app/dist -type f \( -name "*.js" -o -name "*.css" -o -name "*.html" -o -name "*.svg" -o -name "*.json" \) \

@@ -8187,3 +8187,105 @@ button[style*="#0ea5e9"] {
   top: 96px !important;
   scroll-margin-top: 96px;
 }
+
+/* ── Upgraded Plan My Trip / PackageQuoteForm Visible Labels & Mobile Modal ── */
+.pkg-quote-form--labeled {
+  display: grid;
+  gap: 14px;
+}
+
+.pkg-labeled-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pkg-labeled-field {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+}
+
+.pkg-labeled-field label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pkg-labeled-field label span {
+  color: #dc2626;
+}
+
+.pkg-labeled-field input,
+.pkg-labeled-field select,
+.pkg-labeled-field textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 16px;
+  line-height: 1.35;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pkg-labeled-field textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.pkg-labeled-field input:focus,
+.pkg-labeled-field select:focus,
+.pkg-labeled-field textarea:focus {
+  outline: none;
+  border-color: #d97706;
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+}
+
+.pkg-quote-form--labeled .form-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .pkg-labeled-two-col {
+    grid-template-columns: 1fr;
+  }
+
+  .quote-modal-box-split {
+    grid-template-columns: 1fr !important;
+  }
+
+  .quote-modal-split-image {
+    display: none !important;
+  }
+
+  .quote-modal-box {
+    max-height: calc(100dvh - 24px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .quote-modal-pkg-header,
+  .quote-modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .quote-modal-close {
+    position: sticky !important;
+    top: 8px !important;
+    z-index: 10 !important;
+  }
+}
+

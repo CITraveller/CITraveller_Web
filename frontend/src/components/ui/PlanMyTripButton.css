@@ -1,0 +1,74 @@
+.pmt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8c00 0%, #ffb703 52%, #ffd60a 100%);
+  color: #0f172a;
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(255, 140, 0, 0.32), 0 2px 6px rgba(15, 23, 42, 0.14);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.pmt-btn--full {
+  width: 100%;
+}
+
+.pmt-btn--compact {
+  padding: 12px 18px;
+  font-size: 16px;
+}
+
+.pmt-btn__arrow {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.pmt-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(255, 140, 0, 0.42), 0 4px 10px rgba(15, 23, 42, 0.18);
+  filter: brightness(1.03);
+}
+
+.pmt-btn:hover:not(:disabled) .pmt-btn__arrow {
+  transform: translateX(4px);
+}
+
+.pmt-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 6px 16px rgba(255, 140, 0, 0.28);
+}
+
+.pmt-btn:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px rgba(255, 214, 10, 0.75);
+}
+
+.pmt-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pmt-btn,
+  .pmt-btn__arrow {
+    transition: none;
+  }
+
+  .pmt-btn:hover:not(:disabled),
+  .pmt-btn:active:not(:disabled),
+  .pmt-btn:hover:not(:disabled) .pmt-btn__arrow {
+    transform: none;
+  }
+}

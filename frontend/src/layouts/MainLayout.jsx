@@ -22,6 +22,7 @@ function MainLayout() {
   // Covers /destination/:slug, /destinations/:slug, /domestic-destinations,
   // /international-destinations — i.e. any "Destinations" page.
   const isDestinationPage = /destinations?(\/|$)/i.test(pathname);
+  const isPackagePage = pathname.startsWith("/package/");
   // Narrow match — only the individual destination detail page (which has
   // its own full-bleed "bali-hero" section, same as promo pages).
   const isDestinationDetailPage = /^\/destinations?\/[^/]+$/i.test(pathname);
@@ -39,8 +40,9 @@ function MainLayout() {
         <Outlet />
       </main>
       <Footer />
-      {/* Desktop: floating WhatsApp shows on every non-admin, non-LP page (LP has its own sticky bar). */}
-      {!isAdmin && !isLandingPage && <WhatsAppButton hideOnMobile={isDestinationPage} />}
+      {/* Desktop: floating WhatsApp shows on every non-admin, non-LP page (LP has its own sticky bar).
+          Mobile: also hidden on /package/:slug since PDP has its own sticky bottom bar with WhatsApp. */}
+      {!isAdmin && !isLandingPage && <WhatsAppButton hideOnMobile={isDestinationPage || isPackagePage} />}
       {!isAdmin && <CookieConsentBanner />}
     </div>
   );

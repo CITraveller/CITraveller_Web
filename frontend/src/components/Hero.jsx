@@ -9,6 +9,7 @@ import heroBaliKelingking768 from "../assets/hero-bali-kelingking-768w.webp";
 import heroNusaPenidaTreehouse from "../assets/hero-nusa-penida-treehouse.webp";
 import heroNusaPenidaTreehouse768 from "../assets/hero-nusa-penida-treehouse-768w.webp";
 import Button from "./ui/Button";
+import PlanMyTripButton from "./ui/PlanMyTripButton";
 
 const TourHeroSection = styled.div`
   h1 { font-size: 52px; line-height: 1.08; font-weight: 900; font-family: 'Playfair Display', serif; color: #ffffff; }
@@ -305,9 +306,9 @@ function HomeHero() {
             <button type="submit">Search</button>
           </HomeSearchForm>
           <div className="hero-actions">
-            <Button size="lg" onClick={() => window.dispatchEvent(new CustomEvent("openQuoteModal"))}>
-              Plan My Trip <ArrowRight size={18} aria-hidden="true" />
-            </Button>
+            <PlanMyTripButton onClick={() => window.dispatchEvent(new CustomEvent("openQuoteModal"))}>
+              Plan My Trip
+            </PlanMyTripButton>
             <Button variant="ghost" size="lg" onClick={() => navigate("/tours")}>
               Explore Packages
             </Button>
