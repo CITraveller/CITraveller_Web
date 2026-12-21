@@ -67,8 +67,8 @@ const TourSearchInputWrapper = styled.div`
 `;
 
 const TourSearchButton = styled.button`
-  background: linear-gradient(135deg, #C2410C 0%, #CC460B 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: #000000;
   border: none;
   padding: 12px 24px;
   min-height: 48px;
@@ -76,12 +76,12 @@ const TourSearchButton = styled.button`
   cursor: pointer;
   font-weight: 700;
   font-size: 15px;
-  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.28);
+  box-shadow: 0 6px 16px rgba(255, 165, 0, 0.28);
   transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   flex-shrink: 0;
 
   &:hover {
-    background: linear-gradient(135deg, #9A3412 0%, #B43D0A 100%);
+    background: linear-gradient(135deg, #FFC800 0%, #F59E0B 100%);
     transform: translateY(-2px);
   }
 
@@ -165,20 +165,20 @@ const HomeSearchForm = styled.form`
     flex-shrink: 0;
     border: none;
     border-radius: 999px;
-    background: linear-gradient(135deg, #C2410C 0%, #CC460B 100%);
-    color: #ffffff;
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #000000;
     font-weight: 700;
     font-size: 15px;
     padding: 0 22px;
     min-height: 44px;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 6px 16px rgba(194, 65, 12, 0.28);
+    box-shadow: 0 6px 16px rgba(255, 165, 0, 0.28);
     transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   }
 
   button:hover {
-    background: linear-gradient(135deg, #9A3412 0%, #B43D0A 100%);
+    background: linear-gradient(135deg, #FFC800 0%, #F59E0B 100%);
     transform: translateY(-1px);
   }
 
@@ -187,8 +187,8 @@ const HomeSearchForm = styled.form`
   }
 
   button:focus-visible {
-    outline: 3px solid #ffffff;
-    box-shadow: 0 0 0 6px #C2410C;
+    outline: 3px solid #0f172a;
+    box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.65);
   }
 
   @media (max-width: 768px) {
@@ -233,12 +233,13 @@ const HeroQuickChips = styled.div`
     font-weight: 600;
     cursor: pointer;
     backdrop-filter: blur(6px);
-    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   }
 
   button:hover {
-    background: rgba(194, 65, 12, 0.88);
-    border-color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    border-color: #FFD700;
+    color: #000000;
     transform: translateY(-1px);
   }
 
