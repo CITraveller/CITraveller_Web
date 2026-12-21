@@ -110,7 +110,7 @@ function PackageHorizontalCard({ pkg, index = 0, onGetQuote }) {
           <a
             href="tel:+917030306620"
             className="trip-card-call-btn"
-            aria-label={`Call about ${title}`}
+            aria-label={`Call about ${pkg.title || "this tour package"}`}
           >
             <FaPhoneAlt aria-hidden="true" />
           </a>

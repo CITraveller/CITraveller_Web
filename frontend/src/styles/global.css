@@ -294,20 +294,20 @@ a {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #C2410C 0%, #CC460B 100%);
-  color: #ffffff;
-  box-shadow: 0 8px 20px rgba(194, 65, 12, 0.3);
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: #000000;
+  box-shadow: 0 8px 20px rgba(255, 165, 0, 0.28);
 }
 
 .btn-primary svg {
-  color: #ffffff;
+  color: #000000;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(135deg, #9A3412 0%, #B43D0A 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #FFC800 0%, #F59E0B 100%);
+  color: #000000;
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(154, 52, 18, 0.36);
+  box-shadow: 0 12px 26px rgba(255, 165, 0, 0.38);
 }
 
 .btn-primary:hover:not(:disabled) svg:last-child {
@@ -316,13 +316,13 @@ a {
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(0) scale(0.985);
-  box-shadow: 0 4px 12px rgba(154, 52, 18, 0.28);
+  box-shadow: 0 4px 12px rgba(255, 165, 0, 0.28);
 }
 
 .btn-primary:focus-visible {
-  outline: 3px solid #ffffff;
+  outline: 3px solid #0f172a;
   outline-offset: 2px;
-  box-shadow: 0 0 0 6px #C2410C;
+  box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.65);
 }
 
 .btn-secondary {
@@ -8383,9 +8383,9 @@ button[style*="#0ea5e9"] {
   width: 48px;
   height: 48px;
   border-radius: 999px;
-  border: 1.5px solid #C2410C;
-  background: #fff7ed;
-  color: #C2410C;
+  border: 1.5px solid #FFA500;
+  background: #fffbeb;
+  color: #0f172a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -8394,13 +8394,13 @@ button[style*="#0ea5e9"] {
 }
 
 .trip-card-call-btn:hover {
-  background: #C2410C;
-  color: #ffffff;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: #000000;
   transform: translateY(-1px);
 }
 
 .trip-card-call-btn:focus-visible {
-  outline: 3px solid #C2410C;
+  outline: 3px solid #FFA500;
   outline-offset: 2px;
 }
 
@@ -8445,8 +8445,8 @@ button[style*="#0ea5e9"] {
 }
 
 .stepper-btn:hover:not(:disabled) {
-  background: #C2410C;
-  color: #ffffff;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  color: #000000;
 }
 
 .stepper-btn:disabled {
@@ -8455,7 +8455,7 @@ button[style*="#0ea5e9"] {
 }
 
 .stepper-btn:focus-visible {
-  outline: 2px solid #C2410C;
+  outline: 2px solid #FFA500;
   outline-offset: 1px;
 }
 
