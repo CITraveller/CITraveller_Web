@@ -275,67 +275,110 @@ a {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 12px 24px;
+  min-height: 52px;
+  padding: 13px 26px;
   border-radius: 999px;
-  border: 1px solid transparent;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1;
+  border: 1.5px solid transparent;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, color 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   white-space: nowrap;
 }
 
-.btn-primary {
-  background: var(--color-primary-gradient);
-  color: var(--color-black);
-  box-shadow: 0 8px 20px rgba(255, 184, 0, 0.22);
+.btn svg {
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
 
-.btn-primary:hover,
+.btn-primary {
+  background: linear-gradient(135deg, #C2410C 0%, #CC460B 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(194, 65, 12, 0.3);
+}
+
+.btn-primary svg {
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #9A3412 0%, #B43D0A 100%);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(154, 52, 18, 0.36);
+}
+
+.btn-primary:hover:not(:disabled) svg:last-child {
+  transform: translateX(4px);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  box-shadow: 0 4px 12px rgba(154, 52, 18, 0.28);
+}
+
 .btn-primary:focus-visible {
-  transform: scale(1.05);
-  filter: brightness(1.06);
-  box-shadow: var(--shadow-glow);
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px #C2410C;
 }
 
 .btn-secondary {
-  background: transparent;
-  border-color: var(--color-black);
-  color: var(--color-black);
+  background: #ffffff;
+  border-color: #0f172a;
+  color: #0f172a;
 }
 
-.btn-secondary:hover,
+.btn-secondary:hover:not(:disabled),
 .btn-secondary:focus-visible {
-  transform: scale(1.05);
-  background: var(--color-black);
-  color: var(--color-white);
+  transform: translateY(-1px);
+  background: #0f172a;
+  color: #ffffff;
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: var(--color-white);
+  background: rgba(15, 23, 42, 0.52);
+  border-color: rgba(255, 255, 255, 0.88);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
 }
 
-.btn-ghost:hover,
+.btn-ghost:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: rgba(15, 23, 42, 0.72);
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
 .btn-ghost:focus-visible {
-  transform: scale(1.05);
-  background: rgba(255, 255, 255, 0.18);
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.btn-whatsapp {
+  background: #15803d;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.btn-whatsapp:hover:not(:disabled) {
+  background: #166534;
+  color: #ffffff;
+  transform: translateY(-1px);
 }
 
 .btn-sm {
-  min-height: 40px;
-  padding: 10px 18px;
-  font-size: 14px;
+  min-height: 42px;
+  padding: 9px 18px;
+  font-size: 14.5px;
 }
 
 .btn-lg {
-  min-height: 56px;
-  padding: 15px 30px;
-  font-size: 16px;
+  min-height: 52px;
+  padding: 14px 30px;
+  font-size: 16.5px;
 }
 
 .btn-full {
@@ -344,10 +387,38 @@ a {
 
 .btn:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
+  opacity: 0.62;
   transform: none;
-  filter: none;
   box-shadow: none;
+}
+
+.btn-spinner {
+  animation: btn-spin 0.8s linear infinite;
+}
+
+@keyframes btn-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .btn,
+  .btn-lg {
+    min-height: 48px;
+    padding: 12px 22px;
+    font-size: 15.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn svg {
+    transition: none;
+  }
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled),
+  .btn-primary:hover:not(:disabled) svg:last-child {
+    transform: none;
+  }
 }
 
 .nav-plan-btn {
@@ -731,16 +802,17 @@ a {
 }
 
 .hero-actions .btn-primary {
-  background: linear-gradient(135deg, #ff7a00, #ffc400);
-  color: #fff;
-  box-shadow: 0 14px 34px rgba(255, 136, 0, 0.36);
+  background: linear-gradient(135deg, #C2410C 0%, #CC460B 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(194, 65, 12, 0.34);
 }
 
 .hero-actions .btn-ghost {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.52);
-  color: #fff;
-  box-shadow: none;
+  background: rgba(15, 23, 42, 0.52);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(6px);
 }
 
 .hero-scroll-cue {
@@ -8288,4 +8360,164 @@ button[style*="#0ea5e9"] {
     z-index: 10 !important;
   }
 }
+
+/* ── Trip Cards: "Get a Callback" + Call Icon Split Row ─────────────────── */
+.trip-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+}
+
+.trip-card-callback-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px !important;
+  padding: 10px 14px !important;
+  font-size: 14.5px !important;
+}
+
+.trip-card-call-btn {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1.5px solid #C2410C;
+  background: #fff7ed;
+  color: #C2410C;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.trip-card-call-btn:hover {
+  background: #C2410C;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.trip-card-call-btn:focus-visible {
+  outline: 3px solid #C2410C;
+  outline-offset: 2px;
+}
+
+/* ── Popup Form: Darker Placeholders, Helper Text, Steppers & Success ───── */
+.pkg-labeled-field input::placeholder,
+.pkg-labeled-field textarea::placeholder {
+  color: #475569;
+  opacity: 1;
+}
+
+.form-helper-note {
+  margin: 8px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.stepper-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  padding: 2px 4px;
+}
+
+.stepper-btn {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #0f172a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.stepper-btn:hover:not(:disabled) {
+  background: #C2410C;
+  color: #ffffff;
+}
+
+.stepper-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stepper-btn:focus-visible {
+  outline: 2px solid #C2410C;
+  outline-offset: 1px;
+}
+
+.stepper-value {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.inquiry-success-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ── Popup Modal Desktop (~900px, max 90vh) & Mobile Bottom Sheet ───────── */
+.quote-modal-box-split {
+  width: min(900px, calc(100vw - 32px)) !important;
+  max-height: 90vh !important;
+  overflow: hidden !important;
+}
+
+.quote-modal-split-form {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+}
+
+.quote-modal-split-body {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 768px) {
+  .quote-modal-overlay {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .quote-modal-box,
+  .quote-modal-box-split,
+  .quote-modal-box-package {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 90dvh !important;
+    margin: 0 !important;
+    border-radius: 20px 20px 0 0 !important;
+    overflow-y: auto !important;
+  }
+
+  .modal-sticky-submit {
+    position: sticky;
+    bottom: 0;
+    background: #ffffff;
+    padding: 12px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid #e2e8f0;
+    margin-top: 8px;
+  }
+}
+
 

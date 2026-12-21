@@ -5,15 +5,44 @@ import logoLight from "../assets/cit-logo-light.png";
 
 function QuoteModal({ open, title, subtitle, packageSummary, sideImage, onClose, children }) {
   const closeButtonRef = useRef(null);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     if (!open) return undefined;
 
+    const previousActive = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
+    const getFocusable = () => {
+      if (!dialogRef.current) return [];
+      return Array.from(
+        dialogRef.current.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((el) => el.offsetParent !== null);
+    };
+
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key === "Tab") {
+        const focusables = getFocusable();
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey) {
+          if (document.activeElement === first || !dialogRef.current?.contains(document.activeElement)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (document.activeElement === last || !dialogRef.current?.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
@@ -22,6 +51,9 @@ function QuoteModal({ open, title, subtitle, packageSummary, sideImage, onClose,
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      if (previousActive && typeof previousActive.focus === "function") {
+        previousActive.focus();
+      }
     };
   }, [open, onClose]);
 
@@ -29,9 +61,7 @@ function QuoteModal({ open, title, subtitle, packageSummary, sideImage, onClose,
 
   // Split (image + form) layout is used only when a sideImage is supplied
   // and this isn't a package-summary popup — currently just the header
-  // "Plan a Trip" button. Every other QuoteModal usage across the site
-  // (destination pages, promo pages, 404) keeps the original black-banner
-  // header untouched.
+  // "Plan My Trip" button.
   const isSplit = Boolean(sideImage) && !packageSummary;
 
   const boxClassName = [
@@ -47,6 +77,7 @@ function QuoteModal({ open, title, subtitle, packageSummary, sideImage, onClose,
       onClick={onClose}
     >
       <div
+        ref={dialogRef}
         className={boxClassName}
         role="dialog"
         aria-modal="true"

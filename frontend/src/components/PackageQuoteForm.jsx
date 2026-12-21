@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { MessageCircle, Send } from "lucide-react";
 import { inquiryService } from "../services/inquiryService";
 import { getAttributionPayload } from "../utils/utm";
-import { trackLead } from "../utils/tracking";
+import { buildWhatsAppUrl, trackContact, trackLead } from "../utils/tracking";
 import Button from "./ui/Button";
 
 /**
@@ -260,9 +261,15 @@ function PackageQuoteForm({
         </p>
       ) : null}
 
-      <Button type="submit" fullWidth disabled={submitting} style={{ minHeight: "48px" }}>
-        {submitting ? "Sending your request..." : submitLabel}
-      </Button>
+      <div className="modal-sticky-submit">
+        <Button type="submit" fullWidth loading={submitting} disabled={submitting}>
+          {submitting ? "Sending your request..." : (
+            <>
+              {submitLabel === "Plan My Trip" ? "Enquire Now" : submitLabel} <Send size={16} aria-hidden="true" />
+            </>
+          )}
+        </Button>
+      </div>
     </form>
   );
 }

@@ -67,21 +67,26 @@ const TourSearchInputWrapper = styled.div`
 `;
 
 const TourSearchButton = styled.button`
-  background: linear-gradient(135deg, #FFD700, #FFA500);
-  color: #000;
+  background: linear-gradient(135deg, #C2410C 0%, #CC460B 100%);
+  color: #ffffff;
   border: none;
   padding: 12px 24px;
-  min-height: 44px;
+  min-height: 48px;
   border-radius: 999px;
   cursor: pointer;
   font-weight: 700;
   font-size: 15px;
-  transition: 0.25s ease;
+  box-shadow: 0 6px 16px rgba(194, 65, 12, 0.28);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
   flex-shrink: 0;
 
   &:hover {
-    transform: translateY(-1px);
-    opacity: 0.94;
+    background: linear-gradient(135deg, #9A3412 0%, #B43D0A 100%);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.985);
   }
 
   @media (max-width: 520px) {
@@ -160,14 +165,30 @@ const HomeSearchForm = styled.form`
     flex-shrink: 0;
     border: none;
     border-radius: 999px;
-    background: linear-gradient(135deg, #FFD700, #FFA500);
-    color: #0f172a;
+    background: linear-gradient(135deg, #C2410C 0%, #CC460B 100%);
+    color: #ffffff;
     font-weight: 700;
     font-size: 15px;
     padding: 0 22px;
     min-height: 44px;
     cursor: pointer;
     white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(194, 65, 12, 0.28);
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  button:hover {
+    background: linear-gradient(135deg, #9A3412 0%, #B43D0A 100%);
+    transform: translateY(-1px);
+  }
+
+  button:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  button:focus-visible {
+    outline: 3px solid #ffffff;
+    box-shadow: 0 0 0 6px #C2410C;
   }
 
   @media (max-width: 768px) {
@@ -180,6 +201,50 @@ const HomeSearchForm = styled.form`
       padding: 0 16px;
       font-size: 14px;
     }
+  }
+`;
+
+const HeroQuickChips = styled.div`
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+  z-index: 2;
+
+  span {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    margin-right: 2px;
+  }
+
+  button {
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    background: rgba(15, 23, 42, 0.52);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+
+  button:hover {
+    background: rgba(194, 65, 12, 0.88);
+    border-color: rgba(255, 255, 255, 0.85);
+    transform: translateY(-1px);
+  }
+
+  button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
   }
 `;
 
@@ -312,6 +377,18 @@ function HomeHero() {
               Explore Packages
             </Button>
           </div>
+          <HeroQuickChips aria-label="Popular destination quick searches">
+            <span>Popular:</span>
+            {["Kerala", "Bali", "Himachal", "Vietnam"].map((dest) => (
+              <button
+                key={dest}
+                type="button"
+                onClick={() => navigate(`/tours?q=${encodeURIComponent(dest)}`)}
+              >
+                {dest}
+              </button>
+            ))}
+          </HeroQuickChips>
         </div>
       </div>
       <button

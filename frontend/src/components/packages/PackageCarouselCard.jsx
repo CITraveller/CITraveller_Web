@@ -1,8 +1,11 @@
 import { Link } from "react-router-dom";
 import { FaStar } from "react-icons/fa";
+import { Phone } from "lucide-react";
 import { uploadUrl } from "../../utils/imageUrl";
 import { fallbackStaySummary, packageStaySummary } from "../../utils/staySummary";
 import { normalizeDisplayCopy } from "../../constants/brand";
+import Button from "../ui/Button";
+import { trackContact } from "../../utils/tracking";
 
 function uniquePackageImages(pkg) {
   return [
@@ -107,16 +110,28 @@ export default function PackageCarouselCard({ pkg, onGetQuote }) {
             <span className="pkg-carousel-card-save">Save Rs. {savings.toLocaleString("en-IN")}</span>
           )}
         </div>
-        <button
-          type="button"
-          className="pkg-carousel-card-quote-btn"
-          onClick={(e) => {
-            e.stopPropagation();
-            onGetQuote?.(pkg);
-          }}
-        >
-          Get Quote
-        </button>
+        <div className="trip-card-actions">
+          <Button
+            className="trip-card-callback-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              onGetQuote?.(pkg);
+            }}
+          >
+            Get a Callback
+          </Button>
+          <a
+            href="tel:+917030306620"
+            className="trip-card-call-btn"
+            aria-label={`Call about ${normalizeDisplayCopy(pkg.title)}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              trackContact({ channel: "trip_card_call", contentName: pkg.title });
+            }}
+          >
+            <Phone size={18} aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </article>
   );

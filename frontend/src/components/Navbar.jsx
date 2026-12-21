@@ -349,10 +349,11 @@ function Navbar() {
           <PhoneLink href="tel:+917030306620" $overlay={isHeroOverlay}><Phone size={15} /> +917030306620</PhoneLink>
           <Button
             size="sm"
-            className={`${isHeroOverlay ? "nav-plan-btn" : ""} nav-header-quote`}
+            variant="primary"
+            className="nav-header-quote"
             onClick={() => setShowQuote(true)}
           >
-            {isHome ? "Plan a Trip" : "Get Free Quote"}
+            Plan My Trip
           </Button>
           <HamBtn type="button" onClick={() => setMobileOpen(o => !o)} aria-label="Toggle menu" $overlay={isHeroOverlay}>
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}
@@ -415,7 +416,14 @@ function Navbar() {
         sideImage={planTripHero}
         onClose={closeQuote}
       >
-        <PlanTripForm onClose={closeQuote} />
+        <PlanTripForm
+          onClose={closeQuote}
+          defaultDestination={(() => {
+            const m = pathname.match(/^\/destinations?\/([^/]+)/i);
+            if (!m) return "";
+            return decodeURIComponent(m[1]).replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+          })()}
+        />
       </QuoteModal>
     </Nav>
   );

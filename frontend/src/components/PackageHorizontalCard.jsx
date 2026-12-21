@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { FaCalendarAlt, FaMapMarkerAlt, FaTag, FaUserFriends } from "react-icons/fa";
+import { FaCalendarAlt, FaMapMarkerAlt, FaPhoneAlt, FaTag, FaUserFriends } from "react-icons/fa";
 import Button from "./ui/Button";
 import { uploadUrl } from "../utils/imageUrl";
 
@@ -100,7 +100,21 @@ function PackageHorizontalCard({ pkg, index = 0, onGetQuote }) {
         <div className="pkg-price-main">₹{displayPrice.toLocaleString("en-IN")}</div>
         <div className="pkg-price-per">per person</div>
         <div className="pkg-price-flex"><FaTag /> Flexible pricing</div>
-        <Button fullWidth onClick={() => onGetQuote(pkg)}>Get Quote</Button>
+        <div className="trip-card-actions">
+          <Button
+            className="trip-card-callback-btn"
+            onClick={() => onGetQuote(pkg)}
+          >
+            Get a Callback
+          </Button>
+          <a
+            href="tel:+917030306620"
+            className="trip-card-call-btn"
+            aria-label={`Call about ${title}`}
+          >
+            <FaPhoneAlt aria-hidden="true" />
+          </a>
+        </div>
       </div>
     </div>
   );
