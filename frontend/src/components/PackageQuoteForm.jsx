@@ -3,7 +3,6 @@ import { inquiryService } from "../services/inquiryService";
 import { getAttributionPayload } from "../utils/utm";
 import { trackLead } from "../utils/tracking";
 import Button from "./ui/Button";
-import PlanMyTripButton from "./ui/PlanMyTripButton";
 
 /**
  * Quote / Plan My Trip inquiry form used inside QuoteModal.
@@ -261,9 +260,9 @@ function PackageQuoteForm({
         </p>
       ) : null}
 
-      <PlanMyTripButton type="submit" fullWidth disabled={submitting}>
+      <Button type="submit" fullWidth disabled={submitting} style={{ minHeight: "48px" }}>
         {submitting ? "Sending your request..." : submitLabel}
-      </PlanMyTripButton>
+      </Button>
     </form>
   );
 }

@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import { WHATSAPP_NUMBER } from "../../../app/config";
 import Button from "../../../components/ui/Button";
-import PlanMyTripButton from "../../../components/ui/PlanMyTripButton";
 import Heading from "../../../components/ui/Heading";
 import PackageQuoteForm from "../../../components/PackageQuoteForm";
 import QuoteModal from "../../../components/QuoteModal";
@@ -397,9 +396,9 @@ export default function PackageDetailsPage() {
                     <span>/ person</span>
                   </div>
                 </div>
-                <PlanMyTripButton onClick={() => setQuoteOpen(true)} fullWidth>
+                <Button onClick={() => setQuoteOpen(true)} fullWidth style={{ minHeight: "48px" }}>
                   Plan My Trip
-                </PlanMyTripButton>
+                </Button>
               </div>
             </div>
           </div>
@@ -689,9 +688,9 @@ export default function PackageDetailsPage() {
               <span>per person</span>
 
               <div className="pd-quote-actions">
-                <PlanMyTripButton onClick={() => setQuoteOpen(true)} fullWidth>
-                  Plan My Trip
-                </PlanMyTripButton>
+                <Button onClick={() => setQuoteOpen(true)} fullWidth style={{ minHeight: "48px" }}>
+                  Get Quote
+                </Button>
                 <Button
                   as="a"
                   href={whatsappUrl}
@@ -781,9 +780,9 @@ export default function PackageDetailsPage() {
           >
             <Phone size={18} aria-hidden="true" />
           </a>
-          <PlanMyTripButton compact onClick={() => setQuoteOpen(true)}>
-            Plan My Trip
-          </PlanMyTripButton>
+          <Button className="pd-sticky-quote-btn" onClick={() => setQuoteOpen(true)}>
+            Get Quote
+          </Button>
         </div>
       </div>
 
