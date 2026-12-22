@@ -5,9 +5,12 @@ import {
   Calendar,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Download,
   Hotel,
+  Images,
   Loader2,
   MapPin,
   Phone,
@@ -138,6 +141,7 @@ export default function PackageDetailsPage() {
   const [error, setError] = useState("");
   const [openDay, setOpenDay] = useState(0);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [quoteOpen, setQuoteOpen] = useState(false);
   const [pdfOpen, setPdfOpen] = useState(false);
   const [relatedTrips, setRelatedTrips] = useState([]);
@@ -152,6 +156,7 @@ export default function PackageDetailsPage() {
   useEffect(() => {
     setLoading(true);
     setActivePhotoIndex(0);
+    setLightboxOpen(false);
     packageService
       .getById(id)
       .then(setPkg)
@@ -203,6 +208,23 @@ export default function PackageDetailsPage() {
         .catch(() => setRelatedTrips([]));
     }
   }, [pkg?.id, pkg?.destination, pkg?.destination_name]);
+
+  useEffect(() => {
+    if (!lightboxOpen || !pkg) return undefined;
+    const total = buildGalleryImages(pkg).length;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      else if (e.key === "ArrowRight" && total > 1) setActivePhotoIndex((i) => (i + 1) % total);
+      else if (e.key === "ArrowLeft" && total > 1) setActivePhotoIndex((i) => (i - 1 + total) % total);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [lightboxOpen, pkg]);
 
   const handleApplyCoupon = async () => {
     if (!couponCode.trim() || !pkg?.id) return;
@@ -337,89 +359,130 @@ export default function PackageDetailsPage() {
       />
 
       <Section variant="white" className="pd-hero-section">
-        <div className="pd-hero-banner">
-          {activeHeroImage ? (
-            <img
-              className="pd-hero-banner-img"
-              src={uploadUrl(activeHeroImage)}
-              alt={`${displayTitle} - photo ${activePhotoIndex + 1}`}
-              width="1280"
-              height="720"
-              loading="eager"
-              fetchPriority="high"
-              decoding="sync"
-            />
-          ) : null}
-          <div className="pd-hero-banner-overlay" aria-hidden="true" />
-
-          <div className="pd-hero-banner-content">
-            <div className="pd-hero-top-row">
-              <button className="pd-back-link pd-back-link--hero" type="button" onClick={() => navigate(-1)}>
-                <ArrowLeft size={16} aria-hidden="true" /> Back
-              </button>
-              <div className="pd-badge-row">
-                {hasDiscount ? <span className="pd-badge pd-badge-discount">{pkg.discount}% off</span> : null}
-                {packageTypes.map((packageType) => (
-                  <span className="pd-badge pd-badge-hero" key={packageType}>
-                    <Tag size={13} aria-hidden="true" /> {packageType}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="pd-hero-main-row">
-              <div className="pd-hero-text">
-                <h1>{displayTitle}</h1>
-                <div className="pd-hero-pills">
-                  <span className="pd-hero-pill">
-                    <Calendar size={15} aria-hidden="true" /> {pkg.days} Days / {pkg.nights} Nights
-                  </span>
-                  {routeLabel ? (
-                    <span className="pd-hero-pill">
-                      <MapPin size={15} aria-hidden="true" /> {routeLabel}
-                    </span>
-                  ) : null}
-                  {Number(pkg.review_count) > 0 && Number(pkg.calculated_rating) > 0 ? (
-                    <span className="pd-hero-pill">
-                      <StarRating value={pkg.calculated_rating} />
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="pd-hero-cta-box">
-                <div className="pd-hero-price">
-                  <span className="pd-hero-price-label">Starting from</span>
-                  <div className="pd-hero-price-val">
-                    {quoteHasSavings ? <del>{formatPrice(quoteOriginalValue)}</del> : null}
-                    <strong>{formatPrice(finalPrice)}</strong>
-                    <span>/ person</span>
-                  </div>
-                </div>
-                <Button onClick={() => setQuoteOpen(true)} fullWidth style={{ minHeight: "48px" }}>
-                  Plan My Trip
-                </Button>
-              </div>
-            </div>
+        <div className="pd-top-bar">
+          <button className="pd-back-link" type="button" onClick={() => navigate(-1)}>
+            <ArrowLeft size={16} aria-hidden="true" /> Back
+          </button>
+          <div className="pd-badge-row">
+            {hasDiscount ? <span className="pd-badge pd-badge-discount">{pkg.discount}% off</span> : null}
+            {packageTypes.map((packageType) => (
+              <span className="pd-badge" key={packageType}>
+                <Tag size={12} aria-hidden="true" /> {packageType}
+              </span>
+            ))}
           </div>
         </div>
 
-        {galleryImages.length > 1 ? (
-          <div className="pd-gallery-extra-strip" role="list" aria-label="Package photo gallery thumbnails">
-            {galleryImages.map((image, index) => (
+        {/* Bento Mosaic Photo Gallery (1 large left + 2x2 right for 5+ photos, adapts cleanly for 1-4 photos) */}
+        {galleryImages.length > 0 ? (() => {
+          const visibleCount = Math.min(galleryImages.length, 5);
+          const visibleImages = galleryImages.slice(0, visibleCount);
+          const tileLabels =
+            visibleCount >= 5
+              ? [null, "Destinations", "Stays", "Activity & Sightseeing", null]
+              : visibleCount === 4
+                ? [null, "Destinations", "Stays", null]
+                : visibleCount === 3
+                  ? [null, "Destinations", null]
+                  : [null, null];
+
+          const openLightboxAt = (idx) => {
+            setActivePhotoIndex(idx);
+            setLightboxOpen(true);
+          };
+
+          return (
+            <div
+              className={`pd-mosaic pd-mosaic--count-${visibleCount}`}
+              role="region"
+              aria-label={`${displayTitle} photo gallery`}
+            >
+              {visibleImages.map((image, idx) => {
+                const isMain = idx === 0;
+                const isLast = idx === visibleImages.length - 1;
+                const label = tileLabels[idx];
+
+                return (
+                  <div
+                    key={`mosaic-${image}-${idx}`}
+                    className={`pd-mosaic-tile${isMain ? " pd-mosaic-tile--main" : ""}`}
+                    onClick={() => openLightboxAt(idx)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={label ? `View ${label} photos` : `View photo ${idx + 1} of ${displayTitle}`}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openLightboxAt(idx);
+                      }
+                    }}
+                  >
+                    <img
+                      src={uploadUrl(image)}
+                      alt={label ? `${displayTitle} — ${label}` : `${displayTitle} — photo ${idx + 1}`}
+                      width={isMain ? "960" : "480"}
+                      height={isMain ? "640" : "320"}
+                      loading={isMain ? "eager" : "lazy"}
+                      fetchPriority={isMain ? "high" : undefined}
+                      decoding={isMain ? "sync" : "async"}
+                    />
+                    {label ? (
+                      <>
+                        <div className="pd-mosaic-grad" aria-hidden="true" />
+                        <span className="pd-mosaic-label">{label}</span>
+                      </>
+                    ) : null}
+                  </div>
+                );
+              })}
+
               <button
-                key={`strip-${image}-${index}`}
                 type="button"
-                className={`pd-gallery-extra-thumb${activePhotoIndex === index ? " is-active" : ""}`}
-                onClick={() => setActivePhotoIndex(index)}
-                aria-label={`Select photo ${index + 1} of ${displayTitle}`}
-                aria-pressed={activePhotoIndex === index}
+                className="pd-mosaic-view-all"
+                onClick={() => openLightboxAt(0)}
               >
-                <img src={uploadUrl(image)} alt="" width="110" height="72" loading="lazy" decoding="async" />
+                <Images size={16} aria-hidden="true" />
+                <span>View All Images</span>
               </button>
-            ))}
+            </div>
+          );
+        })() : null}
+
+        {/* Clean Title, Route & Above-the-Fold Price/CTA Bar */}
+        <div className="pd-title-bar">
+          <div className="pd-title-bar-left">
+            <h1>{displayTitle}</h1>
+            <div className="pd-title-pills">
+              <span className="pd-title-pill">
+                <Calendar size={15} aria-hidden="true" /> {pkg.days} Days / {pkg.nights} Nights
+              </span>
+              {routeLabel ? (
+                <span className="pd-title-pill">
+                  <MapPin size={15} aria-hidden="true" /> {routeLabel}
+                </span>
+              ) : null}
+              {Number(pkg.review_count) > 0 && Number(pkg.calculated_rating) > 0 ? (
+                <span className="pd-title-pill">
+                  <StarRating value={pkg.calculated_rating} />
+                </span>
+              ) : null}
+            </div>
           </div>
-        ) : null}
+
+          <div className="pd-title-bar-cta">
+            <div className="pd-title-price">
+              <span className="pd-title-price-label">Starting from</span>
+              <div className="pd-title-price-val">
+                {quoteHasSavings ? <del>{formatPrice(quoteOriginalValue)}</del> : null}
+                <strong>{formatPrice(finalPrice)}</strong>
+                <span>/ person</span>
+              </div>
+            </div>
+            <Button onClick={() => setQuoteOpen(true)} className="pd-title-plan-btn">
+              Plan My Trip
+            </Button>
+          </div>
+        </div>
 
         <div className="pd-highlight-grid pd-quick-facts-row">
           <InfoItem
@@ -809,6 +872,80 @@ export default function PackageDetailsPage() {
         exclusions={exclusions}
         finalPrice={finalPrice}
       />
+
+      {lightboxOpen && galleryImages.length > 0 ? (
+        <div
+          className="pd-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${displayTitle} image gallery`}
+          onClick={() => setLightboxOpen(false)}
+        >
+          <div className="pd-lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <div className="pd-lightbox-header">
+              <span className="pd-lightbox-counter">
+                {activePhotoIndex + 1} / {galleryImages.length}
+              </span>
+              <button
+                type="button"
+                className="pd-lightbox-close"
+                onClick={() => setLightboxOpen(false)}
+                aria-label="Close image gallery"
+              >
+                <X size={22} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="pd-lightbox-stage">
+              {galleryImages.length > 1 ? (
+                <button
+                  type="button"
+                  className="pd-lightbox-nav pd-lightbox-nav--prev"
+                  onClick={() =>
+                    setActivePhotoIndex((i) => (i - 1 + galleryImages.length) % galleryImages.length)
+                  }
+                  aria-label="Previous image"
+                >
+                  <ChevronLeft size={26} aria-hidden="true" />
+                </button>
+              ) : null}
+
+              <img
+                className="pd-lightbox-img"
+                src={uploadUrl(galleryImages[activePhotoIndex] || galleryImages[0])}
+                alt={`${displayTitle} — photo ${activePhotoIndex + 1}`}
+              />
+
+              {galleryImages.length > 1 ? (
+                <button
+                  type="button"
+                  className="pd-lightbox-nav pd-lightbox-nav--next"
+                  onClick={() => setActivePhotoIndex((i) => (i + 1) % galleryImages.length)}
+                  aria-label="Next image"
+                >
+                  <ChevronRight size={26} aria-hidden="true" />
+                </button>
+              ) : null}
+            </div>
+
+            {galleryImages.length > 1 ? (
+              <div className="pd-lightbox-thumbs">
+                {galleryImages.map((img, idx) => (
+                  <button
+                    key={`lb-${img}-${idx}`}
+                    type="button"
+                    className={`pd-lightbox-thumb${idx === activePhotoIndex ? " is-active" : ""}`}
+                    onClick={() => setActivePhotoIndex(idx)}
+                    aria-label={`View photo ${idx + 1}`}
+                  >
+                    <img src={uploadUrl(img)} alt="" width="88" height="60" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
