@@ -1,35 +1,38 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
-import { ArrowRight, ChevronDown, Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import heroSeaImage from "../assets/hero-sea.webp";
 import heroSeaImage768 from "../assets/hero-sea-768w.webp";
 import heroBaliKelingking from "../assets/hero-bali-kelingking.webp";
 import heroBaliKelingking768 from "../assets/hero-bali-kelingking-768w.webp";
 import heroNusaPenidaTreehouse from "../assets/hero-nusa-penida-treehouse.webp";
 import heroNusaPenidaTreehouse768 from "../assets/hero-nusa-penida-treehouse-768w.webp";
-import Button from "./ui/Button";
 
 const TourHeroSection = styled.div`
   h1 { font-size: 52px; line-height: 1.08; font-weight: 900; font-family: 'Playfair Display', serif; color: #ffffff; }
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   color: white;
   height: fit-content;
-  padding: clamp(92px, 8vw, 112px) 5% clamp(36px, 5vw, 56px);
+  padding: clamp(86px, 8vw, 110px) 5% clamp(28px, 4vw, 48px);
   box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    padding: 82px 16px 20px;
+  }
 `;
 
 const TourSearchBox = styled.form`
-  margin: 16px auto 0 auto;
+  margin: 12px auto 0 auto;
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: center;
   flex-wrap: wrap;
   width: 100%;
   max-width: 960px;
   background-color: #fff;
   border-radius: 12px;
-  padding: 12px;
+  padding: 10px;
   box-sizing: border-box;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
 `;
@@ -50,9 +53,9 @@ const TourSearchInputWrapper = styled.div`
     min-width: 0;
     width: 100%;
     border: none;
-    padding: 12px 0;
+    padding: 10px 0;
     min-height: 44px;
-    font-size: 15px;
+    font-size: 16px;
     outline: none;
     color: #0f172a;
     background: transparent;
@@ -70,8 +73,8 @@ const TourSearchButton = styled.button`
   background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
   color: #000000;
   border: none;
-  padding: 12px 24px;
-  min-height: 48px;
+  padding: 10px 24px;
+  min-height: 44px;
   border-radius: 999px;
   cursor: pointer;
   font-weight: 700;
@@ -95,23 +98,36 @@ const TourSearchButton = styled.button`
 `;
 
 const TourCategoriesWrapper = styled.div`
-  margin: 20px auto 0;
+  margin: 16px auto 0;
   max-width: 960px;
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+
+  @media (max-width: 768px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 `;
 
 const TourCategoryTag = styled.button`
+  flex-shrink: 0;
   background: ${(props) => (props.$isActive ? "linear-gradient(135deg, #FFD700, #FFA500)" : "rgba(255, 255, 255, 0.1)")};
   border: ${(props) =>
-    props.$isActive ? "2px solid #FFD700" : "2px solid rgba(255, 255, 255, 0.18)"};
-  padding: 10px 16px;
-  min-height: 44px;
+    props.$isActive ? "1.5px solid #FFD700" : "1.5px solid rgba(255, 255, 255, 0.2)"};
+  padding: 8px 15px;
+  min-height: 38px;
   border-radius: 999px;
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
+  white-space: nowrap;
   transition: 0.25s;
   color: ${(props) => (props.$isActive ? "#000" : "#fff")};
 
@@ -124,128 +140,174 @@ const TourCategoryTag = styled.button`
 const HomeSearchForm = styled.form`
   position: relative;
   z-index: 5;
-  margin: 0 auto 24px;
+  margin: 0 auto 20px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  max-width: 600px;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(15, 23, 42, 0.14);
+  max-width: 680px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
   border-radius: 999px;
-  padding: 6px 6px 6px 16px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(8px);
+  padding: 8px 8px 8px 26px;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
   box-sizing: border-box;
 
-  svg {
-    flex-shrink: 0;
-    color: #475569;
+  .hero-search-field {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    gap: 2px;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    cursor: pointer;
   }
 
   input {
-    flex: 1 1 auto;
-    min-width: 0;
     width: 100%;
+    min-width: 0;
     border: none;
     background: transparent;
     color: #0f172a;
     font-size: 16px;
     line-height: 1.3;
-    min-height: 44px;
+    padding: 2px 0 0;
     outline: none;
   }
 
   input::placeholder {
-    color: #475569;
+    color: #64748b;
     opacity: 1;
   }
 
-  button {
+  button[type="submit"] {
     flex-shrink: 0;
     border: none;
     border-radius: 999px;
     background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
     color: #000000;
     font-weight: 700;
-    font-size: 15px;
-    padding: 0 22px;
-    min-height: 44px;
+    font-size: 15.5px;
+    padding: 0 28px;
+    min-height: 52px;
     cursor: pointer;
     white-space: nowrap;
-    box-shadow: 0 6px 16px rgba(255, 165, 0, 0.28);
-    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 18px rgba(255, 165, 0, 0.32);
+    transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
   }
 
-  button:hover {
+  button[type="submit"]:hover {
     background: linear-gradient(135deg, #FFC800 0%, #F59E0B 100%);
     transform: translateY(-1px);
   }
 
-  button:active {
+  button[type="submit"]:active {
     transform: translateY(0) scale(0.985);
   }
 
-  button:focus-visible {
+  button[type="submit"]:focus-visible {
     outline: 3px solid #0f172a;
     box-shadow: 0 0 0 6px rgba(255, 215, 0, 0.65);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 640px) {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 22px;
+    padding: 14px 16px;
+    gap: 12px;
     margin: 0 auto 18px;
-    max-width: 100%;
-    padding: 5px 5px 5px 14px;
-    gap: 6px;
 
-    button {
-      padding: 0 16px;
-      font-size: 14px;
+    .hero-search-field {
+      width: 100%;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 20px;
+      font-size: 15px;
     }
   }
 `;
 
-const HeroQuickChips = styled.div`
-  margin-top: 16px;
+const HeroPopularLinks = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 8px 18px;
   position: relative;
   z-index: 2;
 
-  span {
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(255, 255, 255, 0.88);
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-    margin-right: 2px;
+  .hero-popular-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.86);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
   }
 
-  button {
-    min-height: 36px;
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.48);
-    background: rgba(15, 23, 42, 0.52);
+  .hero-popular-dest {
+    background: none;
+    border: none;
+    border-bottom: 2px solid #ffb800;
+    padding: 2px 0;
     color: #ffffff;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
-    backdrop-filter: blur(6px);
-    transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    transition: color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
   }
 
-  button:hover {
-    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-    border-color: #FFD700;
-    color: #000000;
+  .hero-popular-dest:hover {
+    color: #ffd700;
+    border-bottom-color: #ffd700;
     transform: translateY(-1px);
   }
 
+  .hero-popular-all {
+    background: none;
+    border: none;
+    padding: 2px 0;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    transition: color 0.16s ease, opacity 0.16s ease;
+  }
+
+  .hero-popular-all:hover {
+    color: #ffd700;
+  }
+
   button:focus-visible {
-    outline: 2px solid #ffffff;
-    outline-offset: 2px;
+    outline: 2px solid #ffd700;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 640px) {
+    gap: 8px 14px;
+
+    .hero-popular-label,
+    .hero-popular-dest,
+    .hero-popular-all {
+      font-size: 13.5px;
+    }
   }
 `;
 
@@ -313,10 +375,14 @@ function HomeHero() {
     return () => window.clearInterval(timer);
   }, [heroSlides.length]);
 
-  const handleHomeSearch = (e) => {
+  const handleHomeSubmit = (e) => {
     e.preventDefault();
     const q = homeQuery.trim();
-    navigate(q ? `/tours?q=${encodeURIComponent(q)}` : "/tours");
+    if (q) {
+      navigate(`/tours?q=${encodeURIComponent(q)}`);
+    } else {
+      window.dispatchEvent(new CustomEvent("openQuoteModal"));
+    }
   };
 
   return (
@@ -353,43 +419,47 @@ function HomeHero() {
       <div className="container hero-grid">
         <div className="hero-content">
           <h1>
-            <span className="hero-title-main">You Imagine It. </span>
-            <span className="hero-title-accent">We Make It <span className="hero-title-gold">Beautiful.</span></span>
+            <span className="hero-title-main">You imagine it.</span>
+            <span className="hero-title-accent">
+              We make it <em className="hero-title-gold">beautiful.</em>
+            </span>
           </h1>
           <p>
-            No fixed itineraries. No crowded routes. Just thoughtfully crafted journeys to quieter, more authentic places—built entirely around you.
+            No fixed itineraries. No crowded routes. Just thoughtfully crafted journeys to quieter, more authentic places, built entirely around you.
           </p>
-          <HomeSearchForm onSubmit={handleHomeSearch} role="search" aria-label="Search destinations or tour packages">
-            <Search size={18} aria-hidden="true" />
-            <input
-              type="search"
-              value={homeQuery}
-              onChange={(e) => setHomeQuery(e.target.value)}
-              placeholder="Search Kerala, Bali, Himachal, Vietnam..."
-              aria-label="Search destinations or tour packages"
-            />
-            <button type="submit">Search</button>
+          <HomeSearchForm onSubmit={handleHomeSubmit} role="search" aria-label="Plan your trip or search destinations">
+            <div className="hero-search-field">
+              <label htmlFor="hero-dest-input">Where would you like to go?</label>
+              <input
+                id="hero-dest-input"
+                type="search"
+                value={homeQuery}
+                onChange={(e) => setHomeQuery(e.target.value)}
+                placeholder="Kerala, Bali, Himachal, Vietnam"
+              />
+            </div>
+            <button type="submit">Plan my trip</button>
           </HomeSearchForm>
-          <div className="hero-actions">
-            <Button size="lg" onClick={() => window.dispatchEvent(new CustomEvent("openQuoteModal"))}>
-              Plan My Trip <ArrowRight size={18} aria-hidden="true" />
-            </Button>
-            <Button variant="ghost" size="lg" onClick={() => navigate("/tours")}>
-              Explore Packages
-            </Button>
-          </div>
-          <HeroQuickChips aria-label="Popular destination quick searches">
-            <span>Popular:</span>
+          <HeroPopularLinks aria-label="Popular destination quick links">
+            <span className="hero-popular-label">Popular now</span>
             {["Kerala", "Bali", "Himachal", "Vietnam"].map((dest) => (
               <button
                 key={dest}
                 type="button"
+                className="hero-popular-dest"
                 onClick={() => navigate(`/tours?q=${encodeURIComponent(dest)}`)}
               >
                 {dest}
               </button>
             ))}
-          </HeroQuickChips>
+            <button
+              type="button"
+              className="hero-popular-all"
+              onClick={() => navigate("/tours")}
+            >
+              See all packages
+            </button>
+          </HeroPopularLinks>
         </div>
       </div>
       <button

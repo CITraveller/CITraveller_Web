@@ -950,7 +950,7 @@ const [destinations, setDestinations] = useState([]);
                     }}
                     onFocus={() => setSearchOpen(true)}
                     onKeyDown={handleSearchKeyDown}
-                    placeholder="Search international destinations..."
+                    placeholder="Search destinations..."
                     autoComplete="off"
                     aria-label="Search destinations"
                     aria-expanded={searchOpen}

@@ -726,39 +726,42 @@ a {
 
 .hero h1 {
   margin: 0 0 18px;
-  font-family: "Segoe UI", Arial, sans-serif;
-  font-size: clamp(44px, 5.8vw, 80px);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(40px, 6vw, 78px);
   font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: 0;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
   text-wrap: balance;
-  text-shadow: 0 5px 28px rgba(0, 0, 0, 0.34);
+  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.38);
 }
 
 .hero-title-main {
   display: block;
-  color: #fff;
+  color: #ffffff;
 }
 
 .hero-title-accent {
   display: block;
-  color: #fff;
+  color: #ffffff;
 }
 
 .hero-title-gold {
-  color: #ffb000;
-  text-shadow: 0 2px 18px rgba(255, 176, 0, 0.46);
+  font-style: italic;
+  font-weight: 600;
+  color: #ffb800;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.34);
   white-space: nowrap;
 }
 
 .hero p {
-  margin: 0 auto 24px;
-  max-width: 700px;
-  font-size: clamp(16px, 1.35vw, 20px);
-  font-weight: 500;
-  line-height: 1.6;
+  margin: 0 auto 28px;
+  max-width: 580px;
+  font-size: clamp(15px, 1.3vw, 18.5px);
+  font-weight: 400;
+  line-height: 1.58;
+  color: rgba(255, 255, 255, 0.94);
   text-wrap: pretty;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.42);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.48);
 }
 
 .hero-image {

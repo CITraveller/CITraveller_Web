@@ -17,29 +17,29 @@ export default function CookieConsentBanner() {
       aria-label="Cookie preferences"
       style={{
         position: "fixed",
-        bottom: "16px",
-        left: "16px",
-        right: "16px",
+        bottom: "12px",
+        left: "12px",
+        right: "12px",
         maxWidth: "560px",
         margin: "0 auto",
         zIndex: 9990,
         background: "#0f172a",
         color: "#f8fafc",
         borderRadius: "14px",
-        padding: "16px 18px",
-        boxShadow: "0 16px 40px rgba(15, 23, 42, 0.32)",
-        border: "1px solid rgba(255, 255, 255, 0.12)",
+        padding: "13px 16px",
+        boxShadow: "0 16px 40px rgba(15, 23, 42, 0.36)",
+        border: "1px solid rgba(255, 255, 255, 0.14)",
         display: "flex",
         flexWrap: "wrap",
         alignItems: "center",
         justifyContent: "space-between",
-        gap: "12px",
-        fontSize: "13.5px",
-        lineHeight: 1.5,
+        gap: "10px",
+        fontSize: "13px",
+        lineHeight: 1.45,
       }}
     >
-      <p style={{ margin: 0, flex: "1 1 260px", color: "#e2e8f0" }}>
-        We use cookies to measure ad performance and personalize trip recommendations. You can accept or limit to essential cookies.{" "}
+      <p style={{ margin: 0, flex: "1 1 240px", color: "#e2e8f0" }}>
+        We use cookies to measure ad performance and personalize trip recommendations.{" "}
         <a href="/privacy-policy" style={{ color: "#fbbf24", textDecoration: "underline" }}>
           Privacy Policy
         </a>
@@ -49,13 +49,14 @@ export default function CookieConsentBanner() {
           type="button"
           onClick={() => handleChoice("declined")}
           style={{
-            minHeight: "44px",
-            padding: "0 14px",
+            minHeight: "40px",
+            padding: "0 13px",
             borderRadius: "10px",
             border: "1px solid rgba(255,255,255,0.28)",
             background: "transparent",
             color: "#f8fafc",
             fontWeight: 600,
+            fontSize: "13px",
             cursor: "pointer",
           }}
         >
@@ -65,13 +66,14 @@ export default function CookieConsentBanner() {
           type="button"
           onClick={() => handleChoice("accepted")}
           style={{
-            minHeight: "44px",
+            minHeight: "40px",
             padding: "0 16px",
             borderRadius: "10px",
             border: "none",
             background: "linear-gradient(135deg, #FFD700, #FFA500)",
             color: "#0f172a",
             fontWeight: 700,
+            fontSize: "13px",
             cursor: "pointer",
           }}
         >

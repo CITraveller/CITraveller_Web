@@ -195,7 +195,7 @@ export default function Blogs() {
       <div className="blogs-layout" style={{ maxWidth: "1400px", margin: "0 auto", padding: "48px 24px 80px", display: "grid", gridTemplateColumns: "260px 1fr", gap: "40px", alignItems: "start" }}>
 
         {/* SIDEBAR */}
-        <aside className="blogs-sidebar" style={{ position: "sticky", top: "24px" }}>
+        <aside className={`blogs-sidebar${showFilters ? " is-open" : ""}`} style={{ position: "sticky", top: "24px" }}>
           <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "28px 24px", boxShadow: "0 2px 16px rgba(0,0,0,0.06)" }}>
             <div style={{ marginBottom: "24px" }}>
               <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#1e293b", marginBottom: "8px" }}>Search</label>
@@ -311,6 +311,9 @@ export default function Blogs() {
           }
           .blogs-sidebar {
             position: static !important;
+          }
+          .blogs-sidebar:not(.is-open) {
+            display: none !important;
           }
           .mobile-filter-toggle {
             display: block !important;

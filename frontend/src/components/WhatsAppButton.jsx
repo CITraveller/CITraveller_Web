@@ -17,7 +17,7 @@ const Wrapper = styled.div`
   position: fixed;
   bottom: 24px;
   right: 20px;
-  z-index: 9999;
+  z-index: 900;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -25,6 +25,8 @@ const Wrapper = styled.div`
   animation: ${slideIn} 0.4s ease forwards;
 
   @media (max-width: 768px) {
+    bottom: 16px;
+    right: 14px;
     display: ${({ $hideOnMobile }) => ($hideOnMobile ? "none" : "flex")};
   }
 `;
@@ -42,11 +44,15 @@ const Tooltip = styled.div`
   transition: opacity 0.2s, transform 0.2s;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
   transform: ${({ $visible }) => ($visible ? "translateX(0)" : "translateX(8px)")};
+
+  @media (max-width: 768px) {
+    display: none;
+  }
 `;
 
 const Button = styled.a`
-  width: 56px;
-  height: 56px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background: #25D366;
   display: flex;
@@ -63,14 +69,9 @@ const Button = styled.a`
   }
 
   svg {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     fill: #fff;
-  }
-
-  @media (min-width: 769px) {
-    width: 52px;
-    height: 52px;
   }
 `;
 
