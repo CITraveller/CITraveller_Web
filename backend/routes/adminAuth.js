@@ -1,11 +1,22 @@
 import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import rateLimit from "express-rate-limit";
 import { body, validationResult } from "express-validator";
 import { requireAdmin, requireQuotationAccess } from "../middleware/auth.js";
 import logger from "../utils/logger.js";
 
 const router = express.Router();
+
+// ── Strict rate limit ONLY on POST /login (not on /me or /logout) ─────────────
+const loginLimiter = rateLimit({
+  windowMs:               15 * 60 * 1000, // 15 min
+  limit:                  10,             // max 10 failed login attempts per IP
+  standardHeaders:        true,
+  legacyHeaders:          false,
+  skipSuccessfulRequests: true,
+  message: { error: "Too many login attempts. Please wait 15 minutes." },
+});
 
 // ── Cookie settings ───────────────────────────────────────────────────────────
 const isProd = process.env.NODE_ENV === "production";
@@ -13,7 +24,7 @@ const isProd = process.env.NODE_ENV === "production";
 function buildCookieOptions() {
   return {
     httpOnly: true,
-    sameSite: isProd ? "none" : "lax",
+    sameSite: "lax",
     secure:   isProd,
     maxAge:   2 * 60 * 60 * 1000,   // 2 hours
     path:     "/",
@@ -48,9 +59,10 @@ const USER_REGISTRY = [
   },
 ];
 
-// ── POST /admin/login ─────────────────────────────────────────────────────────
+// ── POST /api/admin/login ─────────────────────────────────────────────────────
 router.post(
   "/login",
+  loginLimiter,
   body("username")
     .trim()
     .notEmpty().withMessage("Username is required.")

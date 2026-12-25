@@ -98,16 +98,25 @@ router.get("/api/seo-meta", async (req, res) => {
     if (destMatch) {
       const slug = decodeURIComponent(destMatch[1]);
       const { rows } = await pool.query(
-        `SELECT name, slug, tagline, overview, image_url FROM destinations WHERE slug = $1 LIMIT 1`,
+        `SELECT name, slug, meta_title, meta_description, description, hero_subtitle, image_url
+         FROM destinations WHERE LOWER(slug) = LOWER($1) LIMIT 1`,
         [slug]
       );
       if (rows[0]) {
         const d = rows[0];
+        const rawImg = d.image_url || "";
+        const ogImg = rawImg
+          ? (/^https?:\/\//i.test(rawImg) || rawImg.startsWith("/") ? rawImg : `/uploads/${rawImg}`)
+          : "/og-hero.jpg";
         const meta = {
-          title: `${d.name} Tour Packages & Holidays | CITraveller`,
-          description: d.tagline || d.overview || `Explore customized ${d.name} tour packages with CITraveller.`,
+          title: d.meta_title || `${d.name} Tour Packages – Best ${d.name} Holiday Deals | CITraveller`,
+          description:
+            d.meta_description ||
+            d.hero_subtitle ||
+            d.description ||
+            `Explore customised ${d.name} tour packages with CITraveller.`,
           canonical: `/destinations/${d.slug}`,
-          ogImage: d.image_url || "/og-hero.jpg",
+          ogImage: ogImg,
           ogImageAlt: `${d.name} Tour Packages — CITraveller`,
         };
         return res.json({ ...meta, headHtml: buildDynamicHeadTags(meta) });

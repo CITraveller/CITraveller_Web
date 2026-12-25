@@ -59,21 +59,31 @@ export function requireAdmin(req, res, next) {
 }
 
 export function requireQuotationAccess(req, res, next) {
-  const header = req.headers.authorization || "";
-  let token = header.startsWith("Bearer ") ? header.slice(7).trim() : null;
-  if (!token && req.cookies) token = req.cookies.admin_token || null;
-  if (!token) return res.status(401).json({ error: "Admin login required." });
-  import("jsonwebtoken").then(({ default: jwt }) => {
-    try {
-      const payload = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
-      const allowed = ["admin", "quotation_admin", "coupon_manager"];
-      if (allowed.indexOf(payload.role) === -1) return res.status(403).json({ error: "Access denied." });
-      req.admin = payload;
-      return next();
-    } catch(e) {
-      return res.status(401).json({ error: "Invalid session." });
+  const token = extractToken(req);
+  if (!token) {
+    return res.status(401).json({ error: "Admin login required." });
+  }
+
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    logger.error("JWT_SECRET is not set — cannot verify admin tokens.");
+    return res.status(503).json({ error: "Authentication service unavailable." });
+  }
+
+  try {
+    const payload = jwt.verify(token, secret, { algorithms: ["HS256"] });
+    const allowed = ["admin", "quotation_admin", "coupon_manager"];
+    if (!allowed.includes(payload.role)) {
+      return res.status(403).json({ error: "Access denied." });
     }
-  });
+    req.admin = payload;
+    return next();
+  } catch (err) {
+    if (err.name === "TokenExpiredError") {
+      return res.status(401).json({ error: "Session expired. Please log in again." });
+    }
+    return res.status(401).json({ error: "Invalid session. Please log in again." });
+  }
 }
 
 

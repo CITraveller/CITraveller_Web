@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Lock, LogIn } from "lucide-react";
 import { authService } from "../../services/authService";
@@ -10,6 +10,27 @@ export default function AdminLogin() {
   const [form, setForm] = useState({ username: "", password: "" });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    authService
+      .me()
+      .then((admin) => {
+        if (!active || !admin) return;
+        if (admin.role === "coupon_manager") {
+          navigate("/admin/coupons", { replace: true });
+        } else if (admin.role === "admin") {
+          const next = location.state?.from?.pathname || "/admindashboard";
+          navigate(next, { replace: true });
+        }
+      })
+      .catch(() => {
+        // Not logged in — stay on login page
+      });
+    return () => {
+      active = false;
+    };
+  }, [navigate, location.state]);
 
   const submit = async (event) => {
     event.preventDefault();

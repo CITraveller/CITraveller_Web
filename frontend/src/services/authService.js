@@ -33,7 +33,7 @@ export const authService = {
     localStorage.removeItem(ROLE_KEY);
   },
   async login(credentials) {
-    const response = await fetch(`${API_BASE_URL}/admin/login`, {
+    const response = await fetch(`${API_BASE_URL}/api/admin/login`, {
       method: "POST",
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -41,7 +41,7 @@ export const authService = {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
-      throw new Error(data.error || "Login failed.");
+      throw new Error(data.error || "Login failed. Please check your credentials.");
     }
     this.setToken(data.token);
     this.setRole(data.admin?.role || "admin");
@@ -49,7 +49,7 @@ export const authService = {
   },
   async logout() {
     try {
-      await fetch(`${API_BASE_URL}/admin/logout`, {
+      await fetch(`${API_BASE_URL}/api/admin/logout`, {
         method: "POST",
         credentials: "include",
         headers: this.getToken() ? { Authorization: `Bearer ${this.getToken()}` } : {},
@@ -59,7 +59,7 @@ export const authService = {
     }
   },
   async me() {
-    const response = await fetch(`${API_BASE_URL}/admin/me`, {
+    const response = await fetch(`${API_BASE_URL}/api/admin/me`, {
       credentials: "include",
       headers: this.getToken() ? { Authorization: `Bearer ${this.getToken()}` } : {},
     });

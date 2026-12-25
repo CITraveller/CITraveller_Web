@@ -112,8 +112,8 @@ app.use("/uploads", express.static("uploads", { etag: true, maxAge: "1d" }));
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use("/",              seoRouter);
 app.use("/",              ssrMetaRouter);
-app.use("/admin",          loginLimiter, adminAuthRouter);   // login limiter on /admin/*
-app.use("/api/admin",      loginLimiter, adminAuthRouter);   // api-prefixed alias for frontend
+app.use("/admin",          adminAuthRouter);
+app.use("/api/admin",      adminAuthRouter);
 app.use("/api/tours",      toursRouter);
 app.use("/api/reviews",    reviewsRouter);
 app.use("/api/categories", categoriesRouter);

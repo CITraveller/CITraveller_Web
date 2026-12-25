@@ -123,21 +123,26 @@ async function discoverDynamicRoutes() {
       // Offline or unreachable sitemap: continue gracefully.
     }
   }
-  // Fallback / supplement: fetch live package slugs directly from API
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    const res = await fetch(`${API_ORIGIN}/api/packages?limit=200`, { signal: controller.signal });
-    clearTimeout(timeout);
-    if (res.ok) {
-      const json = await res.json();
-      const list = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
-      for (const pkg of list) {
-        if (pkg?.slug) discovered.add(`/package/${pkg.slug}`);
+  // Fallback / supplement: fetch live destinations and package slugs directly from API
+  for (const [endpoint, prefix] of [
+    ["/api/destinations?limit=100", "/destinations/"],
+    ["/api/packages?limit=200", "/package/"],
+  ]) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+      const res = await fetch(`${API_ORIGIN}${endpoint}`, { signal: controller.signal });
+      clearTimeout(timeout);
+      if (res.ok) {
+        const json = await res.json();
+        const list = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : [];
+        for (const item of list) {
+          if (item?.slug) discovered.add(`${prefix}${item.slug}`);
+        }
       }
+    } catch {
+      // Offline build: continue with static routes.
     }
-  } catch {
-    // Offline build: continue with static routes.
   }
   const staticSet = new Set(STATIC_PUBLIC_ROUTES);
   return [...discovered].filter((r) => !staticSet.has(r)).slice(0, MAX_DYNAMIC);
@@ -155,23 +160,30 @@ function startDistServer() {
     const urlObj = new URL(req.url || "/", "http://127.0.0.1");
     const pathname = decodeURIComponent(urlObj.pathname);
 
-    // Proxy API requests to live/local backend so dynamic pages hydrate with real CMS data.
+    // Proxy API requests to live/local backend (with 1 automatic retry) so dynamic pages hydrate with real CMS data.
     if (pathname.startsWith("/api/") && !SKIP_REMOTE) {
-      try {
-        const upstream = await fetch(`${API_ORIGIN}${urlObj.pathname}${urlObj.search}`, {
-          headers: { Accept: "application/json" },
-        });
-        const body = await upstream.text();
-        res.writeHead(upstream.status, {
-          "Content-Type": upstream.headers.get("content-type") || "application/json",
-        });
-        res.end(body);
-        return;
-      } catch {
-        res.writeHead(502, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: "Prerender API proxy failed" }));
-        return;
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const upstream = await fetch(`${API_ORIGIN}${urlObj.pathname}${urlObj.search}`, {
+            headers: { Accept: "application/json", "User-Agent": "CITraveller-Prerender/1.0" },
+          });
+          const body = await upstream.text();
+          if (upstream.ok || attempt === 1) {
+            res.writeHead(upstream.status, {
+              "Content-Type": upstream.headers.get("content-type") || "application/json",
+            });
+            res.end(body);
+            return;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+        await new Promise((r) => setTimeout(r, 400));
       }
+      res.writeHead(502, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ error: lastErr?.message || "Prerender API proxy failed" }));
+      return;
     }
 
     const candidate = path.join(DIST_DIR, pathname);
@@ -200,6 +212,14 @@ function cleanPrerenderedHtml(html) {
     .replace(/\sdata-prerender="true"/g, "");
 }
 
+function hasErrorStateHtml(html) {
+  return (
+    html.includes("Unable to load this destination.") ||
+    html.includes("dest-page-state error") ||
+    html.includes("Package not found")
+  );
+}
+
 async function renderRoute(chromeBin, baseUrl, routePath) {
   const targetUrl = `${baseUrl}${routePath}`;
   const { stdout } = await execFileAsync(
@@ -209,11 +229,11 @@ async function renderRoute(chromeBin, baseUrl, routePath) {
       "--no-sandbox",
       "--disable-gpu",
       "--disable-dev-shm-usage",
-      "--virtual-time-budget=6000",
+      "--virtual-time-budget=9000",
       "--dump-dom",
       targetUrl,
     ],
-    { maxBuffer: 15 * 1024 * 1024, timeout: 30000 }
+    { maxBuffer: 15 * 1024 * 1024, timeout: 35000 }
   );
   return cleanPrerenderedHtml(stdout);
 }
@@ -251,12 +271,12 @@ async function main() {
     for (const routePath of routes) {
       try {
         const html = await renderRoute(chromeBin, baseUrl, routePath);
-        if (html && html.includes("<div id=\"root\">")) {
+        if (html && html.includes("<div id=\"root\">") && !hasErrorStateHtml(html)) {
           writeRouteHtml(routePath, html);
           ok++;
         } else {
           failed++;
-          console.warn(`[prerender] Skipped empty render for ${routePath}`);
+          console.warn(`[prerender] Skipped empty or error-state render for ${routePath}`);
         }
       } catch (err) {
         failed++;

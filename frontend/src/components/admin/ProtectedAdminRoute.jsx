@@ -7,20 +7,38 @@ export default function ProtectedAdminRoute() {
   const [status, setStatus] = useState("checking");
 
   useEffect(() => {
-    if (!authService.isAuthenticated()) {
-      setStatus("denied");
-      return;
-    }
+    let active = true;
     authService
       .me()
-      .then(() => setStatus("ok"))
+      .then(() => {
+        if (active) setStatus("ok");
+      })
       .catch(() => {
         authService.clear();
-        setStatus("denied");
+        if (active) setStatus("denied");
       });
+    return () => {
+      active = false;
+    };
   }, [location.pathname]);
 
-  if (status === "checking") return null;
+  if (status === "checking") {
+    return (
+      <div
+        style={{
+          minHeight: "60vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          color: "#64748b",
+          fontSize: "15px",
+        }}
+        aria-busy="true"
+      >
+        Verifying admin session...
+      </div>
+    );
+  }
 
   if (status === "denied") {
     return <Navigate to="/admin/login" replace state={{ from: location }} />;
