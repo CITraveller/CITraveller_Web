@@ -1,16 +1,28 @@
 import { useEffect, useState } from "react";
-import { MessageCircle, Send } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Minus,
+  Phone,
+  Plus,
+  Send,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { inquiryService } from "../services/inquiryService";
 import { getAttributionPayload } from "../utils/utm";
 import { buildWhatsAppUrl, trackContact, trackLead } from "../utils/tracking";
 import Button from "./ui/Button";
 
 /**
- * Quote / Plan My Trip inquiry form used inside QuoteModal.
- * - Pre-selects destination (e.g. "Kerala" when opened from a Kerala package)
- * - Uses visible accessible <label> elements (including "Travel date")
- * - Blocks past travel dates via `min` + validation
- * - Shows clear inline errors, loading state, success confirmation, and guards against double submit
+ * Quote / Plan My Trip inquiry form used inside QuoteModal on package & card flows.
+ * - Inline field icons + crisp focus states
+ * - Per-field validation + accessible error hints
+ * - Travellers -/+ stepper (1–15)
+ * - Trust micro-strip + WhatsApp success CTA
  */
 function PackageQuoteForm({
   packageName = "",
@@ -28,13 +40,14 @@ function PackageQuoteForm({
     phone: "",
     destination: destination || packageName || "",
     travel_date: "",
-    travellers: "2",
+    travellers: 2,
     message: "",
     website: "", // Honeypot spam protection
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   useEffect(() => {
     const resolvedDest = destination || packageName || "";
@@ -44,29 +57,49 @@ function PackageQuoteForm({
   }, [destination, packageName]);
 
   const handleChange = (event) => {
-    setForm((prev) => ({ ...prev, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
     if (error) setError("");
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
+  };
+
+  const adjustTravellers = (delta) => {
+    setForm((prev) => ({
+      ...prev,
+      travellers: Math.max(1, Math.min(15, Number(prev.travellers || 2) + delta)),
+    }));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (submitting || submitted) return; // Prevent double submission
-    if (form.website) return; // Spam bot caught by honeypot
+    if (submitting || submitted) return;
+    if (form.website) return;
 
     const cleanPhone = form.phone.replace(/[^\d+]/g, "");
+    const nextErrors = {};
     if (!form.name.trim()) {
-      setError("Please enter your full name.");
-      return;
+      nextErrors.name = "Please enter your full name.";
     }
     if (cleanPhone.length < 10) {
-      setError("Please enter a valid 10-digit phone or WhatsApp number.");
-      return;
+      nextErrors.phone = "Enter a valid 10-digit phone or WhatsApp number.";
     }
     if (form.travel_date && form.travel_date < todayIso) {
-      setError("Please choose today or a future travel date.");
+      nextErrors.travel_date = "Please choose today or a future travel date.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setError("");
       return;
     }
 
+    setFieldErrors({});
     setError("");
     setSubmitting(true);
 
@@ -81,7 +114,7 @@ function PackageQuoteForm({
         email: form.email.trim(),
         phone: form.phone.trim(),
         travel_date: form.travel_date,
-        travellers: form.travellers || 2,
+        travellers: Number(form.travellers) || 2,
         destination: finalDestination,
         message,
         package_id: packageId,
@@ -112,30 +145,40 @@ function PackageQuoteForm({
   };
 
   if (submitted) {
+    const waHref = buildWhatsAppUrl({
+      packageName: packageName || form.destination || "a customized holiday",
+    });
     return (
       <div className="inquiry-success" role="status" aria-live="polite">
         <div className="inquiry-success-mark">✓</div>
         <h3>Inquiry Received!</h3>
         <p>
           Thank you, <strong>{form.name}</strong>. Our travel specialist is preparing your customized{" "}
-          <strong>{form.destination || packageName || "holiday"}</strong> quote and will reach out shortly.
-          You can also WhatsApp us anytime at{" "}
-          <a href="https://wa.me/917030306620" target="_blank" rel="noopener noreferrer">
-            +91 70303 06620
-          </a>.
+          <strong>{form.destination || packageName || "holiday"}</strong> quote and will call you within{" "}
+          <strong>2 hours</strong>.
         </p>
-        {onClose ? (
-          <Button onClick={onClose} style={{ minHeight: "48px" }}>
-            Done
-          </Button>
-        ) : null}
+        <div className="inquiry-success-actions">
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp"
+            onClick={() => trackContact({ channel: "pkg_modal_success_whatsapp", contentName: packageName || form.destination })}
+          >
+            <MessageCircle size={18} aria-hidden="true" /> Chat on WhatsApp
+          </a>
+          {onClose ? (
+            <Button variant="secondary" onClick={onClose}>
+              Done
+            </Button>
+          ) : null}
+        </div>
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="pkg-quote-form pkg-quote-form--labeled" noValidate>
-      {/* Hidden honeypot */}
       <input
         type="text"
         name="website"
@@ -147,93 +190,127 @@ function PackageQuoteForm({
         aria-hidden="true"
       />
 
-      <div className="pkg-labeled-field">
+      <div className={`pkg-labeled-field${fieldErrors.name ? " is-invalid" : ""}`}>
         <label htmlFor="pq-name">
           Full Name <span aria-hidden="true">*</span>
         </label>
-        <input
-          id="pq-name"
-          name="name"
-          type="text"
-          autoComplete="name"
-          value={form.name}
-          onChange={handleChange}
-          placeholder="e.g. Priya Sharma"
-          required
-        />
-      </div>
-
-      <div className="pkg-labeled-two-col">
-        <div className="pkg-labeled-field">
-          <label htmlFor="pq-phone">
-            Phone / WhatsApp <span aria-hidden="true">*</span>
-          </label>
+        <div className="form-input-icon-wrap">
+          <User size={16} className="form-input-icon" aria-hidden="true" />
           <input
-            id="pq-phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            value={form.phone}
+            id="pq-name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            value={form.name}
             onChange={handleChange}
-            placeholder="+91 98765 43210"
+            placeholder="e.g. Priya Sharma"
+            aria-invalid={Boolean(fieldErrors.name)}
             required
           />
         </div>
+        {fieldErrors.name ? <span className="field-error-msg" role="alert">{fieldErrors.name}</span> : null}
+      </div>
+
+      <div className="pkg-labeled-two-col">
+        <div className={`pkg-labeled-field${fieldErrors.phone ? " is-invalid" : ""}`}>
+          <label htmlFor="pq-phone">
+            Phone / WhatsApp <span aria-hidden="true">*</span>
+          </label>
+          <div className="form-input-icon-wrap">
+            <Phone size={16} className="form-input-icon" aria-hidden="true" />
+            <input
+              id="pq-phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={form.phone}
+              onChange={handleChange}
+              placeholder="+91 98765 43210"
+              aria-invalid={Boolean(fieldErrors.phone)}
+              required
+            />
+          </div>
+          {fieldErrors.phone ? <span className="field-error-msg" role="alert">{fieldErrors.phone}</span> : null}
+        </div>
 
         <div className="pkg-labeled-field">
-          <label htmlFor="pq-email">Email</label>
-          <input
-            id="pq-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            value={form.email}
-            onChange={handleChange}
-            placeholder="you@example.com"
-          />
+          <label htmlFor="pq-email">Email (optional)</label>
+          <div className="form-input-icon-wrap">
+            <Mail size={16} className="form-input-icon" aria-hidden="true" />
+            <input
+              id="pq-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+            />
+          </div>
         </div>
       </div>
 
       <div className="pkg-labeled-field">
         <label htmlFor="pq-destination">Destination</label>
-        <input
-          id="pq-destination"
-          name="destination"
-          type="text"
-          value={form.destination}
-          onChange={handleChange}
-          placeholder="Kerala, Bali, Manali..."
-        />
+        <div className="form-input-icon-wrap">
+          <MapPin size={16} className="form-input-icon" aria-hidden="true" />
+          <input
+            id="pq-destination"
+            name="destination"
+            type="text"
+            value={form.destination}
+            onChange={handleChange}
+            placeholder="Kerala, Bali, Manali..."
+          />
+        </div>
       </div>
 
       <div className="pkg-labeled-two-col">
-        <div className="pkg-labeled-field">
+        <div className={`pkg-labeled-field${fieldErrors.travel_date ? " is-invalid" : ""}`}>
           <label htmlFor="pq-travel-date">Travel date</label>
-          <input
-            id="pq-travel-date"
-            name="travel_date"
-            type="date"
-            value={form.travel_date}
-            onChange={handleChange}
-            min={todayIso}
-          />
+          <div className="form-input-icon-wrap">
+            <Calendar size={16} className="form-input-icon" aria-hidden="true" />
+            <input
+              id="pq-travel-date"
+              name="travel_date"
+              type="date"
+              value={form.travel_date}
+              onChange={handleChange}
+              min={todayIso}
+              aria-invalid={Boolean(fieldErrors.travel_date)}
+            />
+          </div>
+          {fieldErrors.travel_date ? (
+            <span className="field-error-msg" role="alert">{fieldErrors.travel_date}</span>
+          ) : null}
         </div>
 
         <div className="pkg-labeled-field">
-          <label htmlFor="pq-travellers">Travellers</label>
-          <select
-            id="pq-travellers"
-            name="travellers"
-            value={form.travellers}
-            onChange={handleChange}
-          >
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((number) => (
-              <option key={number} value={String(number)}>
-                {number} {number === 1 ? "Traveller" : "Travellers"}
-              </option>
-            ))}
-            <option value="15">10+ Travellers</option>
-          </select>
+          <label id="pq-travellers-label">Travellers</label>
+          <div className="stepper-control" role="group" aria-labelledby="pq-travellers-label">
+            <button
+              type="button"
+              className="stepper-btn"
+              onClick={() => adjustTravellers(-1)}
+              disabled={Number(form.travellers) <= 1}
+              aria-label="Decrease travellers"
+            >
+              <Minus size={16} aria-hidden="true" />
+            </button>
+            <span className="stepper-value" aria-live="polite">
+              {form.travellers} {Number(form.travellers) === 1 ? "Traveller" : "Travellers"}
+            </span>
+            <button
+              type="button"
+              className="stepper-btn"
+              onClick={() => adjustTravellers(1)}
+              disabled={Number(form.travellers) >= 15}
+              aria-label="Increase travellers"
+            >
+              <Plus size={16} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -269,6 +346,11 @@ function PackageQuoteForm({
             </>
           )}
         </Button>
+        <div className="form-trust-strip" aria-label="Privacy and response assurance">
+          <span><Check size={13} aria-hidden="true" /> Free custom quote</span>
+          <span><Check size={13} aria-hidden="true" /> 2-hr callback</span>
+          <span><ShieldCheck size={13} aria-hidden="true" /> 100% private</span>
+        </div>
       </div>
     </form>
   );

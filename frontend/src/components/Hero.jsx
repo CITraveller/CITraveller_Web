@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styled from "styled-components";
-import { ChevronDown, Search } from "lucide-react";
+import {
+  ArrowRight,
+  Calendar,
+  ChevronDown,
+  Compass,
+  Globe,
+  Headphones,
+  Search,
+  ShieldCheck,
+  Star,
+} from "lucide-react";
 import heroSeaImage from "../assets/hero-sea.webp";
 import heroSeaImage768 from "../assets/hero-sea-768w.webp";
 import heroBaliKelingking from "../assets/hero-bali-kelingking.webp";
 import heroBaliKelingking768 from "../assets/hero-bali-kelingking-768w.webp";
 import heroNusaPenidaTreehouse from "../assets/hero-nusa-penida-treehouse.webp";
 import heroNusaPenidaTreehouse768 from "../assets/hero-nusa-penida-treehouse-768w.webp";
+import Button from "./ui/Button";
 
 const TourHeroSection = styled.div`
   h1 { font-size: 52px; line-height: 1.08; font-weight: 900; font-family: 'Playfair Display', serif; color: #ffffff; }
@@ -140,48 +151,43 @@ const TourCategoryTag = styled.button`
 const HomeSearchForm = styled.form`
   position: relative;
   z-index: 5;
-  margin: 0 auto 20px;
+  margin: 0 auto 22px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
-  max-width: 680px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
+  max-width: 720px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(15, 23, 42, 0.1);
   border-radius: 999px;
-  padding: 8px 8px 8px 26px;
-  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+  padding: 6px 6px 6px 20px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(8px);
   box-sizing: border-box;
 
-  .hero-search-field {
+  .hero-search-input-wrap {
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    text-align: left;
-    gap: 2px;
+    align-items: center;
+    gap: 10px;
   }
 
-  label {
-    font-size: 12px;
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    cursor: pointer;
+  .hero-search-icon {
+    flex-shrink: 0;
+    color: #475569;
   }
 
   input {
-    width: 100%;
+    flex: 1 1 auto;
     min-width: 0;
+    width: 100%;
     border: none;
     background: transparent;
     color: #0f172a;
     font-size: 16px;
     line-height: 1.3;
-    padding: 2px 0 0;
+    min-height: 44px;
     outline: none;
   }
 
@@ -190,16 +196,58 @@ const HomeSearchForm = styled.form`
     opacity: 1;
   }
 
+  .hero-search-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .hero-trip-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    border-left: 1px solid #e2e8f0;
+    padding-left: 14px;
+    padding-right: 4px;
+  }
+
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    border: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 14.5px;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 10px 24px 10px 2px;
+    min-height: 44px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .hero-select-chevron {
+    position: absolute;
+    right: 6px;
+    pointer-events: none;
+    color: #475569;
+  }
+
   button[type="submit"] {
     flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     border: none;
     border-radius: 999px;
     background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
     color: #000000;
     font-weight: 700;
-    font-size: 15.5px;
-    padding: 0 28px;
-    min-height: 52px;
+    font-size: 15px;
+    padding: 0 24px;
+    min-height: 48px;
     cursor: pointer;
     white-space: nowrap;
     box-shadow: 0 6px 18px rgba(255, 165, 0, 0.32);
@@ -223,90 +271,99 @@ const HomeSearchForm = styled.form`
   @media (max-width: 640px) {
     flex-direction: column;
     align-items: stretch;
-    border-radius: 22px;
-    padding: 14px 16px;
-    gap: 12px;
-    margin: 0 auto 18px;
+    border-radius: 18px;
+    padding: 10px 12px 12px;
+    gap: 10px;
+    margin: 0 auto 16px;
 
-    .hero-search-field {
+    .hero-search-input-wrap {
       width: 100%;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+
+    .hero-search-controls {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hero-trip-select-wrap {
+      border-left: none;
+      border: 1px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 0 12px;
+      background: #f8fafc;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    select {
+      width: 100%;
+      font-size: 14px;
+      min-height: 44px;
+      padding: 8px 20px 8px 2px;
     }
 
     button[type="submit"] {
       width: 100%;
-      min-height: 46px;
-      padding: 0 20px;
-      font-size: 15px;
+      min-height: 44px;
+      padding: 0 16px;
+      font-size: 14.5px;
     }
   }
 `;
 
-const HeroPopularLinks = styled.div`
+const HeroTrustStrip = styled.div`
+  margin-top: 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 8px 18px;
+  gap: 10px 0;
   position: relative;
   z-index: 2;
 
-  .hero-popular-label {
+  .hero-trust-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    color: rgba(255, 255, 255, 0.94);
     font-size: 14px;
     font-weight: 500;
-    color: rgba(255, 255, 255, 0.86);
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+    border-right: 1px solid rgba(255, 255, 255, 0.32);
   }
 
-  .hero-popular-dest {
-    background: none;
-    border: none;
-    border-bottom: 2px solid #ffb800;
-    padding: 2px 0;
+  .hero-trust-item:last-child {
+    border-right: none;
+  }
+
+  .hero-trust-item svg {
+    flex-shrink: 0;
     color: #ffffff;
-    font-size: 14px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
-    transition: color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    opacity: 0.95;
   }
 
-  .hero-popular-dest:hover {
-    color: #ffd700;
-    border-bottom-color: #ffd700;
-    transform: translateY(-1px);
-  }
+  @media (max-width: 768px) {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+    width: 100%;
+    max-width: 360px;
 
-  .hero-popular-all {
-    background: none;
-    border: none;
-    padding: 2px 0;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 700;
-    font-family: inherit;
-    cursor: pointer;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
-    transition: color 0.16s ease, opacity 0.16s ease;
-  }
-
-  .hero-popular-all:hover {
-    color: #ffd700;
-  }
-
-  button:focus-visible {
-    outline: 2px solid #ffd700;
-    outline-offset: 4px;
-    border-radius: 4px;
-  }
-
-  @media (max-width: 640px) {
-    gap: 8px 14px;
-
-    .hero-popular-label,
-    .hero-popular-dest,
-    .hero-popular-all {
-      font-size: 13.5px;
+    .hero-trust-item {
+      border-right: none;
+      padding: 6px 10px;
+      justify-content: flex-start;
+      font-size: 12.5px;
+      background: rgba(15, 23, 42, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 10px;
+      backdrop-filter: blur(4px);
     }
   }
 `;
@@ -362,6 +419,7 @@ function HomeHero() {
   const navigate = useNavigate();
   const [activeSlide, setActiveSlide] = useState(0);
   const [homeQuery, setHomeQuery] = useState("");
+  const [tripType, setTripType] = useState("all");
   const heroSlides = [
     { src: heroBaliKelingking, src768: heroBaliKelingking768, label: "Kelingking Beach, Bali", className: "hero-bg-bali" },
     { src: heroNusaPenidaTreehouse, src768: heroNusaPenidaTreehouse768, label: "Nusa Penida treehouse", className: "hero-bg-treehouse" },
@@ -378,11 +436,25 @@ function HomeHero() {
   const handleHomeSubmit = (e) => {
     e.preventDefault();
     const q = homeQuery.trim();
-    if (q) {
-      navigate(`/tours?q=${encodeURIComponent(q)}`);
-    } else {
-      window.dispatchEvent(new CustomEvent("openQuoteModal"));
+    if (tripType === "group") {
+      navigate("/group-tours");
+      return;
     }
+    if (tripType === "domestic" && !q) {
+      navigate("/domestic-destinations");
+      return;
+    }
+    if (tripType === "international" && !q) {
+      navigate("/international-destinations");
+      return;
+    }
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (tripType !== "all" && tripType !== "domestic" && tripType !== "international") {
+      params.set("category", tripType);
+    }
+    const qs = params.toString();
+    navigate(qs ? `/tours?${qs}` : "/tours");
   };
 
   return (
@@ -418,48 +490,110 @@ function HomeHero() {
       </div>
       <div className="container hero-grid">
         <div className="hero-content">
-          <h1>
-            <span className="hero-title-main">You imagine it.</span>
-            <span className="hero-title-accent">
-              We make it <em className="hero-title-gold">beautiful.</em>
-            </span>
-          </h1>
+          <div className="hero-heading-wrap">
+            <svg
+              className="hero-plane-arc"
+              viewBox="0 0 180 86"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M10 82 C 42 36, 94 14, 152 14"
+                stroke="rgba(255,255,255,0.88)"
+                strokeWidth="1.8"
+                strokeDasharray="5 6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M150 14 L161 9 L159 14 L173 12 L160 18 L163 23 L152 19 L146 24 L149 16 Z"
+                fill="#ffffff"
+              />
+            </svg>
+            <h1>
+              <span className="hero-title-main">You Imagine It.</span>
+              <span className="hero-title-accent">
+                We Make It{" "}
+                <span className="hero-title-script">
+                  Beautiful.
+                  <svg
+                    className="hero-script-underline"
+                    viewBox="0 0 220 18"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M4 12 C 62 3, 154 2, 216 14"
+                      stroke="#FFD000"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                </span>
+              </span>
+            </h1>
+          </div>
+
           <p>
-            No fixed itineraries. No crowded routes. Just thoughtfully crafted journeys to quieter, more authentic places, built entirely around you.
+            No fixed itineraries. No crowded routes. Just thoughtfully crafted journeys to quieter, more authentic places — built entirely around you.
           </p>
-          <HomeSearchForm onSubmit={handleHomeSubmit} role="search" aria-label="Plan your trip or search destinations">
-            <div className="hero-search-field">
-              <label htmlFor="hero-dest-input">Where would you like to go?</label>
+
+          <HomeSearchForm onSubmit={handleHomeSubmit} role="search" aria-label="Search destinations or tour packages">
+            <div className="hero-search-input-wrap">
+              <Search size={18} className="hero-search-icon" aria-hidden="true" />
               <input
-                id="hero-dest-input"
                 type="search"
                 value={homeQuery}
                 onChange={(e) => setHomeQuery(e.target.value)}
-                placeholder="Kerala, Bali, Himachal, Vietnam"
+                placeholder="Search Kerala, Bali, Himachal, Vietnam..."
+                aria-label="Search destinations or tour packages"
               />
             </div>
-            <button type="submit">Plan my trip</button>
-          </HomeSearchForm>
-          <HeroPopularLinks aria-label="Popular destination quick links">
-            <span className="hero-popular-label">Popular now</span>
-            {["Kerala", "Bali", "Himachal", "Vietnam"].map((dest) => (
-              <button
-                key={dest}
-                type="button"
-                className="hero-popular-dest"
-                onClick={() => navigate(`/tours?q=${encodeURIComponent(dest)}`)}
-              >
-                {dest}
+            <div className="hero-search-controls">
+              <div className="hero-trip-select-wrap">
+                <select
+                  aria-label="Trip type"
+                  value={tripType}
+                  onChange={(e) => setTripType(e.target.value)}
+                >
+                  <option value="all">All Trips</option>
+                  <option value="domestic">Domestic</option>
+                  <option value="international">International</option>
+                  <option value="Honeymoon">Honeymoon</option>
+                  <option value="Family">Family</option>
+                  <option value="group">Group Tours</option>
+                </select>
+                <ChevronDown size={15} className="hero-select-chevron" aria-hidden="true" />
+              </div>
+              <button type="submit">
+                Search <ArrowRight size={16} aria-hidden="true" />
               </button>
-            ))}
-            <button
-              type="button"
-              className="hero-popular-all"
-              onClick={() => navigate("/tours")}
-            >
-              See all packages
-            </button>
-          </HeroPopularLinks>
+            </div>
+          </HomeSearchForm>
+
+          <div className="hero-actions">
+            <Button size="lg" onClick={() => window.dispatchEvent(new CustomEvent("openQuoteModal"))}>
+              <Calendar size={17} aria-hidden="true" /> Plan My Trip <ArrowRight size={17} aria-hidden="true" />
+            </Button>
+            <Button variant="ghost" size="lg" onClick={() => navigate("/tours")}>
+              <Compass size={17} aria-hidden="true" /> Explore Packages
+            </Button>
+          </div>
+
+          <HeroTrustStrip aria-label="Why travel with Celebrate India Traveller">
+            <span className="hero-trust-item">
+              <Globe size={16} aria-hidden="true" /> Global Destinations
+            </span>
+            <span className="hero-trust-item">
+              <ShieldCheck size={16} aria-hidden="true" /> Trusted &amp; Safe
+            </span>
+            <span className="hero-trust-item">
+              <Headphones size={16} aria-hidden="true" /> 24/7 Support
+            </span>
+            <span className="hero-trust-item">
+              <Star size={16} aria-hidden="true" /> Memorable Experiences
+            </span>
+          </HeroTrustStrip>
         </div>
       </div>
       <button

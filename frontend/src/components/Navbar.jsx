@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import styled from "styled-components";
-import { Menu, X, Phone, ChevronDown, MapPin } from "lucide-react";
+import { Menu, X, Phone, ChevronDown, MapPin, ArrowRight } from "lucide-react";
 import PlanTripForm from "./PlanTripForm";
 import QuoteModal from "./QuoteModal";
 import Button from "./ui/Button";
@@ -353,7 +353,7 @@ function Navbar() {
             className="nav-header-quote"
             onClick={() => setShowQuote(true)}
           >
-            Plan My Trip
+            Plan My Trip <ArrowRight size={15} aria-hidden="true" />
           </Button>
           <HamBtn type="button" onClick={() => setMobileOpen(o => !o)} aria-label="Toggle menu" $overlay={isHeroOverlay}>
             {mobileOpen ? <X size={24} /> : <Menu size={24} />}

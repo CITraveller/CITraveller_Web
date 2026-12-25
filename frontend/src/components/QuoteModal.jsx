@@ -84,6 +84,7 @@ function QuoteModal({ open, title, subtitle, packageSummary, sideImage, onClose,
         aria-labelledby="quote-modal-title"
         onClick={(event) => event.stopPropagation()}
       >
+        <div className="quote-modal-sheet-handle" aria-hidden="true" />
         {packageSummary ? (
           <>
             <div className="quote-modal-pkg-header">

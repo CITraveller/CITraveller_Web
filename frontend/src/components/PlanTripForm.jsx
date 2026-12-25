@@ -1,5 +1,17 @@
 import { useEffect, useState } from "react";
-import { Minus, Plus, Send, MessageCircle } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Minus,
+  Phone,
+  Plus,
+  Send,
+  ShieldCheck,
+  User,
+} from "lucide-react";
 import { inquiryService } from "../services/inquiryService";
 import { useDomesticDestinations } from "../hooks/useDomesticDestinations";
 import { useInternationalDestinations } from "../hooks/useInternationalDestinations";
@@ -11,14 +23,16 @@ const ADULTS_MIN = 1;
 const ADULTS_MAX = 8;
 const CHILDREN_MIN = 0;
 const CHILDREN_MAX = 4;
+const QUICK_DESTINATIONS = ["Kerala", "Bali", "Himachal", "Vietnam", "Andaman", "Goa"];
 
 /**
  * Shared "Plan My Trip" popup form.
- * - Visible labels including "Travel date" (blocks past dates)
- * - Darker placeholder and helper text for high contrast
+ * - Inline field icons + crisp focus states
+ * - Real-time per-field validation + accessible inline error hints
+ * - 1-tap popular destination quick chips
  * - Adults (1-8) and Children (0-4) -/+ steppers
  * - Pre-selects destination from page/card context
- * - Inline validation, loading state, success screen with WhatsApp CTA, no double submit
+ * - Trust micro-strip + WhatsApp success CTA
  */
 function PlanTripForm({
   onClose,
@@ -40,6 +54,7 @@ function PlanTripForm({
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const { data: domesticData, loading: domesticLoading } = useDomesticDestinations();
   const { data: intlData, loading: intlLoading } = useInternationalDestinations();
@@ -54,8 +69,16 @@ function PlanTripForm({
   }, [defaultDestination]);
 
   const handleChange = (event) => {
-    setForm((prev) => ({ ...prev, [event.target.name]: event.target.value }));
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
     if (error) setError("");
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[name];
+        return next;
+      });
+    }
   };
 
   const adjustCount = (field, delta, min, max) => {
@@ -71,19 +94,24 @@ function PlanTripForm({
     if (form.website) return;
 
     const cleanPhone = form.phone.replace(/[^\d+]/g, "");
+    const nextErrors = {};
     if (!form.name.trim()) {
-      setError("Please enter your full name.");
-      return;
+      nextErrors.name = "Please enter your full name.";
     }
     if (cleanPhone.length < 10) {
-      setError("Please enter a valid 10-digit phone or WhatsApp number.");
-      return;
+      nextErrors.phone = "Enter a valid 10-digit phone or WhatsApp number.";
     }
     if (form.travel_date && form.travel_date < todayIso) {
-      setError("Please select today or a future travel date.");
+      nextErrors.travel_date = "Please choose today or a future travel date.";
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      setError("");
       return;
     }
 
+    setFieldErrors({});
     setError("");
     setSubmitting(true);
 
@@ -174,81 +202,120 @@ function PlanTripForm({
       />
 
       <div className="pkg-labeled-two-col">
-        <div className="pkg-labeled-field">
+        <div className={`pkg-labeled-field${fieldErrors.name ? " is-invalid" : ""}`}>
           <label htmlFor="pt-name">
             Full Name <span aria-hidden="true">*</span>
           </label>
-          <input
-            id="pt-name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            value={form.name}
-            onChange={handleChange}
-            placeholder="e.g. Priya Sharma"
-            required
-          />
+          <div className="form-input-icon-wrap">
+            <User size={16} className="form-input-icon" aria-hidden="true" />
+            <input
+              id="pt-name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="e.g. Priya Sharma"
+              aria-invalid={Boolean(fieldErrors.name)}
+              required
+            />
+          </div>
+          {fieldErrors.name ? <span className="field-error-msg" role="alert">{fieldErrors.name}</span> : null}
         </div>
 
-        <div className="pkg-labeled-field">
+        <div className={`pkg-labeled-field${fieldErrors.phone ? " is-invalid" : ""}`}>
           <label htmlFor="pt-phone">
             Phone / WhatsApp <span aria-hidden="true">*</span>
           </label>
-          <input
-            id="pt-phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            value={form.phone}
-            onChange={handleChange}
-            placeholder="+91 98765 43210"
-            required
-          />
+          <div className="form-input-icon-wrap">
+            <Phone size={16} className="form-input-icon" aria-hidden="true" />
+            <input
+              id="pt-phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={form.phone}
+              onChange={handleChange}
+              placeholder="+91 98765 43210"
+              aria-invalid={Boolean(fieldErrors.phone)}
+              required
+            />
+          </div>
+          {fieldErrors.phone ? <span className="field-error-msg" role="alert">{fieldErrors.phone}</span> : null}
         </div>
       </div>
 
       <div className="pkg-labeled-two-col">
         <div className="pkg-labeled-field">
           <label htmlFor="pt-destination">Destination</label>
-          <select id="pt-destination" name="destination" value={form.destination} onChange={handleChange}>
-            <option value="">Select destination</option>
-            {form.destination &&
-              !domesticDestinations.some((d) => d.name === form.destination) &&
-              !internationalDestinations.some((d) => d.name === form.destination) && (
-                <option value={form.destination}>{form.destination}</option>
+          <div className="form-input-icon-wrap">
+            <MapPin size={16} className="form-input-icon" aria-hidden="true" />
+            <select id="pt-destination" name="destination" value={form.destination} onChange={handleChange}>
+              <option value="">Select destination</option>
+              {form.destination &&
+                !domesticDestinations.some((d) => d.name === form.destination) &&
+                !internationalDestinations.some((d) => d.name === form.destination) && (
+                  <option value={form.destination}>{form.destination}</option>
+                )}
+              {!destinationsLoading && domesticDestinations.length > 0 && (
+                <optgroup label="Domestic">
+                  {domesticDestinations.map((dest) => (
+                    <option key={`dom-${dest.id || dest.slug}`} value={dest.name}>
+                      {dest.name}
+                    </option>
+                  ))}
+                </optgroup>
               )}
-            {!destinationsLoading && domesticDestinations.length > 0 && (
-              <optgroup label="Domestic">
-                {domesticDestinations.map((dest) => (
-                  <option key={`dom-${dest.id || dest.slug}`} value={dest.name}>
-                    {dest.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-            {!destinationsLoading && internationalDestinations.length > 0 && (
-              <optgroup label="International">
-                {internationalDestinations.map((dest) => (
-                  <option key={`intl-${dest.id || dest.slug}`} value={dest.name}>
-                    {dest.name}
-                  </option>
-                ))}
-              </optgroup>
-            )}
-          </select>
+              {!destinationsLoading && internationalDestinations.length > 0 && (
+                <optgroup label="International">
+                  {internationalDestinations.map((dest) => (
+                    <option key={`intl-${dest.id || dest.slug}`} value={dest.name}>
+                      {dest.name}
+                    </option>
+                  ))}
+                </optgroup>
+              )}
+            </select>
+          </div>
         </div>
 
-        <div className="pkg-labeled-field">
+        <div className={`pkg-labeled-field${fieldErrors.travel_date ? " is-invalid" : ""}`}>
           <label htmlFor="pt-travel-date">Travel date</label>
-          <input
-            id="pt-travel-date"
-            name="travel_date"
-            type="date"
-            value={form.travel_date}
-            onChange={handleChange}
-            min={todayIso}
-          />
+          <div className="form-input-icon-wrap">
+            <Calendar size={16} className="form-input-icon" aria-hidden="true" />
+            <input
+              id="pt-travel-date"
+              name="travel_date"
+              type="date"
+              value={form.travel_date}
+              onChange={handleChange}
+              min={todayIso}
+              aria-invalid={Boolean(fieldErrors.travel_date)}
+            />
+          </div>
+          {fieldErrors.travel_date ? (
+            <span className="field-error-msg" role="alert">{fieldErrors.travel_date}</span>
+          ) : null}
         </div>
+      </div>
+
+      <div className="form-quick-chips" role="group" aria-label="Quick destination picks">
+        <span className="form-quick-chips-label">Popular:</span>
+        {QUICK_DESTINATIONS.map((dest) => {
+          const isSelected = form.destination.toLowerCase() === dest.toLowerCase();
+          return (
+            <button
+              key={dest}
+              type="button"
+              className={`form-quick-chip${isSelected ? " is-active" : ""}`}
+              aria-pressed={isSelected}
+              onClick={() => setForm((prev) => ({ ...prev, destination: dest }))}
+            >
+              {dest}
+            </button>
+          );
+        })}
       </div>
 
       <div className="pkg-labeled-two-col">
@@ -309,15 +376,18 @@ function PlanTripForm({
 
       <div className="pkg-labeled-field">
         <label htmlFor="pt-email">Email (optional)</label>
-        <input
-          id="pt-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          value={form.email}
-          onChange={handleChange}
-          placeholder="you@example.com"
-        />
+        <div className="form-input-icon-wrap">
+          <Mail size={16} className="form-input-icon" aria-hidden="true" />
+          <input
+            id="pt-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            value={form.email}
+            onChange={handleChange}
+            placeholder="you@example.com"
+          />
+        </div>
       </div>
 
       {error ? (
@@ -334,9 +404,11 @@ function PlanTripForm({
             </>
           )}
         </Button>
-        <p className="form-helper-note">
-          Your information is private. We never spam or share your details.
-        </p>
+        <div className="form-trust-strip" aria-label="Privacy and response assurance">
+          <span><Check size={13} aria-hidden="true" /> Free custom itinerary</span>
+          <span><Check size={13} aria-hidden="true" /> 2-hr callback</span>
+          <span><ShieldCheck size={13} aria-hidden="true" /> 100% private</span>
+        </div>
       </div>
     </form>
   );
