@@ -127,60 +127,379 @@ export const SEO_GUIDES = [
     categoryLabel: "Itinerary Guide",
     destination: "Kerala",
     packageQuery: "Kerala",
-    title: "5-Day Kerala Itinerary: Munnar, Thekkady & Alleppey Route Plan | CITraveller",
+    title: "5-Day Kerala Itinerary: Munnar, Thekkady & Alleppey | CITraveller",
     metaDescription:
-      "Practical 5-day Kerala itinerary covering Kochi, Munnar tea estates, Thekkady wildlife & spice plantations, and an Alleppey backwater houseboat.",
+      "Plan a 5-day Kerala trip covering Munnar, Thekkady and Alleppey. Explore sightseeing, travel distances, houseboat experiences and practical travel tips.",
     h1: "5-Day Kerala Itinerary: Munnar, Thekkady & Alleppey",
     intro:
-      "This classic 5-day Kerala circuit minimizes backtracking while combining misty hill stations, spice forests, and tranquil backwaters. It starts and ends in Kochi (COK), making it effortless for weekend-extended leaves from Indian metros.",
-    sections: [
+      "Discover Kerala's beautiful tea plantations, spice gardens and peaceful backwaters with this practical five-day travel itinerary covering Munnar, Thekkady and Alleppey.",
+    coverImage: "1784300240544-8gmtty.jpg",
+    coverImageAlt: "Lush Munnar tea plantations in Kerala along the 5-day Munnar, Thekkady and Alleppey route",
+    author: "CITraveller Editorial Team",
+    datePublished: "2026-05-15",
+    dateModified: "2026-12-25",
+    tripOverview: {
+      duration: "5 Days / 4 Nights",
+      destinations: "Munnar, Thekkady, Alleppey",
+      startPoint: "Kochi",
+      endPoint: "Kochi",
+      travelStyle: "Nature, sightseeing and backwaters",
+      idealTravellers: "Couples, families and leisure travellers",
+    },
+    overviewParagraphs: [
+      "This classic 5-day Kerala circuit minimises backtracking while bringing together three distinct sides of God's Own Country: misty tea-covered hills in Munnar, aromatic spice forests and Periyar wildlife in Thekkady, and calm palm-lined canals in Alleppey.",
+      "Starting and ending in Kochi (Cochin International Airport / Ernakulam railway stations), the loop keeps daily drives manageable so you spend your energy enjoying viewpoints, boat safaris, and unhurried evenings rather than sitting in transit.",
+    ],
+    days: [
       {
-        heading: "Day 1: Arrive Kochi → Drive to Munnar (~130 km / 4 hrs)",
-        paragraphs: [
-          "Meet your driver at Cochin airport or Ernakulam station. Stop briefly at Cheeyappara and Valara waterfalls along the scenic ghat road. Check into your Munnar resort and unwind overlooking the tea valleys.",
+        dayNumber: "01",
+        anchorId: "day-1",
+        tocLabel: "Day 1 – Kochi to Munnar",
+        title: "Kochi to Munnar – Scenic Mountain Journey",
+        destination: "Munnar",
+        image: "1784300240488-e7laxe.png",
+        imageAlt: "Winding green hill road leading from Kochi to Munnar in Kerala",
+        routeFrom: "Kochi",
+        routeTo: "Munnar",
+        distance: "Approx. 130 km",
+        drivingTime: "Approx. 4 hours",
+        description:
+          "Meet your driver at Cochin International Airport (COK) or Ernakulam railway station and begin the scenic ascent into the Western Ghats. As the road climbs into cooler air, pause for photos and tea beside roadside waterfalls before reaching Munnar's rolling estates.",
+        places: [
+          "Cheeyappara Waterfalls (scenic roadside stop)",
+          "Valara Waterfalls viewpoint",
+          "Munnar tea-valley viewpoints",
         ],
+        activities: [
+          "Scenic ghat road drive with waterfall photo stops",
+          "Leisure evening walk around your hill resort",
+        ],
+        travelNotes:
+          "Arriving in Kochi before noon allows you to reach Munnar before dusk and enjoy the ghat views in daylight.",
+        overnight: "Munnar",
       },
       {
-        heading: "Day 2: Munnar Tea Gardens, Eravikulam & Mattupetty",
-        paragraphs: [
-          "Visit Eravikulam National Park (home to the Nilgiri Tahr; closed during February–March calving season), the KDHP Tea Museum, Mattupetty Dam, and Echo Point. Keep your evening free for local cardamom and tea shopping in Munnar town.",
+        dayNumber: "02",
+        anchorId: "day-2",
+        tocLabel: "Day 2 – Munnar Sightseeing",
+        title: "Munnar Tea Gardens, Eravikulam & Mattupetty",
+        destination: "Munnar",
+        image: "1784300240544-8gmtty.jpg",
+        imageAlt: "Panoramic tea gardens and misty hills in Munnar, Kerala",
+        routeFrom: "Munnar",
+        routeTo: "Munnar Local Sightseeing",
+        distance: "Approx. 45–60 km (local loop)",
+        drivingTime: "Full day at leisure",
+        description:
+          "Dedicate a full day to Munnar's signature landscapes. Start early at Eravikulam National Park—home to the endangered Nilgiri Tahr—before exploring tea heritage at the KDHP Tea Museum and cruising past lakes and eucalyptus valleys toward Mattupetty Dam and Echo Point.",
+        places: [
+          "Eravikulam National Park",
+          "KDHP Tea Museum",
+          "Mattupetty Dam",
+          "Echo Point",
         ],
+        activities: [
+          "Guided walk through Munnar tea plantations",
+          "Local cardamom, pepper, and fresh tea shopping in Munnar town",
+        ],
+        travelNotes:
+          "Eravikulam National Park typically closes for a period during February–March for Nilgiri Tahr calving season; verify entry dates in advance.",
+        overnight: "Munnar",
       },
       {
-        heading: "Day 3: Munnar → Thekkady (~90 km / 3 hrs)",
-        paragraphs: [
-          "Drive through cardamom hills to Thekkady. Tour a working spice plantation, opt for a Periyar Lake boat cruise (book official forest department slots early), and catch an evening Kathakali or Kalaripayattu performance.",
+        dayNumber: "03",
+        anchorId: "day-3",
+        tocLabel: "Day 3 – Munnar to Thekkady",
+        title: "Munnar to Thekkady – Spice Hills & Periyar",
+        destination: "Thekkady",
+        image: "1779870751482-4jml9h.jpg",
+        imageAlt: "Lush forests and spice hills around Thekkady and Periyar in Kerala",
+        routeFrom: "Munnar",
+        routeTo: "Thekkady",
+        distance: "Approx. 90 km",
+        drivingTime: "Approx. 3 hours",
+        description:
+          "Leave Munnar after breakfast and wind through cardamom-scented hills toward Thekkady, gateway to Periyar Tiger Reserve. Spend the afternoon touring a working spice plantation, taking an optional boat cruise on Periyar Lake, and enjoying Kerala's living art forms in the evening.",
+        places: [
+          "Working Kerala Spice Plantation",
+          "Periyar Lake (Periyar Tiger Reserve)",
+          "Thekkady cultural performance venues",
         ],
+        activities: [
+          "Guided spice garden walk (cardamom, black pepper, cinnamon, vanilla)",
+          "Optional Periyar Lake boat cruise",
+          "Evening Kathakali dance or Kalaripayattu martial-arts show",
+        ],
+        travelNotes:
+          "Official forest department boat slots on Periyar Lake fill quickly during weekends and peak winter months—reserve early.",
+        overnight: "Thekkady",
       },
       {
-        heading: "Day 4: Thekkady → Alleppey Backwaters (~140 km / 4 hrs)",
-        paragraphs: [
-          "Descend to the palm-fringed canals of Alleppey. Board your houseboat around noon for a slow cruise past paddy fields and village embankments, with freshly prepared lunch, evening tea, and dinner served onboard.",
+        dayNumber: "04",
+        anchorId: "day-4",
+        tocLabel: "Day 4 – Thekkady to Alleppey",
+        title: "Thekkady to Alleppey – Backwater Houseboat",
+        destination: "Alleppey",
+        image: "1779871346046-sztx2n.jpg",
+        imageAlt: "Traditional Kerala houseboat cruising calm palm-fringed Alleppey backwaters",
+        routeFrom: "Thekkady",
+        routeTo: "Alleppey (Alappuzha)",
+        distance: "Approx. 140 km",
+        drivingTime: "Approx. 4 hours",
+        description:
+          "Descend from the forested highlands to the coastal plains of Alleppey. Board your houseboat around midday for a slow, restorative cruise past emerald paddy fields, coconut groves, and quiet village embankments along the backwaters.",
+        places: [
+          "Alleppey (Alappuzha) Backwater Canals",
+          "Vembanad Lake waterways",
+          "Kuttanad paddy fields & village embankments",
         ],
+        activities: [
+          "Overnight private houseboat cruise",
+          "Sunset views over the backwaters",
+          "Freshly prepared traditional Kerala lunch, evening tea, and dinner onboard",
+        ],
+        travelNotes:
+          "Houseboats typically anchor by dusk as per local navigation rules, offering a peaceful night on the calm water.",
+        overnight: "Alleppey Houseboat (or backwater resort)",
+        meals: "Traditional lunch, evening tea & dinner onboard (when opting for overnight houseboat)",
       },
       {
-        heading: "Day 5: Alleppey → Kochi Departure (~85 km / 2–2.5 hrs)",
-        paragraphs: [
-          "Disembark after breakfast. If you have an evening flight, spend 2–3 hours walking through Fort Kochi’s Chinese Fishing Nets, Jew Town, and cafes before heading to Cochin airport.",
+        dayNumber: "05",
+        anchorId: "day-5",
+        tocLabel: "Day 5 – Alleppey to Kochi",
+        title: "Alleppey to Kochi – Heritage & Departure",
+        destination: "Kochi",
+        image: "1780412261289-fa2ytl.jpg",
+        imageAlt: "Fort Kochi heritage waterfront and cultural charm in Kerala",
+        routeFrom: "Alleppey",
+        routeTo: "Kochi (COK / Ernakulam)",
+        distance: "Approx. 85 km",
+        drivingTime: "Approx. 2–2.5 hours",
+        description:
+          "Wake up to calm water views and disembark after breakfast. Drive back toward Kochi. If your flight or train departs in the evening, spend 2–3 unhurried hours exploring Fort Kochi's historic waterfront, spice-era lanes, and cafes before heading to the airport.",
+        places: [
+          "Fort Kochi waterfront & Chinese Fishing Nets",
+          "Jew Town & Mattancherry lanes (time permitting)",
         ],
+        activities: [
+          "Morning backwater breakfast & disembarkation",
+          "Optional heritage walk and cafe stop in Fort Kochi",
+          "Airport or railway station drop-off",
+        ],
+        travelNotes:
+          "Buffer extra travel time for Kochi city traffic when heading to Cochin International Airport (COK), which sits about 35–40 km from Fort Kochi.",
+        overnight: "Departure",
       },
     ],
+    routeMap: {
+      title: "5-Day Kerala Route Map",
+      subtitle: "Kochi → Munnar → Thekkady → Alleppey → Kochi (approx. 445 km loop)",
+      googleMapsUrl: "https://www.google.com/maps/dir/Kochi,+Kerala/Munnar,+Kerala/Thekkady,+Kerala/Alappuzha,+Kerala/Kochi,+Kerala",
+      stops: [
+        {
+          id: "kochi-start",
+          name: "Kochi",
+          role: "Day 1 Start & Day 5 End",
+          x: 24,
+          y: 26,
+          nextDistance: "~130 km",
+          nextDuration: "~4 hrs",
+          highlight: "Cochin International Airport (COK), Ernakulam stations & Fort Kochi heritage.",
+        },
+        {
+          id: "munnar",
+          name: "Munnar",
+          role: "Nights 1 & 2",
+          x: 74,
+          y: 24,
+          nextDistance: "~90 km",
+          nextDuration: "~3 hrs",
+          highlight: "Rolling tea gardens, Cheeyappara Waterfalls, Eravikulam National Park & Mattupetty Dam.",
+        },
+        {
+          id: "thekkady",
+          name: "Thekkady",
+          role: "Night 3",
+          x: 78,
+          y: 68,
+          nextDistance: "~140 km",
+          nextDuration: "~4 hrs",
+          highlight: "Periyar Lake wildlife boat cruise, cardamom spice plantations & Kathakali shows.",
+        },
+        {
+          id: "alleppey",
+          name: "Alleppey",
+          role: "Night 4",
+          x: 28,
+          y: 74,
+          nextDistance: "~85 km",
+          nextDuration: "~2–2.5 hrs",
+          highlight: "Overnight private houseboat cruise across Vembanad canals and Kuttanad paddy fields.",
+        },
+      ],
+    },
+    budget: {
+      intro:
+        "Actual trip costs vary based on travel season, hotel category (3-star vs 4-star/boutique), vehicle type, and whether flights or trains are included. Below is a transparent component-by-component planning guide for this 5-day land circuit.",
+      assumptions: [
+        "Assumes 2 adults travelling together on a twin-sharing basis (costs per person decrease for families or groups of 4–6 sharing a vehicle).",
+        "Land-only planning overview—domestic flights or trains to Kochi are separate and fluctuate by departure city and booking window.",
+        "Peak season (December–January and long weekends) carries higher hotel and houseboat tariffs than shoulder months.",
+      ],
+      categories: [
+        {
+          category: "Accommodation (3 Nights: 2N Munnar + 1N Thekkady)",
+          notes: "3-star valley-view hotels vs 4-star boutique resorts with breakfast included.",
+          indicativeRange: "Varies by season & star rating — quoted live",
+        },
+        {
+          category: "Private Transportation (5 Days)",
+          notes: "Single AC Sedan (2–3 pax) or Innova/Tempo Traveller (4+ pax) with driver allowance, tolls & parking for the full ~445 km loop.",
+          indicativeRange: "Shared across group; single-loop cab is most economical",
+        },
+        {
+          category: "Alleppey Houseboat (1 Night)",
+          notes: "Deluxe vs Premium private 1-bedroom AC houseboat including traditional lunch, evening tea, dinner & breakfast.",
+          indicativeRange: "Depends on boat category & AC hours",
+        },
+        {
+          category: "Food & Local Dining",
+          notes: "Breakfasts are typically included at hotels and all meals on the houseboat; budget for lunches, dinners in Munnar/Thekkady, and cafe stops.",
+          indicativeRange: "Flexible based on local eateries vs resort dining",
+        },
+        {
+          category: "Sightseeing & Activities",
+          notes: "Entry tickets for Eravikulam National Park, Tea Museum, spice plantation walk, Periyar Lake boat cruise, and Kathakali/Kalaripayattu shows.",
+          indicativeRange: "Payable directly or pre-arranged on request",
+        },
+        {
+          category: "Other Expenses",
+          notes: "Personal shopping (tea, spices, souvenirs), optional Ayurvedic spa sessions, tips, and travel insurance.",
+          indicativeRange: "Discretionary",
+        },
+      ],
+      note:
+        "Want an exact, all-inclusive land quote for your travel dates and preferred hotel category? Check our live Kerala packages below or request a custom itinerary quote with zero obligation.",
+    },
+    bestTime: {
+      intro:
+        "Kerala can be visited throughout the year, though each season creates a different travel experience across the hills and backwaters. Weather patterns can vary from year to year.",
+      seasons: [
+        {
+          season: "Winter",
+          months: "October – February",
+          label: "Most Popular",
+          summary:
+            "Generally cooler hill-station mornings in Munnar and pleasant coastal breezes in Alleppey and Kochi, making it the busiest season for sightseeing, houseboats, and honeymoons.",
+          considerations:
+            "Book hotels, houseboats, and Periyar boat slots well ahead for December and New Year dates.",
+        },
+        {
+          season: "Summer",
+          months: "March – May",
+          label: "Hill Escape",
+          summary:
+            "Coastal plains become warmer and more humid, while higher elevations like Munnar remain noticeably cooler—ideal for escaping city heat with lighter weekday crowds.",
+          considerations:
+            "Opt for full-time AC houseboats in Alleppey and plan outdoor sightseeing in the mornings.",
+        },
+        {
+          season: "Monsoon",
+          months: "June – September",
+          label: "Lush & Ayurveda",
+          summary:
+            "Rain showers turn waterfalls, tea estates, and spice forests vivid green. This is also the traditional period for Ayurvedic wellness retreats and quieter stays.",
+          considerations:
+            "Carry rain gear and allow buffer time on hill roads; heavy rainfall can occasionally affect outdoor treks or visibility.",
+        },
+      ],
+    },
+    travelTips: [
+      {
+        title: "What to Pack",
+        text: "Pack breathable cottons for Kochi and Alleppey, a light jacket or sweater for cool Munnar evenings, comfortable walking shoes, sunglasses, sunscreen, and a compact umbrella.",
+      },
+      {
+        title: "Transportation Considerations",
+        text: "Hire one private AC cab with an experienced local driver from Kochi for the full 5-day loop. It avoids repeated transfers and handles winding ghat roads safely.",
+      },
+      {
+        title: "Houseboat Booking Tips",
+        text: "Confirm whether your houseboat is private (not shared), check AC operating hours (Deluxe often runs AC overnight; Premium runs full-time), and share vegetarian/dietary preferences before boarding.",
+      },
+      {
+        title: "Local Food Recommendations",
+        text: "Try Appam with vegetable or chicken stew, Puttu and Kadala curry, freshly brewed Munnar tea, banana chips, and a traditional Kerala Sadya or fresh backwater karimeen.",
+      },
+      {
+        title: "Travelling with Children",
+        text: "Keep snacks and motion-sickness remedies handy for the Kochi–Munnar and Munnar–Thekkady ghat drives. Kids usually love the Periyar boat ride, spice gardens, and houseboat cruise.",
+      },
+      {
+        title: "Road Journey Considerations",
+        text: "Hill distances in Kerala take longer than highway kilometres—plan for 30–35 km/hr average speeds in the Western Ghats and avoid late-night mountain driving.",
+      },
+      {
+        title: "Booking Popular Attractions",
+        text: "Reserve Eravikulam National Park entry and official Periyar Lake boat tickets online in advance during weekends and October–January peak travel dates.",
+      },
+      {
+        title: "Smart Planning Advice",
+        text: "If you have 1–2 extra days, consider adding Athirappilly Waterfalls on Day 1 or extending to Kovalam/Varkala beaches and flying out of Thiruvananthapuram (TRV).",
+      },
+    ],
+    sections: [],
     relatedDestinations: [
-      { label: "Kerala Packages", to: "/destinations/kerala" },
-      { label: "Explore All Tours", to: "/tours?q=Kerala" },
+      { label: "Kerala Tour Packages", to: "/destinations/kerala", description: "Browse customisable Kerala holiday packages with real pricing." },
+      { label: "Munnar Tour Packages", to: "/tours?q=Munnar", description: "Explore Munnar hill-station itineraries & tea-estate stays." },
+      { label: "Alleppey Tour Packages", to: "/tours?q=Alleppey", description: "Discover private houseboat and backwater holiday deals." },
+      { label: "Domestic Tour Packages", to: "/domestic-destinations", description: "Explore all India holiday destinations by CITraveller." },
     ],
     relatedGuides: [
-      { label: "Kerala Trip Cost from Pune & Mumbai", to: "/guides/kerala-trip-cost-from-pune-mumbai" },
-      { label: "Best Time to Visit Bali from India", to: "/guides/best-time-to-visit-bali-from-india" },
+      { label: "Kerala Trip Cost from Pune & Mumbai", to: "/guides/kerala-trip-cost-from-pune-mumbai", description: "Detailed flight, hotel, cab and houseboat budget guide." },
+      { label: "Manali & Kasol Trip Guide", to: "/guides/manali-kasol-trip-cost-and-itinerary-guide", description: "5-day Himachal mountain itinerary & planning guide." },
+      { label: "Best Time to Visit Bali from India", to: "/guides/best-time-to-visit-bali-from-india", description: "Month-by-month weather and travel planning guide." },
     ],
     faqs: [
       {
-        question: "Can we swap Thekkady for Varkala or Athirappilly?",
-        answer: "Yes. CITraveller customizes every itinerary — families often add Athirappilly Falls, while couples sometimes extend by 2 nights in Varkala or Marari Beach.",
+        question: "What is the best five-day Kerala itinerary?",
+        answer:
+          "The most balanced 5-day Kerala itinerary starts and ends in Kochi: spend 2 nights in Munnar (tea gardens & Eravikulam), 1 night in Thekkady (Periyar Lake & spice plantations), and 1 night on an Alleppey backwater houseboat before returning to Kochi.",
       },
       {
-        question: "What is the estimated package price for this 5-day Kerala route?",
-        answer: "Land package pricing starts from [CONFIRM PRICE] per person on twin sharing, depending on travel dates and 3-star vs 4-star resort category.",
+        question: "Is five days enough for Munnar, Thekkady and Alleppey?",
+        answer:
+          "Yes. Five days / four nights covers Munnar, Thekkady, and Alleppey comfortably without rushing. If you also wish to include Kovalam, Varkala, or Wayanad, plan for 6 to 8 days.",
+      },
+      {
+        question: "What is the distance between Munnar and Thekkady?",
+        answer:
+          "Munnar to Thekkady is approximately 90 km by road and typically takes around 3 hours along scenic hill roads lined with cardamom and spice estates.",
+      },
+      {
+        question: "What is the estimated cost of a five-day Kerala trip?",
+        answer:
+          "Cost depends on travel season, hotel category (3-star vs 4-star/boutique), group size, and houseboat tier. You can browse live starting prices on CITraveller's Kerala Tour Packages page or request a tailored quote for your exact dates.",
+      },
+      {
+        question: "Is a houseboat stay included in Kerala packages?",
+        answer:
+          "Most 5-day Kerala itineraries include 1 night on a private Alleppey houseboat with traditional onboard meals. If you prefer staying on land, a backwater resort with a daytime shikara cruise can be substituted easily.",
+      },
+      {
+        question: "What is the best month to visit Kerala?",
+        answer:
+          "October through February is the most popular window for pleasant weather across both hill stations and backwaters. March–May works well for cooler Munnar stays, while June–September is favoured for lush monsoon scenery and Ayurveda.",
+      },
+      {
+        question: "Can this itinerary be customised?",
+        answer:
+          "Yes. CITraveller customises every Kerala itinerary—you can upgrade resorts, add Athirappilly Waterfalls or Varkala/Kovalam beaches, choose your departure city, or adjust sightseeing pace.",
+      },
+      {
+        question: "Can families follow this itinerary comfortably?",
+        answer:
+          "Yes. With a private AC vehicle, manageable 2.5-to-4-hour drives, gentle sightseeing, spice walks, wildlife boat rides, and a calm houseboat stay, this 5-day route is very popular with families and senior travellers.",
       },
     ],
   },
