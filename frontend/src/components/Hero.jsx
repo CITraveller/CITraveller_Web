@@ -468,6 +468,7 @@ function HomeHero() {
             srcSet={`${slide.src768} 768w, ${slide.src} 1280w`}
             sizes="100vw"
             alt=""
+            aria-hidden="true"
             width="1280"
             height="720"
             fetchPriority={index === 0 ? "high" : "low"}

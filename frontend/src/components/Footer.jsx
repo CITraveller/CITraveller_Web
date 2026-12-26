@@ -46,6 +46,7 @@ function Footer() {
           <form className="newsletter-form" onSubmit={handleSubmit}>
             <input
               type="email"
+              aria-label="Email address for travel deals newsletter"
               placeholder="Your email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}

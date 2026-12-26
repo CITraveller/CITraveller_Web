@@ -63,7 +63,7 @@ export default function DestinationShowcaseSection({ config, destinations = [], 
       <div className="container">
         <div className="destination-showcase-shell">
           <div className="destination-showcase-banner">
-            {bannerImage ? <img src={bannerImage} alt="" loading="lazy" decoding="async" /> : null}
+            {bannerImage ? <img src={bannerImage} alt="" aria-hidden="true" loading="lazy" decoding="async" /> : null}
             <div className="destination-showcase-overlay" />
             <div className="destination-showcase-copy">
               <h2 id={sectionTitleId}>{config.title}</h2>

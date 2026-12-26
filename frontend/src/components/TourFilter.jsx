@@ -36,6 +36,7 @@ export default function Filter({
         <h4>Filters</h4>
         <select
           className="filter-select-hz"
+          aria-label="Filter by trip duration"
           value={selectedDuration}
           onChange={(e) => setSelectedDuration(e.target.value)}
         >
@@ -51,6 +52,7 @@ export default function Filter({
         <h4>Category</h4>
         <select
           className="filter-select-hz"
+          aria-label="Filter by travel category"
           value={selectedStyle}
           onChange={(e) => setSelectedStyle(e.target.value)}
         >
@@ -67,6 +69,7 @@ export default function Filter({
         <div className="price-inputs-hz">
           <input
             type="number"
+            aria-label="Minimum price in INR"
             placeholder="Min"
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
@@ -74,6 +77,7 @@ export default function Filter({
           <span>to</span>
           <input
             type="number"
+            aria-label="Maximum price in INR"
             placeholder="Max"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
