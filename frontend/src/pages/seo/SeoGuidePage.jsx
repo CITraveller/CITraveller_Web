@@ -37,6 +37,14 @@ import GuideRouteMap from "../../components/seo/GuideRouteMap";
 import GuideEnquiryForm from "../../components/seo/GuideEnquiryForm";
 import "./SeoGuidePage.css";
 
+function cleanCopy(val) {
+  if (!val || typeof val !== "string") return val || "";
+  return val
+    .replace(/\[CONFIRM[^\]]*\]\s*/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
 function normalizeGuideForDisplay(raw) {
   if (!raw) return null;
   const destination = raw.destination || raw.destinationName || "";
@@ -48,19 +56,21 @@ function normalizeGuideForDisplay(raw) {
         ...d,
         dayNumber: d.dayNumber || d.day || idx + 1,
         drivingTime: d.drivingTime || d.driveTime || "",
+        description: cleanCopy(d.description),
         places: Array.isArray(d.places) ? d.places : Array.isArray(d.placesToVisit) ? d.placesToVisit : [],
-        travelNotes: d.travelNotes || d.notes || "",
+        travelNotes: cleanCopy(d.travelNotes || d.notes || ""),
       }))
     : [];
 
   const sections = Array.isArray(raw.sections)
     ? raw.sections.map((s) => ({
         ...s,
-        paragraphs: Array.isArray(s.paragraphs)
+        paragraphs: (Array.isArray(s.paragraphs)
           ? s.paragraphs
           : s.body
             ? String(s.body).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
-            : [],
+            : []
+        ).map(cleanCopy),
       }))
     : [];
 
@@ -73,30 +83,32 @@ function normalizeGuideForDisplay(raw) {
   const travelTips = Array.isArray(raw.travelTips)
     ? raw.travelTips.map((t) => ({
         ...t,
-        text: t.text || t.detail || "",
+        text: cleanCopy(t.text || t.detail || ""),
       }))
     : [];
 
   const faqs = Array.isArray(raw.faqs)
     ? raw.faqs
         .map((f) => ({
-          question: f.question || f.q || "",
-          answer: f.answer || f.a || "",
+          question: cleanCopy(f.question || f.q || ""),
+          answer: cleanCopy(f.answer || f.a || ""),
         }))
         .filter((f) => f.question && f.answer)
     : [];
 
   const costTable = Array.isArray(raw.costTable)
     ? raw.costTable.map((r) => ({
-        category: r.category || r.item || "",
-        budget: r.budget || "",
-        midRange: r.midRange || r.mid || "",
-        luxury: r.luxury || "",
+        item: cleanCopy(r.item || r.category || ""),
+        category: cleanCopy(r.category || r.item || ""),
+        budget: cleanCopy(r.budget || ""),
+        midRange: cleanCopy(r.midRange || r.mid || ""),
+        luxury: cleanCopy(r.luxury || ""),
       }))
     : [];
 
   return {
     ...raw,
+    intro: cleanCopy(raw.intro),
     destination,
     categoryLabel,
     packageQuery,
@@ -277,7 +289,8 @@ export default function SeoGuidePage() {
   }
 
   const canonicalPath = `/guides/${guide.slug}`;
-  const coverSrc = resolveGuideImage(guide.coverImage) || `${SITE_URL}/og-hero.jpg`;
+  const fallbackPkgImg = packages?.[0]?.image ? uploadUrl(packages[0].image) : "";
+  const coverSrc = resolveGuideImage(guide.coverImage) || fallbackPkgImg || `${SITE_URL}/og-hero.jpg`;
   const pageUrl =
     typeof window !== "undefined" ? window.location.href : `${SITE_URL}${canonicalPath}`;
   const waHref = buildWhatsAppUrl({
@@ -342,50 +355,48 @@ export default function SeoGuidePage() {
         schema={schemas}
       />
 
-      {/* ── SECTION 1: PREMIUM EDITORIAL HERO ─────────────────────────────── */}
-      <header className="guide-hero">
-        <div className="guide-hero-media" aria-hidden="true">
-          <img
-            src={coverSrc}
-            alt={guide.coverImageAlt || guide.h1}
-            width="1440"
-            height="640"
-            loading="eager"
-            fetchPriority="high"
-            decoding="sync"
-          />
-          <div className="guide-hero-scrim" />
-        </div>
-
-        <div className="guide-container guide-hero-inner">
+      {/* ── SECTION 1: CLEAN EDITORIAL MAGAZINE HEADER ─────────────────────── */}
+      <header className="guide-hero guide-hero--editorial">
+        <div className="guide-container guide-hero-editorial-inner">
           <nav className="guide-breadcrumbs" aria-label="Breadcrumb">
             <Link to="/">Home</Link>
             <ChevronRight size={14} aria-hidden="true" />
             <Link to="/guides">Travel Guides</Link>
-            <ChevronRight size={14} aria-hidden="true" />
-            <Link to={`/destinations/${guide.destination.toLowerCase()}`}>{guide.destination}</Link>
+            {guide.destination ? (
+              <>
+                <ChevronRight size={14} aria-hidden="true" />
+                <Link to={`/destinations/${guide.destination.toLowerCase()}`}>{guide.destination}</Link>
+              </>
+            ) : null}
           </nav>
 
           <div className="guide-hero-pills">
-            <span className="guide-pill guide-pill--gold">
-              <Compass size={13} aria-hidden="true" /> {guide.categoryLabel}
-            </span>
-            <span className="guide-pill">
-              <MapPin size={13} aria-hidden="true" /> {guide.destination}
-            </span>
-            <span className="guide-pill">
-              <Clock size={13} aria-hidden="true" /> {readingMinutes} min read
-            </span>
+            {guide.categoryLabel ? (
+              <span className="guide-pill guide-pill--accent">{guide.categoryLabel}</span>
+            ) : null}
+            {guide.destination ? (
+              <span className="guide-pill">{guide.destination}</span>
+            ) : null}
           </div>
 
           <h1>{guide.h1}</h1>
-          <p className="guide-hero-intro">{guide.intro}</p>
 
           <div className="guide-hero-meta-row">
             <div className="guide-hero-author">
-              {guide.author ? <span>By <strong>{guide.author}</strong></span> : null}
-              {guide.dateModified ? (
-                <span>· Updated {formatIsoDate(guide.dateModified)}</span>
+              {guide.dateModified || guide.datePublished ? (
+                <span className="guide-meta-item">
+                  <Calendar size={14} aria-hidden="true" />
+                  {formatIsoDate(guide.dateModified || guide.datePublished)}
+                </span>
+              ) : null}
+              <span className="guide-meta-item">
+                <Clock size={14} aria-hidden="true" />
+                {readingMinutes} Min Read
+              </span>
+              {guide.author ? (
+                <span className="guide-meta-item">
+                  Written by <strong>{guide.author}</strong>
+                </span>
               ) : null}
             </div>
 
@@ -397,7 +408,7 @@ export default function SeoGuidePage() {
                 className="guide-share-btn"
                 aria-label="Share on WhatsApp"
               >
-                <MessageCircle size={15} aria-hidden="true" /> WhatsApp
+                <MessageCircle size={14} aria-hidden="true" /> WhatsApp
               </a>
               <button
                 type="button"
@@ -405,7 +416,7 @@ export default function SeoGuidePage() {
                 onClick={handleCopyLink}
                 aria-label="Copy article link"
               >
-                {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                 {copied ? "Copied" : "Copy link"}
               </button>
               <button
@@ -414,32 +425,26 @@ export default function SeoGuidePage() {
                 onClick={handleNativeShare}
                 aria-label="Share guide"
               >
-                <Share2 size={15} aria-hidden="true" /> Share
+                <Share2 size={14} aria-hidden="true" /> Share
               </button>
             </div>
           </div>
 
-          <div className="guide-hero-ctas">
-            <Button
-              size="lg"
-              onClick={() => {
-                document.getElementById("plan-this-trip")?.scrollIntoView({ behavior: "smooth" });
-              }}
-            >
-              Plan This {guide.destination} Trip <ArrowRight size={18} aria-hidden="true" />
-            </Button>
-            <Button
-              as="a"
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="ghost"
-              size="lg"
-              onClick={() => trackContact({ channel: "guide_hero_whatsapp", contentName: guide.h1 })}
-            >
-              <MessageCircle size={18} aria-hidden="true" /> Talk to a Travel Expert
-            </Button>
-          </div>
+          {coverSrc ? (
+            <figure className="guide-cover-figure">
+              <img
+                src={coverSrc}
+                alt={guide.coverImageAlt || guide.h1}
+                width="1200"
+                height="580"
+                loading="eager"
+                fetchPriority="high"
+                decoding="sync"
+              />
+            </figure>
+          ) : null}
+
+          {guide.intro ? <p className="guide-hero-intro">{guide.intro}</p> : null}
         </div>
       </header>
 
@@ -839,7 +844,10 @@ export default function SeoGuidePage() {
                         onClick={() => setOpenFaq(isOpen ? -1 : idx)}
                         aria-expanded={isOpen}
                       >
-                        <span>{faq.question}</span>
+                        <span className="guide-faq-q-text">
+                          <span className="guide-faq-num">{String(idx + 1).padStart(2, "0")}</span>
+                          <span>{faq.question}</span>
+                        </span>
                         <ChevronDown size={18} aria-hidden="true" />
                       </button>
                       {isOpen ? <div className="guide-faq-a">{faq.answer}</div> : null}

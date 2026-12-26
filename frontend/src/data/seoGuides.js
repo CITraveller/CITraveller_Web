@@ -19,11 +19,11 @@ export const SEO_GUIDES = [
     intro:
       "Planning a 4-to-6 day Kerala trip from Pune or Mumbai? Your total spend depends primarily on three choices: flights versus overnight train to Kochi (COK), 3-star versus 4-star/boutique resorts in Munnar and Thekkady, and whether you book a private Alleppey houseboat overnight or a daytime shikara cruise.",
     costTable: [
-      { item: "Return Flights (Pune/Mumbai ↔ Kochi)", budget: "[CONFIRM PRICE] ₹7,500–₹12,000 pp", midRange: "[CONFIRM PRICE] ₹9,000–₹15,000 pp" },
-      { item: "Hotels (4N Munnar + Thekkady + Kochi)", budget: "[CONFIRM PRICE] ₹3,000–₹4,500 / night", midRange: "[CONFIRM PRICE] ₹5,500–₹8,500 / night" },
-      { item: "Alleppey Backwater Houseboat (1N with meals)", budget: "[CONFIRM PRICE] ₹8,000–₹11,000 / boat", midRange: "[CONFIRM PRICE] ₹12,000–₹18,000 / boat" },
-      { item: "Private AC Sedan / Innova + Driver (5 Days)", budget: "[CONFIRM PRICE] ₹13,000–₹16,000 / cab", midRange: "[CONFIRM PRICE] ₹18,000–₹22,000 / cab" },
-      { item: "Sightseeing, Spice Garden & Meals", budget: "[CONFIRM PRICE] ₹3,000–₹4,500 pp", midRange: "[CONFIRM PRICE] ₹5,000–₹7,500 pp" },
+      { item: "Return Flights (Pune/Mumbai ↔ Kochi)", budget: "Varies by airline & booking window", midRange: "Direct morning flights (quoted on request)" },
+      { item: "Hotels (4N Munnar + Thekkady + Kochi)", budget: "3-Star hillside & town stays (seasonal)", midRange: "4-Star / boutique resorts (seasonal)" },
+      { item: "Alleppey Backwater Houseboat (1N with meals)", budget: "Deluxe private AC houseboat", midRange: "Premium / luxury private houseboat" },
+      { item: "Private AC Sedan / Innova + Driver (5 Days)", budget: "Private AC Sedan for full loop", midRange: "Private AC Innova / Crysta for full loop" },
+      { item: "Sightseeing, Spice Garden & Meals", budget: "Park entry tickets & local meals", midRange: "Guided walks, Kathakali & spice tours" },
     ],
     sections: [
       {
@@ -92,7 +92,7 @@ export const SEO_GUIDES = [
       {
         heading: "November to March (Wet Season — Still Workable with Smart Planning)",
         paragraphs: [
-          "Rain usually arrives as heavy afternoon or evening tropical showers rather than all-day drizzle. Rice terraces in Tegallalang are at their brightest green, and luxury villas offer [CONFIRM DISCOUNT] shoulder/off-peak rates. Note that sea crossings to Nusa Penida can be choppier in January–February.",
+          "Rain usually arrives as heavy afternoon or evening tropical showers rather than all-day drizzle. Rice terraces in Tegallalang are at their brightest green, and luxury villas typically offer softer shoulder-season rates. Note that sea crossings to Nusa Penida can be choppier in January–February.",
         ],
       },
       {
@@ -546,7 +546,7 @@ export const SEO_GUIDES = [
     faqs: [
       {
         question: "How much does a 6-day Bali honeymoon package cost from India?",
-        answer: "Land packages with a private pool villa in Ubud and a 4-star beach resort start around [CONFIRM PRICE] per person excluding flights. Request a custom quote for exact dates.",
+        answer: "Land package pricing depends on your travel dates, whether you choose a private pool villa in Ubud or a 4-star beach resort, and optional excursions. Request a custom quote for live rates.",
       },
       {
         question: "Is vegetarian and Indian food easy to find in Bali?",
@@ -582,7 +582,7 @@ export const SEO_GUIDES = [
       {
         heading: "Typical Budget Breakdown",
         paragraphs: [
-          "Customized Manali + Kasol packages start around [CONFIRM PRICE] per person for groups and [CONFIRM PRICE] per couple for private cabs and boutique stays, depending on winter vs summer seasonality.",
+          "Customized Manali + Kasol package costs depend on group size, hotel category (homestay, 3-star, or boutique mountain resort), transport choice (Volvo + local cab vs. private SUV from Chandigarh/Delhi), and peak snow vs. summer dates. Share your preferred dates below for an exact all-inclusive quote.",
         ],
       },
     ],
