@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import pool from "../config/db.js";
 import { SITE_URL } from "../seo/staticSeoData.js";
 import { ensureGuidesTable } from "./guides.js";
+import { ensureCleanBlogSlugs } from "./blogs.js";
 
 const router = express.Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -414,6 +415,7 @@ router.get("/ssr/promos/:slug", async (req, res) => {
 
 router.get("/ssr/blogs/:slug", async (req, res) => {
   try {
+    await ensureCleanBlogSlugs();
     const slug = decodeURIComponent(req.params.slug);
     let { rows } = await pool.query(
       `SELECT id, title, slug, description, content, image, author, created_at, updated_at

@@ -11,7 +11,7 @@ import HoneymoonHighlight from "../components/HoneymoonHighlight";
 import DestinationShowcaseSection from "../components/DestinationShowcaseSection";
 import HomeBannerCarousel from "../components/HomeBannerCarousel";
 import SeoHead from "../seo/SeoHead";
-import { breadcrumbSchema, reviewSchema, websiteSchema, localBusinessSchema } from "../seo/schema";
+import { breadcrumbSchema, reviewSchema, websiteSchema } from "../seo/schema";
 
 const testimonials = [
   {
@@ -610,7 +610,6 @@ function Home() {
         schema={[
           breadcrumbSchema([{ name: "Home", path: "/" }]),
           websiteSchema(),
-          localBusinessSchema(),
         ]}
       />
       <Hero />

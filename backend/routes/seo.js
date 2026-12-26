@@ -1,6 +1,7 @@
 import express from "express";
 import pool from "../config/db.js";
 import { SITE_URL, staticBlogRoutes, staticSeoRoutes } from "../seo/staticSeoData.js";
+import { ensureCleanBlogSlugs } from "./blogs.js";
 
 const router = express.Router();
 const today = () => new Date().toISOString().slice(0, 10);
@@ -87,6 +88,7 @@ async function getDestinationRows() {
 
 async function getBlogRows() {
   try {
+    await ensureCleanBlogSlugs();
     const result = await pool.query(
       `SELECT slug, image, updated_at, created_at
        FROM blogs

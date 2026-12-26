@@ -8,9 +8,31 @@ import { ensureUniqueSlug } from "../utils/uniqueSlug.js";
 const router = express.Router();
 const LEGACY_TS_SUFFIX = /-(\d{10,14})$/;
 
+let blogSlugsCleaned = false;
+
+export async function ensureCleanBlogSlugs() {
+  if (blogSlugsCleaned) return;
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, slug FROM blogs WHERE slug ~ '-[0-9]{10,14}$'`
+    );
+    for (const row of rows) {
+      const stripped = String(row.slug || "").replace(LEGACY_TS_SUFFIX, "").trim();
+      if (!stripped) continue;
+      const cleanSlug = await ensureUniqueSlug(pool, "blogs", stripped, row.id);
+      await pool.query(`UPDATE blogs SET slug = $1, updated_at = NOW() WHERE id = $2`, [cleanSlug, row.id]);
+      logger.info(`Cleaned legacy blog slug: ${row.slug} -> ${cleanSlug}`);
+    }
+    blogSlugsCleaned = true;
+  } catch (err) {
+    logger.warn(`ensureCleanBlogSlugs skipped: ${err.message}`);
+  }
+}
+
 // ── GET /api/blogs  [PUBLIC] ──────────────────────────────────────────────────
 router.get("/", async (req, res) => {
   try {
+    await ensureCleanBlogSlugs();
     const { category, search } = req.query;
     let query = `SELECT id, title, description, category, tags, author, read_time, status, image, created_at, updated_at, slug FROM blogs`;
     const params = [];
