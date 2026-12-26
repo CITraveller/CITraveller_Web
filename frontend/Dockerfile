@@ -40,6 +40,10 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 # Copy built assets (including pre-compressed .gz files)
 COPY --from=builder /app/dist /usr/share/nginx/html
 
+# Create dedicated 404.html SPA shell so unknown URLs return real HTTP 404 + React NotFoundPage
+RUN sed 's|<title>[^<]*</title>|<title>Page Not Found \| CITraveller</title><meta name="robots" content="noindex, follow" />|' \
+    /usr/share/nginx/html/index.html > /usr/share/nginx/html/404.html
+
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]
