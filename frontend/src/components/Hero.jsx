@@ -546,7 +546,7 @@ function HomeHero() {
                 type="search"
                 value={homeQuery}
                 onChange={(e) => setHomeQuery(e.target.value)}
-                placeholder="Search Kerala, Bali, Himachal, Vietnam..."
+                placeholder="Search Kerala, Bali, Himachal..."
                 aria-label="Search destinations or tour packages"
               />
             </div>
