@@ -47,6 +47,17 @@ export const guideService = {
     return json;
   },
 
+  async setPublished(id, isPublished) {
+    const res = await apiFetch(`/api/guides/${id}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isPublished: Boolean(isPublished) }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || "Could not update publish status.");
+    return json;
+  },
+
   async remove(id) {
     const res = await apiFetch(`/api/guides/${id}`, { method: "DELETE" });
     const json = await res.json().catch(() => ({}));

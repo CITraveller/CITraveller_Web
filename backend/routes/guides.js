@@ -141,36 +141,40 @@ export async function ensureGuidesTable() {
       `CREATE INDEX IF NOT EXISTS travel_guides_published_idx ON travel_guides(is_published, updated_at DESC)`
     );
 
-    // Seed built-in guides once if missing (never overwrites admin edits)
-    for (const guide of DEFAULT_GUIDES) {
-      const p = splitGuidePayload(guide);
-      if (!p.slug) continue;
-      await pool.query(
-        `INSERT INTO travel_guides
-         (slug, title, h1, meta_title, meta_description, intro, category,
-          destination_name, destination_slug, cover_image, cover_image_alt,
-          author, date_published, date_modified, is_published, content_json)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
-         ON CONFLICT (slug) DO NOTHING`,
-        [
-          p.slug,
-          p.title,
-          p.h1,
-          p.meta_title,
-          p.meta_description,
-          p.intro,
-          p.category,
-          p.destination_name,
-          p.destination_slug,
-          p.cover_image,
-          p.cover_image_alt,
-          p.author,
-          p.date_published,
-          p.date_modified,
-          p.is_published,
-          JSON.stringify(p.content_json),
-        ]
-      );
+    // Seed built-in guides only on first initialization (when table is empty)
+    // so guides deleted by an admin stay deleted across restarts.
+    const countRes = await pool.query(`SELECT COUNT(*)::int AS total FROM travel_guides`);
+    if ((countRes.rows[0]?.total || 0) === 0) {
+      for (const guide of DEFAULT_GUIDES) {
+        const p = splitGuidePayload(guide);
+        if (!p.slug) continue;
+        await pool.query(
+          `INSERT INTO travel_guides
+           (slug, title, h1, meta_title, meta_description, intro, category,
+            destination_name, destination_slug, cover_image, cover_image_alt,
+            author, date_published, date_modified, is_published, content_json)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)
+           ON CONFLICT (slug) DO NOTHING`,
+          [
+            p.slug,
+            p.title,
+            p.h1,
+            p.meta_title,
+            p.meta_description,
+            p.intro,
+            p.category,
+            p.destination_name,
+            p.destination_slug,
+            p.cover_image,
+            p.cover_image_alt,
+            p.author,
+            p.date_published,
+            p.date_modified,
+            p.is_published,
+            JSON.stringify(p.content_json),
+          ]
+        );
+      }
     }
   })().catch((err) => {
     schemaReadyPromise = null;
@@ -333,6 +337,33 @@ router.put("/:id", requireAdmin, async (req, res, next) => {
         JSON.stringify(payload.content_json),
         Number(id),
       ]
+    );
+    if (result.rows.length === 0) {
+      return res.status(404).json({ error: "Travel guide not found." });
+    }
+    res.json(normalizeGuideRow(result.rows[0]));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// =============================================================================
+//  PATCH /:id/status  [ADMIN] — quick Publish / Unpublish toggle
+// =============================================================================
+router.patch("/:id/status", requireAdmin, async (req, res, next) => {
+  try {
+    await ensureGuidesTable();
+    const { id } = req.params;
+    if (!/^\d+$/.test(id)) {
+      return res.status(400).json({ error: "Valid guide id is required." });
+    }
+    const nextPublished = Boolean(req.body?.isPublished ?? req.body?.is_published);
+    const result = await pool.query(
+      `UPDATE travel_guides
+       SET is_published = $1, date_modified = $2, updated_at = NOW()
+       WHERE id = $3
+       RETURNING *`,
+      [nextPublished, new Date().toISOString().slice(0, 10), Number(id)]
     );
     if (result.rows.length === 0) {
       return res.status(404).json({ error: "Travel guide not found." });
