@@ -56,8 +56,8 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL:      ${VITE_API_BASE_URL}
-        VITE_WHATSAPP_NUMBER:   ${VITE_WHATSAPP_NUMBER:-917588800770}
+        VITE_API_BASE_URL:      ${VITE_API_BASE_URL:-}
+        VITE_WHATSAPP_NUMBER:   ${VITE_WHATSAPP_NUMBER:-917030306620}
     container_name: citraveller_frontend
     restart: unless-stopped
     depends_on:
