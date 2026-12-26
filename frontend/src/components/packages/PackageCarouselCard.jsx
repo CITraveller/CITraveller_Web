@@ -54,6 +54,7 @@ export default function PackageCarouselCard({ pkg, onGetQuote }) {
                 alt={pkg.title || "Tour package"}
                 width="400"
                 height="260"
+                sizes="(max-width: 640px) 92vw, (max-width: 1180px) 32vw, 310px"
                 loading="lazy"
                 decoding="async"
               />

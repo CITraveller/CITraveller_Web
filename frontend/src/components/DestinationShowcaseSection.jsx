@@ -98,7 +98,10 @@ export default function DestinationShowcaseSection({ config, destinations = [], 
                     <img
                       src={dest.image}
                       alt={`${dest.name} tour packages`}
-                      loading={index < 2 ? "eager" : "lazy"}
+                      width="280"
+                      height="360"
+                      sizes="(max-width: 640px) 72vw, 280px"
+                      loading="lazy"
                       decoding="async"
                     />
                     <div className="destination-showcase-card-overlay">
