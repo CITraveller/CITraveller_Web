@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
-  Calendar,
   Check,
   ChevronRight,
   Compass,
@@ -11,10 +10,11 @@ import {
   MessageCircle,
   Phone,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import "./DestinationDetails.css";
 import "../promos/BaliPromoPage.css";
+import "../../styles/PackageCarousel.css";
+import PackageCarouselCard from "../../components/packages/PackageCarouselCard";
 import PackageQuoteForm from "../../components/PackageQuoteForm";
 import QuoteModal from "../../components/QuoteModal";
 import Button from "../../components/ui/Button";
@@ -22,8 +22,6 @@ import { destinationService } from "../../services/destinationService";
 import { packageService } from "../../services/packageService";
 import { WHATSAPP_NUMBER } from "../../app/config";
 import { uploadUrl } from "../../utils/imageUrl";
-import { normalizeDisplayCopy } from "../../constants/brand";
-import { fallbackStaySummary, packageStaySummary } from "../../utils/staySummary";
 import { getDestinationSeoProfile } from "../../data/destinationSeoProfiles";
 import { trackContact } from "../../utils/tracking";
 import SeoHead from "../../seo/SeoHead";
@@ -32,7 +30,6 @@ import {
   breadcrumbSchema,
   destinationTourPackageSchema,
   faqSchema,
-  organizationSchema,
 } from "../../seo/schema";
 
 const HONEST_TRUST_STRIP = [
@@ -58,21 +55,6 @@ function sanitizeHtml(html = "") {
     .replace(/javascript:/gi, "");
 }
 
-function parseInclusions(value) {
-  if (!value) return [];
-  if (Array.isArray(value)) return value.filter(Boolean).map((v) => normalizeDisplayCopy(String(v)));
-  try {
-    const parsed = JSON.parse(value);
-    if (Array.isArray(parsed)) return parsed.filter(Boolean).map((v) => normalizeDisplayCopy(String(v)));
-  } catch {
-    // Plain text fallback
-  }
-  return String(value)
-    .split(/\n|•|,/)
-    .map((item) => normalizeDisplayCopy(item.trim()))
-    .filter(Boolean);
-}
-
 function getPackageSellingPrice(pkg) {
   const mrp = Number(pkg?.price || 0);
   const discount = Number(pkg?.discount || 0);
@@ -83,105 +65,6 @@ function getPackageSellingPrice(pkg) {
 function formatInr(amount) {
   if (!Number.isFinite(amount) || amount <= 0) return "";
   return `₹${Math.round(amount).toLocaleString("en-IN")}`;
-}
-
-function DestinationPackageCard({ pkg, destinationName, onEnquire }) {
-  const mrp = Math.round(Number(pkg.price || 0));
-  const selling = getPackageSellingPrice(pkg);
-  const hasDiscount = Number(pkg.discount) > 0 && mrp > selling && selling > 0;
-  const imgSrc = resolveImage(pkg.image || pkg.images?.[0]);
-  const title = normalizeDisplayCopy(pkg.title || `${destinationName} Tour Package`);
-  const nights = Number(pkg.nights) || 0;
-  const days = Number(pkg.days) || (nights ? nights + 1 : 0);
-  const staySummary = packageStaySummary(pkg) || fallbackStaySummary(pkg) || destinationName;
-  const inclusions = parseInclusions(pkg.inclusions).slice(0, 3);
-  const pkgHref = `/package/${pkg.slug || pkg.id}`;
-
-  return (
-    <article className="dest-pkg-card">
-      <Link to={pkgHref} className="dest-pkg-card-media" aria-label={`View ${title}`}>
-        {imgSrc ? (
-          <img
-            src={imgSrc}
-            alt={`${title} – ${destinationName} tour package`}
-            width="420"
-            height="260"
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <div className="dest-pkg-card-placeholder" aria-hidden="true" />
-        )}
-        {(days > 0 || nights > 0) && (
-          <span className="dest-pkg-duration-badge">
-            {nights}N / {days}D
-          </span>
-        )}
-        {hasDiscount && <span className="dest-pkg-discount-badge">{pkg.discount}% OFF</span>}
-      </Link>
-
-      <div className="dest-pkg-card-body">
-        <div className="dest-pkg-card-tags">
-          {pkg.package_type ? (
-            <span className="dest-pkg-type-tag">{pkg.package_type}</span>
-          ) : null}
-          <span className="dest-pkg-dest-tag">
-            <MapPin size={12} aria-hidden="true" /> {destinationName}
-          </span>
-        </div>
-
-        <h3 className="dest-pkg-card-title">
-          <Link to={pkgHref}>{title}</Link>
-        </h3>
-
-        {staySummary ? (
-          <p className="dest-pkg-card-route">
-            <Calendar size={13} aria-hidden="true" /> {staySummary}
-          </p>
-        ) : null}
-
-        {inclusions.length > 0 ? (
-          <ul className="dest-pkg-inclusions" aria-label="Main package inclusions">
-            {inclusions.map((inc, idx) => (
-              <li key={`${pkg.id}-inc-${idx}`}>
-                <Check size={13} aria-hidden="true" /> <span>{inc}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        <div className="dest-pkg-card-footer">
-          <div className="dest-pkg-price-block">
-            {selling > 0 ? (
-              <>
-                <span className="dest-pkg-price-label">Starting from</span>
-                <div className="dest-pkg-price-line">
-                  <strong>{formatInr(selling)}</strong>
-                  {hasDiscount ? <del>{formatInr(mrp)}</del> : null}
-                  <span>/ person</span>
-                </div>
-              </>
-            ) : (
-              <span className="dest-pkg-price-label">Custom pricing on request</span>
-            )}
-          </div>
-
-          <div className="dest-pkg-card-actions">
-            <Link to={pkgHref} className="dest-pkg-view-btn">
-              View Details
-            </Link>
-            <Button
-              size="sm"
-              className="dest-pkg-enquire-btn"
-              onClick={() => onEnquire(pkg)}
-            >
-              Enquire Now
-            </Button>
-          </div>
-        </div>
-      </div>
-    </article>
-  );
 }
 
 function DestinationFaq({ destinationName, faqs }) {
@@ -636,8 +519,8 @@ export default function DestinationDetails() {
         ]}
       />
 
-      {/* ── SECTION 1: HERO ────────────────────────────────────────────────── */}
-      <section className="bali-hero dest-seo-hero" aria-label={`${destinationName} tour packages hero`}>
+      {/* ── SECTION 1: HERO (Restored Original Destination Hero) ──────────── */}
+      <section className="bali-hero" aria-label={`${destinationName} tour packages hero`}>
         <div className="bali-hero-bg" aria-hidden="true">
           {slides.map((slide, index) =>
             slide.src ? (
@@ -663,33 +546,47 @@ export default function DestinationDetails() {
         </div>
         <div className="bali-hero-overlay" aria-hidden="true" />
 
+        {slides.length > 1 && (
+          <div className="bali-hero-dots" aria-label="Change hero slide">
+            {slides.map((slide, index) => (
+              <button
+                key={`${slide.label}-dot-${index}`}
+                type="button"
+                className={index === activeSlide ? "is-active" : ""}
+                onClick={() => {
+                  setActiveSlide(index);
+                  clearInterval(timerRef.current);
+                }}
+                aria-label={`Show ${slide.label}`}
+                aria-pressed={index === activeSlide}
+              />
+            ))}
+          </div>
+        )}
+
         <div className="container hero-grid">
-          <div className="hero-content dest-hero-content">
-            <nav className="dest-breadcrumbs" aria-label="Breadcrumb">
-              <Link to="/">Home</Link>
-              <ChevronRight size={14} aria-hidden="true" />
-              <Link to={parentHub.path}>{parentHub.name}</Link>
-              <ChevronRight size={14} aria-hidden="true" />
-              <span aria-current="page">{destinationName}</span>
-            </nav>
-
-            <h1>{heroH1}</h1>
-
-            {heroIntro ? <p className="bali-hero-sub">{heroIntro}</p> : null}
-
-            {computedStartingPrice > 0 ? (
-              <div className="dest-hero-price-pill">
-                <Sparkles size={15} aria-hidden="true" />
-                <span>
-                  Starting from <strong>{formatInr(computedStartingPrice)}</strong> / person
-                  {allPackages.length > 0 ? ` · ${allPackages.length} Customisable Packages` : ""}
-                </span>
+          <div className="hero-content">
+            {destination.hero_eyebrow && (
+              <div className="bali-hero-eyebrow">
+                <span className="bali-hero-eyebrow-dot" />
+                {destination.hero_eyebrow}
               </div>
-            ) : null}
-
+            )}
+            <h1>
+              <span className="bali-hero-h1-main">
+                {destination.hero_title || `${destinationName} Tour Packages`}
+              </span>
+              {destination.hero_headline_price && (
+                <span className="bali-hero-h1-price">{destination.hero_headline_price}</span>
+              )}
+            </h1>
+            {destination.hero_subtitle && (
+              <p className="bali-hero-sub">{destination.hero_subtitle}</p>
+            )}
             <div className="hero-actions">
               <Button size="lg" onClick={() => openQuote()}>
-                Plan Your {destinationName} Trip <ArrowRight size={18} aria-hidden="true" />
+                {destination.hero_cta_text || `Plan My ${destinationName} Trip`}{" "}
+                <ArrowRight size={18} aria-hidden="true" />
               </Button>
               <Button
                 as="a"
@@ -698,9 +595,11 @@ export default function DestinationDetails() {
                 rel="noopener noreferrer"
                 variant="ghost"
                 size="lg"
-                onClick={() => trackContact({ channel: "dest_hero_whatsapp", contentName: destinationName })}
+                onClick={() =>
+                  trackContact({ channel: "dest_hero_whatsapp", contentName: destinationName })
+                }
               >
-                <MessageCircle size={18} aria-hidden="true" /> WhatsApp Enquiry
+                WhatsApp Expert
               </Button>
             </div>
           </div>
@@ -763,13 +662,12 @@ export default function DestinationDetails() {
             ) : null}
 
             {filteredPackages.length > 0 ? (
-              <div className="dest-pkg-grid">
+              <div className="dest-pkg-grid" role="list">
                 {filteredPackages.map((pkg) => (
-                  <DestinationPackageCard
+                  <PackageCarouselCard
                     key={pkg.id || pkg.slug}
                     pkg={pkg}
-                    destinationName={destinationName}
-                    onEnquire={openQuote}
+                    onGetQuote={openQuote}
                   />
                 ))}
               </div>
