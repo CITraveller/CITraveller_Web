@@ -56,6 +56,7 @@ export default function AddPackage() {
   const navigate = useNavigate();
   const fileRef  = useRef();
 
+  const [step,         setStep]         = useState(1);
   const [loading,      setLoading]      = useState(false);
   const [error,        setError]        = useState('');
   const [success,      setSuccess]      = useState('');
@@ -63,8 +64,8 @@ export default function AddPackage() {
   const [destinations, setDestinations] = useState([]);
   const [categories,   setCategories]   = useState([]);
   const [openDays,     setOpenDays]     = useState([1]);
-  const [inclusions,   setInclusions]   = useState(['']);
-  const [exclusions,   setExclusions]   = useState(['']);
+  const [inclusions,   setInclusions]   = useState(['Hotel accommodation', 'Daily breakfast', 'Private AC vehicle & transfers']);
+  const [exclusions,   setExclusions]   = useState(['Airfare / train tickets', 'Personal expenses & tips']);
   const [itinerary,    setItinerary]    = useState([emptyDay(1)]);
 
   const [form, setForm] = useState({
@@ -85,8 +86,27 @@ export default function AddPackage() {
   });
   const [homepageSections, setHomepageSections] = useState([]);
 
-  const set  = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set  = (k) => (e) => {
+    const val = e.target.value;
+    setForm((f) => {
+      const next = { ...f, [k]: val };
+      if (k === 'days' && val && Number(val) >= 1 && (!f.nights || Number(f.nights) === Math.max(0, Number(f.days) - 1))) {
+        next.nights = String(Math.max(0, Number(val) - 1));
+      }
+      return next;
+    });
+  };
   const setB = (k) => ()  => setForm((f) => ({ ...f, [k]: !f[k] }));
+  const numericPrice = Number(form.price || 0);
+  const numericDisc  = Math.min(90, Math.max(0, Number(form.offer_percent || 0)));
+  const finalPrice   = numericPrice > 0 ? Math.round(numericPrice * (1 - numericDisc / 100)) : 0;
+
+  const STEPS = [
+    { id: 1, label: '1. Basics & Price' },
+    { id: 2, label: '2. Photos' },
+    { id: 3, label: '3. Day-by-Day Plan' },
+    { id: 4, label: '4. Inclusions & Publish' },
+  ];
 
   /* ── Load destinations ── */
   useEffect(() => {
@@ -209,10 +229,40 @@ export default function AddPackage() {
           {error   && <div className="aap-alert-error">⚠️ {error}</div>}
           {success && <div className="aap-alert-success">{success}</div>}
 
+          {/* Guided 4-Step Progress Bar */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 20 }}>
+            {STEPS.map((s) => {
+              const isCurrent = step === s.id;
+              const isDone = step > s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setStep(s.id)}
+                  style={{
+                    flex: '1 1 150px',
+                    padding: '10px 14px',
+                    borderRadius: 12,
+                    border: isCurrent ? '2px solid #f59e0b' : '1px solid #e2e8f0',
+                    background: isCurrent ? '#fffbeb' : isDone ? '#ecfdf5' : '#ffffff',
+                    color: isCurrent ? '#92400e' : isDone ? '#15803d' : '#475569',
+                    fontWeight: 700,
+                    fontSize: 13,
+                    cursor: 'pointer',
+                    textAlign: 'center',
+                  }}
+                >
+                  {isDone ? '✓ ' : ''}{s.label}
+                </button>
+              );
+            })}
+          </div>
+
           <form onSubmit={handleSubmit} className="aap-form">
 
-            {/* ── BASIC INFO ── */}
-            <Section emoji="🗺️" title="Basic Information" sub="Core details about your travel package">
+            {/* ── STEP 1: BASIC INFO & PRICE ── */}
+            {step === 1 && (
+            <Section emoji="🗺️" title="Step 1: Basic Details & Pricing" sub="Enter the package name, destination, duration, and price">
               <div className="aap-basic-fields">
                 <div className="aap-grid-2">
                   <Field label="Package Title" icon={Tag} required>
@@ -240,20 +290,20 @@ export default function AddPackage() {
                   </Field>
                 </div>
 
-                <Field label="Description" full>
-                  <textarea className="aap-input" rows={3} placeholder="What makes this package unique?" value={form.description} onChange={set('description')} style={{ resize: 'vertical' }} />
+                <Field label="Short Overview" full>
+                  <textarea className="aap-input" rows={3} placeholder="Write 2–3 lines describing what makes this trip special..." value={form.description} onChange={set('description')} style={{ resize: 'vertical' }} />
                 </Field>
 
                 <div className="aap-grid-4">
                   <Field label="Days"    icon={Calendar} required><input className="aap-input" type="number" min="1" placeholder="6"  value={form.days}          onChange={set('days')}          required /></Field>
                   <Field label="Nights"  required>                 <input className="aap-input" type="number" min="0" placeholder="5"  value={form.nights}        onChange={set('nights')}        required /></Field>
-                  <Field label="Min Pax" icon={Users}>             <input className="aap-input" type="number" min="1" placeholder="1"  value={form.min_travelers} onChange={set('min_travelers')} /></Field>
-                  <Field label="Max Pax">                          <input className="aap-input" type="number" min="1" placeholder="20" value={form.max_travelers} onChange={set('max_travelers')} /></Field>
+                  <Field label="Min Travellers" icon={Users}>      <input className="aap-input" type="number" min="1" placeholder="1"  value={form.min_travelers} onChange={set('min_travelers')} /></Field>
+                  <Field label="Max Travellers">                   <input className="aap-input" type="number" min="1" placeholder="20" value={form.max_travelers} onChange={set('max_travelers')} /></Field>
                 </div>
 
                 <div className="aap-grid-3">
-                  <Field label="Price (₹)"    required><input className="aap-input" type="number" min="0" step="100" placeholder="25000" value={form.price}         onChange={set('price')}         required /></Field>
-                  <Field label="Discount (%)" hint="0–90"><input className="aap-input" type="number" min="0" max="90" placeholder="0"    value={form.offer_percent} onChange={set('offer_percent')} /></Field>
+                  <Field label="Base Price (₹ / person)" required><input className="aap-input" type="number" min="0" step="100" placeholder="25000" value={form.price}         onChange={set('price')}         required /></Field>
+                  <Field label="Discount (%)" hint={finalPrice > 0 ? `Customer sees: ₹${finalPrice.toLocaleString('en-IN')} / person` : 'Optional (0–90)'}><input className="aap-input" type="number" min="0" max="90" placeholder="0"    value={form.offer_percent} onChange={set('offer_percent')} /></Field>
                   <Field label="Category">
                     <select className="aap-input" value={form.category} onChange={set('category')}>
                       <option value="">Select…</option>
@@ -262,13 +312,12 @@ export default function AddPackage() {
                   </Field>
                 </div>
 
-                {/* ── Admin-only row ── */}
                 <div className="aap-admin-row">
-                  <Field label="Hotel Rating (avg)" icon={Star} hint="Overall star rating shown on card">
-                    <input className="aap-input" type="number" min="1" max="5" step="0.5" placeholder="e.g. 4.5" value={form.hotel_rating} onChange={set('hotel_rating')} />
+                  <Field label="Hotel Star Category" icon={Star} hint="Shown on package card (e.g. 3 or 4)">
+                    <input className="aap-input" type="number" min="1" max="5" step="0.5" placeholder="e.g. 4" value={form.hotel_rating} onChange={set('hotel_rating')} />
                   </Field>
 
-                  <Field label="Featured Package" hint="Pin to top of listings">
+                  <Field label="Highlight on Website" hint="Pin to top of package listings">
                     <div
                       className={`aap-toggle-wrap${form.featured ? ' active' : ''}`}
                       onClick={setB('featured')}
@@ -277,7 +326,7 @@ export default function AddPackage() {
                         <div className="aap-toggle-thumb" />
                       </div>
                       <span className="aap-toggle-label">
-                        {form.featured ? '⚡ Featured' : 'Not featured'}
+                        {form.featured ? '⚡ Featured Package' : 'Standard Listing'}
                       </span>
                     </div>
                   </Field>
@@ -287,10 +336,12 @@ export default function AddPackage() {
                 </div>
               </div>
             </Section>
+            )}
 
-            {/* ── IMAGES ── */}
-            <Section emoji="🖼️" title="Package Images" sub="Upload 3-4 high-quality photos (first = cover)">
-              <div className="aap-section-note">Accepted: JPG, PNG, GIF, WEBP · Max 25 MB each</div>
+            {/* ── STEP 2: PHOTOS ── */}
+            {step === 2 && (
+            <Section emoji="🖼️" title="Step 2: Upload Package Photos" sub="Add 3–4 crisp photos (the first photo becomes the main cover)">
+              <div className="aap-section-note">Accepted: JPG, PNG, WEBP · Automatic web compression applied on upload</div>
               <div className="aap-images-grid">
                 {images.map((img, i) => (
                   <div key={i} className="img-slot">
@@ -311,45 +362,11 @@ export default function AddPackage() {
               </div>
               <input ref={fileRef} type="file" multiple accept="image/*" style={{ display: 'none' }} onChange={(e) => addImages(e.target.files)} />
             </Section>
+            )}
 
-            {/* ── INCLUSIONS & EXCLUSIONS ── */}
-            <Section emoji="✅" title="Inclusions & Exclusions" sub="What's included and what guests pay extra for">
-              <div className="aap-incl-excl-grid">
-                <div>
-                  <div className="aap-list-header-green">✅ Included</div>
-                  {inclusions.map((item, i) => (
-                    <div key={i} className="aap-list-row">
-                      <Check size={14} color="#4CAF50" className="aap-list-icon" />
-                      <input className="aap-input" style={{ flex: 1 }} type="text"
-                        placeholder={['Hotel stay', 'Breakfast', 'Airport transfers', 'Sightseeing'][i] || 'Add item'}
-                        value={item} onChange={(e) => updateItem(setInclusions, i, e.target.value)} />
-                      {inclusions.length > 1 && (
-                        <button type="button" onClick={() => removeItem(setInclusions, i)} className="aap-list-remove-btn"><Trash2 size={14} /></button>
-                      )}
-                    </div>
-                  ))}
-                  <button type="button" onClick={() => addItem(setInclusions)} className="aap-add-incl-btn"><Plus size={14} /> Add Inclusion</button>
-                </div>
-                <div>
-                  <div className="aap-list-header-red">❌ Excluded</div>
-                  {exclusions.map((item, i) => (
-                    <div key={i} className="aap-list-row">
-                      <X size={14} color="#EF4444" className="aap-list-icon" />
-                      <input className="aap-input" style={{ flex: 1 }} type="text"
-                        placeholder={['Flights', 'Travel insurance', 'Personal expenses', 'Tips'][i] || 'Add item'}
-                        value={item} onChange={(e) => updateItem(setExclusions, i, e.target.value)} />
-                      {exclusions.length > 1 && (
-                        <button type="button" onClick={() => removeItem(setExclusions, i)} className="aap-list-remove-btn"><Trash2 size={14} /></button>
-                      )}
-                    </div>
-                  ))}
-                  <button type="button" onClick={() => addItem(setExclusions)} className="aap-add-excl-btn"><Plus size={14} /> Add Exclusion</button>
-                </div>
-              </div>
-            </Section>
-
-            {/* ── ITINERARY ── */}
-            <Section emoji="📅" title="Day-wise Itinerary" sub="Detailed plan for each day including hotel & meals">
+            {/* ── STEP 3: DAY-BY-DAY PLAN ── */}
+            {step === 3 && (
+            <Section emoji="📅" title="Step 3: Day-by-Day Itinerary" sub="Add a short plan for each day of the trip">
               <div className="aap-itin-list">
                 {itinerary.map((day) => {
                   const isOpen = openDays.includes(day.day);
@@ -375,36 +392,36 @@ export default function AddPackage() {
                       {isOpen && (
                         <div className="aap-day-body">
                           <div className="aap-grid-2">
-                            <Field label="Day Title">
-                              <input className="aap-input" type="text" placeholder="e.g. Arrival & Sightseeing"
+                            <Field label="Day Heading">
+                              <input className="aap-input" type="text" placeholder="e.g. Arrival in Kochi & Drive to Munnar"
                                 value={day.title} onChange={(e) => updateDay(day.id, 'title', e.target.value)} />
                             </Field>
-                            <Field label="Location" icon={MapPin}>
+                            <Field label="Place / City" icon={MapPin}>
                               <input className="aap-input" type="text" placeholder="e.g. Munnar"
                                 value={day.location} onChange={(e) => updateDay(day.id, 'location', e.target.value)} />
                             </Field>
                           </div>
-                          <Field label="Description & Activities">
+                          <Field label="What Happens Today">
                             <textarea className="aap-input" rows={3}
-                              placeholder="Describe the day's activities, sightseeing, experiences…"
+                              placeholder="Sightseeing, experiences, and travel highlights for this day…"
                               value={day.description} onChange={(e) => updateDay(day.id, 'description', e.target.value)}
                               style={{ resize: 'vertical' }} />
                           </Field>
-                          <Field label="Meal Plan" icon={Utensils}>
+                          <Field label="Meals Included" icon={Utensils}>
                             <select className="aap-input aap-meal-select" value={day.mealPlan} onChange={(e) => updateDay(day.id, 'mealPlan', e.target.value)}>
                               {MEAL_PLANS.map((m) => <option key={m}>{m}</option>)}
                             </select>
                           </Field>
                           <div className="aap-accommodation-box">
                             <div className="aap-accommodation-title">
-                              <Hotel size={14} color="#F5A623" /> Accommodation
+                              <Hotel size={14} color="#F5A623" /> Overnight Stay (Optional)
                             </div>
                             <div className="aap-grid-2">
                               <Field label="Hotel Name">
-                                <input className="aap-input" type="text" placeholder="e.g. The Windermere Resort"
+                                <input className="aap-input" type="text" placeholder="e.g. Similar 3-Star / 4-Star Resort"
                                   value={day.hotelName} onChange={(e) => updateDay(day.id, 'hotelName', e.target.value)} />
                               </Field>
-                              <Field label="Category" icon={Star}>
+                              <Field label="Hotel Category" icon={Star}>
                                 <select className="aap-input" value={day.hotelCategory} onChange={(e) => updateDay(day.id, 'hotelCategory', e.target.value)}>
                                   {HOTEL_CATS.map((h) => <option key={h}>{h}</option>)}
                                 </select>
@@ -421,13 +438,68 @@ export default function AddPackage() {
                 </button>
               </div>
             </Section>
+            )}
 
-            {/* ── ACTIONS ── */}
+            {/* ── STEP 4: INCLUSIONS & PUBLISH ── */}
+            {step === 4 && (
+            <Section emoji="✅" title="Step 4: What's Included & Excluded" sub="Common items are pre-filled — edit or add your own">
+              <div className="aap-incl-excl-grid">
+                <div>
+                  <div className="aap-list-header-green">✅ Included</div>
+                  {inclusions.map((item, i) => (
+                    <div key={i} className="aap-list-row">
+                      <Check size={14} color="#4CAF50" className="aap-list-icon" />
+                      <input className="aap-input" style={{ flex: 1 }} type="text"
+                        placeholder="Add included item"
+                        value={item} onChange={(e) => updateItem(setInclusions, i, e.target.value)} />
+                      {inclusions.length > 1 && (
+                        <button type="button" onClick={() => removeItem(setInclusions, i)} className="aap-list-remove-btn"><Trash2 size={14} /></button>
+                      )}
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => addItem(setInclusions)} className="aap-add-incl-btn"><Plus size={14} /> Add Inclusion</button>
+                </div>
+                <div>
+                  <div className="aap-list-header-red">❌ Excluded</div>
+                  {exclusions.map((item, i) => (
+                    <div key={i} className="aap-list-row">
+                      <X size={14} color="#EF4444" className="aap-list-icon" />
+                      <input className="aap-input" style={{ flex: 1 }} type="text"
+                        placeholder="Add excluded item"
+                        value={item} onChange={(e) => updateItem(setExclusions, i, e.target.value)} />
+                      {exclusions.length > 1 && (
+                        <button type="button" onClick={() => removeItem(setExclusions, i)} className="aap-list-remove-btn"><Trash2 size={14} /></button>
+                      )}
+                    </div>
+                  ))}
+                  <button type="button" onClick={() => addItem(setExclusions)} className="aap-add-excl-btn"><Plus size={14} /> Add Exclusion</button>
+                </div>
+              </div>
+            </Section>
+            )}
+
+            {/* ── STEP NAVIGATION & PUBLISH ── */}
             <div className="aap-actions">
-              <button type="button" onClick={() => navigate('/admin/packages')} className="aap-cancel-btn">Cancel</button>
-              <button type="submit" disabled={loading} className="aap-submit-btn">
-                {loading ? '⏳ Publishing…' : '🚀 Publish Package'}
-              </button>
+              {step > 1 ? (
+                <button type="button" onClick={() => setStep((s) => s - 1)} className="aap-cancel-btn">
+                  ← Previous Step
+                </button>
+              ) : (
+                <button type="button" onClick={() => navigate('/admin/packages')} className="aap-cancel-btn">
+                  Cancel
+                </button>
+              )}
+
+              <div style={{ display: 'flex', gap: 10 }}>
+                {step < 4 ? (
+                  <button type="button" onClick={() => setStep((s) => s + 1)} className="aap-submit-btn">
+                    Next Step →
+                  </button>
+                ) : null}
+                <button type="submit" disabled={loading} className="aap-submit-btn">
+                  {loading ? '⏳ Publishing…' : '🚀 Publish Package'}
+                </button>
+              </div>
             </div>
 
           </form>

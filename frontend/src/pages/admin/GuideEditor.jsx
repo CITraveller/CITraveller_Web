@@ -1,8 +1,23 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, Plus, Save, Trash2, Upload, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  Image as ImageIcon,
+  Plus,
+  Save,
+  Sparkles,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import AdminSidebar from "../../components/admin/AdminSidebar";
 import { guideService } from "../../services/guideService";
+import { apiFetch } from "../../services/apiClient";
 import { uploadUrl } from "../../utils/imageUrl";
 import "../../styles/admin/AdminAddPackage.css";
 import "../../styles/admin/AdminPromo.css";
@@ -32,6 +47,37 @@ const emptyOverview = () => ({
   idealFor: "",
 });
 
+const TEMPLATES = [
+  {
+    id: "simple",
+    label: "Simple Travel Guide",
+    desc: "Title, cover photo, sections & FAQs",
+    category: "Travel Guide",
+    blocks: { overview: false, days: false, cost: false, bestTime: false, tips: true, faqs: true },
+  },
+  {
+    id: "cost",
+    label: "Trip Cost Guide",
+    desc: "Budget table + how to reach + FAQs",
+    category: "Cost Guide",
+    blocks: { overview: false, days: false, cost: true, bestTime: false, tips: true, faqs: true },
+  },
+  {
+    id: "itinerary",
+    label: "Day-by-Day Itinerary",
+    desc: "Quick facts + day cards + tips + FAQs",
+    category: "Itinerary Guide",
+    blocks: { overview: true, days: true, cost: false, bestTime: false, tips: true, faqs: true },
+  },
+  {
+    id: "seasonal",
+    label: "Best Time to Visit",
+    desc: "Season breakdown + packing tips + FAQs",
+    category: "Seasonal Guide",
+    blocks: { overview: false, days: false, cost: false, bestTime: true, tips: true, faqs: true },
+  },
+];
+
 export default function GuideEditor() {
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -42,8 +88,9 @@ export default function GuideEditor() {
   const [uploadingKey, setUploadingKey] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [destinations, setDestinations] = useState([]);
 
-  // Basic & SEO fields
+  // Core simple fields
   const [title, setTitle] = useState("");
   const [h1, setH1] = useState("");
   const [slug, setSlug] = useState("");
@@ -58,17 +105,34 @@ export default function GuideEditor() {
   const [author, setAuthor] = useState("CITraveller Editorial Team");
   const [isPublished, setIsPublished] = useState(true);
 
-  // Structured sections
+  // Content blocks
   const [tripOverview, setTripOverview] = useState(emptyOverview());
+  const [sections, setSections] = useState([{ heading: "", body: "" }]);
   const [days, setDays] = useState([]);
   const [costTable, setCostTable] = useState([]);
-  const [sections, setSections] = useState([]);
   const [bestTime, setBestTime] = useState([]);
   const [travelTips, setTravelTips] = useState([]);
   const [faqs, setFaqs] = useState([]);
   const [relatedLinks, setRelatedLinks] = useState([]);
-  // Preserve extra structured blocks (e.g. routeMap, budget, relatedDestinations, relatedGuides)
   const [extraBlocks, setExtraBlocks] = useState({});
+
+  // Progressive disclosure toggles (keeps screen clean for non-tech admins)
+  const [showBlocks, setShowBlocks] = useState({
+    overview: false,
+    days: false,
+    cost: false,
+    bestTime: false,
+    tips: false,
+    faqs: true,
+    seo: false,
+  });
+
+  useEffect(() => {
+    apiFetch("/api/destinations")
+      .then((r) => r.json())
+      .then((d) => setDestinations(Array.isArray(d) ? d : d?.data || []))
+      .catch(() => setDestinations([]));
+  }, []);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -85,25 +149,53 @@ export default function GuideEditor() {
         setMetaDescription(g.metaDescription || "");
         setIntro(g.intro || "");
         setCategory(g.category || "Travel Guide");
-        setDestinationName(g.destinationName || "");
-        setDestinationSlug(g.destinationSlug || "");
+        setDestinationName(g.destinationName || g.destination || "");
+        setDestinationSlug(g.destinationSlug || toSlug(g.destinationName || g.destination || ""));
         setCoverImage(g.coverImage || "");
         setCoverImageAlt(g.coverImageAlt || "");
         setAuthor(g.author || "CITraveller Editorial Team");
         setIsPublished(g.isPublished !== false);
-        setTripOverview({ ...emptyOverview(), ...(g.tripOverview || {}) });
-        setDays(Array.isArray(g.days) ? g.days : []);
-        setCostTable(Array.isArray(g.costTable) ? g.costTable : []);
-        setSections(Array.isArray(g.sections) ? g.sections : []);
-        setBestTime(Array.isArray(g.bestTime) ? g.bestTime : []);
-        setTravelTips(Array.isArray(g.travelTips) ? g.travelTips : []);
-        setFaqs(Array.isArray(g.faqs) ? g.faqs : []);
+
+        const ov = { ...emptyOverview(), ...(g.tripOverview || {}) };
+        setTripOverview(ov);
+        const loadedDays = Array.isArray(g.days) ? g.days : [];
+        const loadedCost = Array.isArray(g.costTable) ? g.costTable : [];
+        const loadedSecs = Array.isArray(g.sections)
+          ? g.sections.map((s) => ({
+              heading: s.heading || "",
+              body: s.body || (Array.isArray(s.paragraphs) ? s.paragraphs.join("\n\n") : ""),
+            }))
+          : [];
+        const loadedBest = Array.isArray(g.bestTime)
+          ? g.bestTime
+          : Array.isArray(g.bestTime?.seasons)
+            ? g.bestTime.seasons
+            : [];
+        const loadedTips = Array.isArray(g.travelTips) ? g.travelTips : [];
+        const loadedFaqs = Array.isArray(g.faqs) ? g.faqs : [];
+
+        setDays(loadedDays);
+        setCostTable(loadedCost);
+        setSections(loadedSecs.length ? loadedSecs : [{ heading: "", body: "" }]);
+        setBestTime(loadedBest);
+        setTravelTips(loadedTips);
+        setFaqs(loadedFaqs);
         setRelatedLinks(Array.isArray(g.relatedLinks) ? g.relatedLinks : []);
         setExtraBlocks({
           ...(g.routeMap ? { routeMap: g.routeMap } : {}),
           ...(g.budget ? { budget: g.budget } : {}),
           ...(g.relatedDestinations ? { relatedDestinations: g.relatedDestinations } : {}),
           ...(g.relatedGuides ? { relatedGuides: g.relatedGuides } : {}),
+        });
+
+        setShowBlocks({
+          overview: Object.values(ov).some(Boolean),
+          days: loadedDays.length > 0,
+          cost: loadedCost.length > 0,
+          bestTime: loadedBest.length > 0,
+          tips: loadedTips.length > 0,
+          faqs: loadedFaqs.length > 0,
+          seo: false,
         });
       })
       .catch((err) => {
@@ -116,6 +208,16 @@ export default function GuideEditor() {
       active = false;
     };
   }, [id, isEdit]);
+
+  const applyTemplate = (tpl) => {
+    setCategory(tpl.category);
+    setShowBlocks((prev) => ({ ...prev, ...tpl.blocks }));
+    if (tpl.blocks.days && days.length === 0) addDay();
+    if (tpl.blocks.cost && costTable.length === 0) addCostRow();
+    if (tpl.blocks.bestTime && bestTime.length === 0) addSeason();
+    if (tpl.blocks.tips && travelTips.length === 0) addTip();
+    if (tpl.blocks.faqs && faqs.length === 0) addFaq();
+  };
 
   const handleImageUpload = async (key, file, onDone) => {
     if (!file) return;
@@ -131,119 +233,97 @@ export default function GuideEditor() {
     }
   };
 
-  // Day helpers
+  // Helpers
+  const addSection = () => setSections((p) => [...p, { heading: "", body: "" }]);
+  const updateSection = (i, patch) => setSections((p) => p.map((s, idx) => (idx === i ? { ...s, ...patch } : s)));
+  const removeSection = (i) => setSections((p) => p.filter((_, idx) => idx !== i));
+
   const addDay = () =>
-    setDays((prev) => [
-      ...prev,
+    setDays((p) => [
+      ...p,
       {
-        day: prev.length + 1,
+        day: p.length + 1,
         title: "",
         destination: destinationName || "",
-        route: "",
         distance: "",
         driveTime: "",
         overnight: "",
-        meals: "",
         image: "",
-        imageAlt: "",
         description: "",
         placesToVisit: [],
-        activities: [],
         notes: "",
       },
     ]);
-  const updateDay = (idx, patch) =>
-    setDays((prev) => prev.map((d, i) => (i === idx ? { ...d, ...patch } : d)));
-  const removeDay = (idx) =>
-    setDays((prev) => prev.filter((_, i) => i !== idx).map((d, i) => ({ ...d, day: i + 1 })));
-  const moveDay = (idx, dir) => {
-    const next = idx + dir;
+  const updateDay = (i, patch) => setDays((p) => p.map((d, idx) => (idx === i ? { ...d, ...patch } : d)));
+  const removeDay = (i) => setDays((p) => p.filter((_, idx) => idx !== i).map((d, idx) => ({ ...d, day: idx + 1 })));
+  const moveDay = (i, dir) => {
+    const next = i + dir;
     if (next < 0 || next >= days.length) return;
-    setDays((prev) => {
-      const copy = [...prev];
-      [copy[idx], copy[next]] = [copy[next], copy[idx]];
-      return copy.map((d, i) => ({ ...d, day: i + 1 }));
+    setDays((p) => {
+      const copy = [...p];
+      [copy[i], copy[next]] = [copy[next], copy[i]];
+      return copy.map((d, idx) => ({ ...d, day: idx + 1 }));
     });
   };
 
-  // Cost table helpers
-  const addCostRow = () =>
-    setCostTable((prev) => [...prev, { item: "", budget: "", midRange: "", luxury: "" }]);
-  const updateCostRow = (idx, patch) =>
-    setCostTable((prev) => prev.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
-  const removeCostRow = (idx) =>
-    setCostTable((prev) => prev.filter((_, i) => i !== idx));
+  const addCostRow = () => setCostTable((p) => [...p, { item: "", budget: "", midRange: "" }]);
+  const updateCostRow = (i, patch) => setCostTable((p) => p.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
+  const removeCostRow = (i) => setCostTable((p) => p.filter((_, idx) => idx !== i));
 
-  // Content section helpers
-  const addSection = () =>
-    setSections((prev) => [...prev, { heading: "", body: "", bullets: [] }]);
-  const updateSection = (idx, patch) =>
-    setSections((prev) => prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
-  const removeSection = (idx) =>
-    setSections((prev) => prev.filter((_, i) => i !== idx));
+  const addSeason = () => setBestTime((p) => [...p, { season: "", months: "", label: "Best", summary: "", considerations: "" }]);
+  const updateSeason = (i, patch) => setBestTime((p) => p.map((s, idx) => (idx === i ? { ...s, ...patch } : s)));
+  const removeSeason = (i) => setBestTime((p) => p.filter((_, idx) => idx !== i));
 
-  // Best time helpers
-  const addSeason = () =>
-    setBestTime((prev) => [...prev, { season: "", months: "", summary: "", considerations: "" }]);
-  const updateSeason = (idx, patch) =>
-    setBestTime((prev) => prev.map((s, i) => (i === idx ? { ...s, ...patch } : s)));
-  const removeSeason = (idx) =>
-    setBestTime((prev) => prev.filter((_, i) => i !== idx));
+  const addTip = () => setTravelTips((p) => [...p, { title: "", text: "" }]);
+  const updateTip = (i, patch) => setTravelTips((p) => p.map((t, idx) => (idx === i ? { ...t, ...patch } : t)));
+  const removeTip = (i) => setTravelTips((p) => p.filter((_, idx) => idx !== i));
 
-  // Tips helpers
-  const addTip = () => setTravelTips((prev) => [...prev, { title: "", detail: "" }]);
-  const updateTip = (idx, patch) =>
-    setTravelTips((prev) => prev.map((t, i) => (i === idx ? { ...t, ...patch } : t)));
-  const removeTip = (idx) => setTravelTips((prev) => prev.filter((_, i) => i !== idx));
-
-  // FAQ helpers
-  const addFaq = () => setFaqs((prev) => [...prev, { q: "", a: "" }]);
-  const updateFaq = (idx, patch) =>
-    setFaqs((prev) => prev.map((f, i) => (i === idx ? { ...f, ...patch } : f)));
-  const removeFaq = (idx) => setFaqs((prev) => prev.filter((_, i) => i !== idx));
-
-  // Related links helpers
-  const addLink = () => setRelatedLinks((prev) => [...prev, { label: "", to: "" }]);
-  const updateLink = (idx, patch) =>
-    setRelatedLinks((prev) => prev.map((l, i) => (i === idx ? { ...l, ...patch } : l)));
-  const removeLink = (idx) => setRelatedLinks((prev) => prev.filter((_, i) => i !== idx));
+  const addFaq = () => setFaqs((p) => [...p, { question: "", answer: "" }]);
+  const updateFaq = (i, patch) => setFaqs((p) => p.map((f, idx) => (idx === i ? { ...f, ...patch } : f)));
+  const removeFaq = (i) => setFaqs((p) => p.filter((_, idx) => idx !== i));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
     setMessage("");
-    const effectiveH1 = (h1 || title).trim();
-    const effectiveTitle = (title || h1).trim();
-    if (!effectiveTitle) {
-      setError("Guide title / H1 is required.");
+    if (!h1.trim()) {
+      setError("Please enter a Guide Title.");
       return;
     }
-
-    const hasOverview = Object.values(tripOverview).some((v) => String(v || "").trim());
+    const cleanSlug = toSlug(slug || h1);
+    const cleanedSections = sections
+      .filter((s) => s.heading.trim() || s.body.trim())
+      .map((s) => ({
+        heading: s.heading.trim(),
+        body: s.body.trim(),
+        paragraphs: s.body
+          .split(/\n\s*\n/)
+          .map((p) => p.trim())
+          .filter(Boolean),
+      }));
 
     const payload = {
       ...extraBlocks,
-      slug: (slug || toSlug(effectiveH1)).trim(),
-      title: effectiveTitle,
-      h1: effectiveH1,
-      metaTitle: effectiveTitle,
-      metaDescription: metaDescription.trim(),
+      slug: cleanSlug,
+      title: (title || `${h1.trim()} | CITraveller`).trim(),
+      h1: h1.trim(),
+      metaDescription: (metaDescription || intro || h1).trim().slice(0, 160),
       intro: intro.trim(),
-      category: category.trim() || "Travel Guide",
+      category,
       destinationName: destinationName.trim(),
-      destinationSlug: (destinationSlug || toSlug(destinationName)).trim(),
-      coverImage: coverImage.trim(),
-      coverImageAlt: coverImageAlt.trim(),
+      destinationSlug: toSlug(destinationSlug || destinationName),
+      coverImage,
+      coverImageAlt: (coverImageAlt || h1).trim(),
       author: author.trim() || "CITraveller Editorial Team",
       isPublished,
-      ...(hasOverview ? { tripOverview } : { tripOverview: null }),
-      days: days.filter((d) => d.title?.trim() || d.description?.trim()),
-      costTable: costTable.filter((r) => r.item?.trim()),
-      sections: sections.filter((s) => s.heading?.trim() || s.body?.trim()),
-      bestTime: bestTime.filter((b) => b.season?.trim() || b.summary?.trim()),
-      travelTips: travelTips.filter((t) => t.title?.trim() || t.detail?.trim()),
-      faqs: faqs.filter((f) => (f.q || f.question)?.trim() && (f.a || f.answer)?.trim()),
-      relatedLinks: relatedLinks.filter((l) => l.label?.trim() && l.to?.trim()),
+      tripOverview: showBlocks.overview && Object.values(tripOverview).some(Boolean) ? tripOverview : null,
+      sections: cleanedSections,
+      days: showBlocks.days ? days : [],
+      costTable: showBlocks.cost ? costTable.filter((r) => r.item || r.budget || r.midRange) : [],
+      bestTime: showBlocks.bestTime ? bestTime.filter((s) => s.season || s.summary) : [],
+      travelTips: showBlocks.tips ? travelTips.filter((t) => t.title || t.text) : [],
+      faqs: showBlocks.faqs ? faqs.filter((f) => f.question && f.answer) : [],
+      relatedLinks,
     };
 
     setSaving(true);
@@ -251,8 +331,8 @@ export default function GuideEditor() {
       const saved = isEdit
         ? await guideService.update(id, payload)
         : await guideService.create(payload);
-      setMessage(isEdit ? "Travel guide saved." : "Travel guide created.");
-      setSlug(saved.slug || payload.slug);
+      setMessage(isEdit ? "Travel guide updated!" : "Travel guide published!");
+      setSlug(saved.slug || cleanSlug);
       if (!isEdit && saved?.id) {
         navigate(`/admin/guides/edit/${saved.id}`, { replace: true });
       }
@@ -263,573 +343,519 @@ export default function GuideEditor() {
     }
   };
 
+  const toggleBlock = (key, adder, list) => {
+    setShowBlocks((prev) => {
+      const next = !prev[key];
+      if (next && adder && Array.isArray(list) && list.length === 0) {
+        adder();
+      }
+      return { ...prev, [key]: next };
+    });
+  };
+
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#F5F0E8" }}>
+    <div style={{ display: "flex", minHeight: "100vh", background: "#f8fafc" }}>
       <AdminSidebar />
       <div className="aap-root" style={{ flex: 1, overflow: "auto" }}>
         <div className="aap-topbar">
           <button type="button" className="aap-back-btn" onClick={() => navigate("/admin/guides")}>
-            <ArrowLeft size={14} /> Back to Travel Guides
+            <ArrowLeft size={14} /> All Guides
           </button>
           <div>
-            <h1 className="aap-title">{isEdit ? "Edit Travel Guide" : "Create Travel Guide"}</h1>
+            <h1 className="aap-title">{isEdit ? "Edit Travel Guide" : "Write a New Travel Guide"}</h1>
+            <p className="aap-topbar-sub">Simple step-by-step editor — SEO &amp; Table of Contents are created automatically</p>
           </div>
-          {slug ? (
-            <a
-              href={`/guides/${slug}`}
-              target="_blank"
-              rel="noreferrer"
-              className="aap-preview-link"
-              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-            >
-              <ExternalLink size={14} /> View live page
-            </a>
-          ) : null}
+          <div style={{ marginLeft: "auto", display: "flex", gap: 10, alignItems: "center" }}>
+            {slug ? (
+              <a
+                href={`/guides/${slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="aap-preview-link"
+                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+              >
+                <ExternalLink size={14} /> Preview Live
+              </a>
+            ) : null}
+          </div>
         </div>
 
         {loading ? (
           <div className="aap-form"><p className="aap-section-note">Loading travel guide...</p></div>
         ) : (
-          <form className="aap-form" onSubmit={handleSubmit}>
+          <form className="aap-form" onSubmit={handleSubmit} style={{ maxWidth: 920 }}>
             {error ? <div className="aap-error">{error}</div> : null}
             {message ? <div className="aap-success">{message}</div> : null}
 
-            {/* ── 1. BASICS, COVER IMAGE & SEO ─────────────────────────────── */}
+            {/* Quick Start Templates (for new guides) */}
+            {!isEdit ? (
+              <section className="aap-section">
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 12 }}>
+                  <Sparkles size={16} color="#d97706" />
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>Choose a Quick Template (Optional)</h3>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
+                  {TEMPLATES.map((tpl) => (
+                    <button
+                      key={tpl.id}
+                      type="button"
+                      onClick={() => applyTemplate(tpl)}
+                      style={{
+                        textAlign: "left",
+                        padding: "12px 14px",
+                        borderRadius: 12,
+                        border: category === tpl.category ? "2px solid #f59e0b" : "1px solid #e2e8f0",
+                        background: category === tpl.category ? "#fffbeb" : "#ffffff",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <strong style={{ display: "block", fontSize: 13.5, color: "#0f172a" }}>{tpl.label}</strong>
+                      <span style={{ fontSize: 12, color: "#64748b" }}>{tpl.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* ── 1. ESSENTIALS ────────────────────────────────────────────── */}
             <section className="aap-section">
               <div className="destination-admin-section-head">
-                <h3 className="aap-section-title">Basic Details &amp; SEO Metadata</h3>
+                <div>
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>1. Guide Title &amp; Cover Photo</h3>
+                  <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "#64748b" }}>
+                    Everything required to publish a clean, magazine-style travel guide
+                  </p>
+                </div>
                 <label className="destination-toggle">
                   <input
                     type="checkbox"
                     checked={isPublished}
                     onChange={(e) => setIsPublished(e.target.checked)}
                   />
-                  Published (live on website &amp; sitemap)
+                  {isPublished ? "Published (Visible on site)" : "Saved as Draft"}
                 </label>
               </div>
 
-              <div className="aap-grid-2">
-                <label className="aap-field">
-                  <span className="aap-field-label">Page Heading (H1) *</span>
-                  <input
-                    className="aap-input"
-                    required
-                    value={h1}
-                    onChange={(e) => {
-                      setH1(e.target.value);
-                      if (!title) setTitle(e.target.value);
-                      if (!slugManual) setSlug(toSlug(e.target.value));
-                    }}
-                    placeholder="e.g., Kerala Trip Cost from Pune & Mumbai (2026)"
-                  />
-                </label>
-                <label className="aap-field">
-                  <span className="aap-field-label">URL Slug (/guides/...) *</span>
-                  <input
-                    className="aap-input"
-                    required
-                    value={slug}
-                    onChange={(e) => {
-                      setSlugManual(true);
-                      setSlug(toSlug(e.target.value));
-                    }}
-                    placeholder="kerala-trip-cost-from-pune-mumbai"
-                  />
-                </label>
-              </div>
+              <label className="aap-field full" style={{ marginTop: 14 }}>
+                <span className="aap-field-label">Guide Title *</span>
+                <input
+                  className="aap-input"
+                  required
+                  value={h1}
+                  onChange={(e) => {
+                    setH1(e.target.value);
+                    if (!isEdit) setTitle(`${e.target.value} | CITraveller`);
+                    if (!slugManual) setSlug(toSlug(e.target.value));
+                  }}
+                  placeholder="e.g., 5-Day Kerala Itinerary: Munnar, Thekkady & Alleppey"
+                />
+              </label>
 
-              <div className="aap-grid-2">
+              <div className="aap-grid-2" style={{ marginTop: 12 }}>
                 <label className="aap-field">
-                  <span className="aap-field-label">SEO Title Tag</span>
-                  <input
+                  <span className="aap-field-label">Destination</span>
+                  <select
                     className="aap-input"
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Kerala Trip Cost from Pune & Mumbai | CITraveller"
-                  />
+                    value={destinationName}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setDestinationName(val);
+                      const found = destinations.find((d) => d.name === val);
+                      setDestinationSlug(found?.slug || toSlug(val));
+                    }}
+                  >
+                    <option value="">Select destination (shows matching packages)</option>
+                    {destinations.map((d) => (
+                      <option key={d.id || d.slug} value={d.name}>{d.name}</option>
+                    ))}
+                    {destinationName && !destinations.some((d) => d.name === destinationName) ? (
+                      <option value={destinationName}>{destinationName}</option>
+                    ) : null}
+                  </select>
                 </label>
+
                 <label className="aap-field">
-                  <span className="aap-field-label">Guide Category</span>
+                  <span className="aap-field-label">Guide Type</span>
                   <select className="aap-input" value={category} onChange={(e) => setCategory(e.target.value)}>
                     <option value="Travel Guide">Travel Guide</option>
-                    <option value="Cost Guide">Cost Guide</option>
+                    <option value="Cost Guide">Trip Cost Guide</option>
                     <option value="Itinerary Guide">Itinerary Guide</option>
-                    <option value="Seasonal Guide">Seasonal Guide</option>
+                    <option value="Seasonal Guide">Best Time to Visit</option>
                   </select>
                 </label>
               </div>
 
-              <div className="aap-grid-2">
-                <label className="aap-field">
-                  <span className="aap-field-label">Destination Name (for matching packages)</span>
-                  <input
-                    className="aap-input"
-                    value={destinationName}
-                    onChange={(e) => {
-                      setDestinationName(e.target.value);
-                      if (!destinationSlug) setDestinationSlug(toSlug(e.target.value));
-                    }}
-                    placeholder="e.g., Kerala"
-                  />
-                </label>
-                <label className="aap-field">
-                  <span className="aap-field-label">Destination Slug (links to /destinations/...)</span>
-                  <input
-                    className="aap-input"
-                    value={destinationSlug}
-                    onChange={(e) => setDestinationSlug(toSlug(e.target.value))}
-                    placeholder="e.g., kerala"
-                  />
-                </label>
-              </div>
-
-              <label className="aap-field full">
-                <span className="aap-field-label">SEO Meta Description (140–160 chars)</span>
-                <textarea
-                  className="aap-input"
-                  rows={2}
-                  value={metaDescription}
-                  onChange={(e) => setMetaDescription(e.target.value)}
-                  placeholder="Concise summary shown in Google search results..."
-                />
-              </label>
-
-              <label className="aap-field full">
-                <span className="aap-field-label">Hero Introduction Paragraph</span>
+              <label className="aap-field full" style={{ marginTop: 12 }}>
+                <span className="aap-field-label">Short Introduction</span>
                 <textarea
                   className="aap-input"
                   rows={3}
                   value={intro}
                   onChange={(e) => setIntro(e.target.value)}
-                  placeholder="Engaging intro shown in the guide hero banner..."
+                  placeholder="Write 2–3 welcoming sentences explaining what travellers will learn in this guide..."
                 />
               </label>
 
-              <div className="aap-grid-2" style={{ alignItems: "end" }}>
-                <div>
-                  <span className="aap-field-label" style={{ display: "block", marginBottom: 6 }}>
-                    Hero Cover Image
-                  </span>
-                  {coverImage ? (
-                    <div style={{ position: "relative", marginBottom: 8 }}>
-                      <img
-                        src={resolveImg(coverImage)}
-                        alt={coverImageAlt || h1}
-                        style={{ width: "100%", height: 150, objectFit: "cover", borderRadius: 10, border: "1px solid #e2e8f0" }}
-                      />
+              {/* Cover Photo Upload */}
+              <div style={{ marginTop: 14 }}>
+                <span className="aap-field-label" style={{ display: "block", marginBottom: 6 }}>Cover Photo</span>
+                {coverImage ? (
+                  <div style={{ position: "relative", borderRadius: 12, overflow: "hidden", border: "1px solid #e2e8f0" }}>
+                    <img
+                      src={resolveImg(coverImage)}
+                      alt={coverImageAlt || h1}
+                      style={{ width: "100%", height: 220, objectFit: "cover", display: "block" }}
+                    />
+                    <div style={{ position: "absolute", top: 10, right: 10, display: "flex", gap: 8 }}>
+                      <label style={{ background: "#fff", color: "#0f172a", padding: "6px 12px", borderRadius: 8, fontSize: 12.5, fontWeight: 600, cursor: "pointer", boxShadow: "0 2px 8px rgba(0,0,0,0.15)" }}>
+                        Change Photo
+                        <input
+                          type="file"
+                          accept="image/*"
+                          hidden
+                          onChange={(e) => handleImageUpload("cover", e.target.files?.[0], (fn) => setCoverImage(fn))}
+                        />
+                      </label>
                       <button
                         type="button"
                         onClick={() => setCoverImage("")}
-                        title="Remove cover image"
-                        style={{
-                          position: "absolute", top: 6, right: 6, width: 26, height: 26,
-                          borderRadius: "50%", border: "none", background: "rgba(15,23,42,0.75)",
-                          color: "#fff", cursor: "pointer", display: "grid", placeItems: "center",
-                        }}
+                        style={{ background: "#ef4444", color: "#fff", border: "none", borderRadius: 8, padding: "6px 10px", cursor: "pointer" }}
                       >
                         <X size={14} />
                       </button>
                     </div>
-                  ) : null}
-                  <label className="aap-back-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-                    <Upload size={14} />
-                    {uploadingKey === "cover" ? "Uploading..." : coverImage ? "Replace Cover Image" : "Upload Cover Image"}
+                  </div>
+                ) : (
+                  <label
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      padding: 28,
+                      border: "2px dashed #cbd5e1",
+                      borderRadius: 12,
+                      background: "#f8fafc",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <ImageIcon size={24} color="#d97706" />
+                    <span style={{ fontSize: 14, fontWeight: 600, color: "#334155" }}>
+                      {uploadingKey === "cover" ? "Uploading..." : "Click to upload a wide cover photo"}
+                    </span>
+                    <span style={{ fontSize: 12, color: "#64748b" }}>Recommended: Landscape photo (JPG, PNG, or WebP)</span>
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      style={{ display: "none" }}
-                      disabled={uploadingKey === "cover"}
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleImageUpload("cover", f, setCoverImage);
-                        e.target.value = "";
-                      }}
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => handleImageUpload("cover", e.target.files?.[0], (fn) => setCoverImage(fn))}
                     />
                   </label>
-                </div>
-
-                <div>
-                  <label className="aap-field">
-                    <span className="aap-field-label">Cover Image Alt Text</span>
-                    <input
-                      className="aap-input"
-                      value={coverImageAlt}
-                      onChange={(e) => setCoverImageAlt(e.target.value)}
-                      placeholder="Descriptive alt text for SEO"
-                    />
-                  </label>
-                  <label className="aap-field" style={{ marginTop: 10 }}>
-                    <span className="aap-field-label">Author</span>
-                    <input
-                      className="aap-input"
-                      value={author}
-                      onChange={(e) => setAuthor(e.target.value)}
-                    />
-                  </label>
-                </div>
+                )}
               </div>
             </section>
 
-            {/* ── 2. TRIP OVERVIEW (OPTIONAL) ──────────────────────────────── */}
-            <section className="aap-section">
-              <h3 className="aap-section-title">Trip Overview Strip (Optional — great for itineraries)</h3>
-              <div className="aap-grid-2">
-                <label className="aap-field">
-                  <span className="aap-field-label">Duration</span>
-                  <input className="aap-input" value={tripOverview.duration || ""} onChange={(e) => setTripOverview({ ...tripOverview, duration: e.target.value })} placeholder="5 Days / 4 Nights" />
-                </label>
-                <label className="aap-field">
-                  <span className="aap-field-label">Destinations Covered</span>
-                  <input className="aap-input" value={tripOverview.destinations || ""} onChange={(e) => setTripOverview({ ...tripOverview, destinations: e.target.value })} placeholder="Munnar, Thekkady, Alleppey" />
-                </label>
-                <label className="aap-field">
-                  <span className="aap-field-label">Starting Point</span>
-                  <input className="aap-input" value={tripOverview.startPoint || ""} onChange={(e) => setTripOverview({ ...tripOverview, startPoint: e.target.value })} placeholder="Kochi" />
-                </label>
-                <label className="aap-field">
-                  <span className="aap-field-label">Ending Point</span>
-                  <input className="aap-input" value={tripOverview.endPoint || ""} onChange={(e) => setTripOverview({ ...tripOverview, endPoint: e.target.value })} placeholder="Kochi" />
-                </label>
-                <label className="aap-field">
-                  <span className="aap-field-label">Travel Style</span>
-                  <input className="aap-input" value={tripOverview.travelStyle || ""} onChange={(e) => setTripOverview({ ...tripOverview, travelStyle: e.target.value })} placeholder="Nature, sightseeing and backwaters" />
-                </label>
-                <label className="aap-field">
-                  <span className="aap-field-label">Ideal Travellers</span>
-                  <input className="aap-input" value={tripOverview.idealFor || ""} onChange={(e) => setTripOverview({ ...tripOverview, idealFor: e.target.value })} placeholder="Couples, families and leisure travellers" />
-                </label>
-              </div>
-            </section>
-
-            {/* ── 3. COST BREAKUP TABLE (OPTIONAL) ─────────────────────────── */}
+            {/* ── 2. MAIN ARTICLE SECTIONS ─────────────────────────────────── */}
             <section className="aap-section">
               <div className="destination-admin-section-head">
                 <div>
-                  <h3 className="aap-section-title">Trip Cost Table (Optional — for Cost Guides)</h3>
-                  <p className="aap-section-note" style={{ margin: "4px 0 0" }}>
-                    Powers the Budget / Mid-Range / Luxury cost breakdown table (like Kerala Trip Cost from Pune &amp; Mumbai).
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>2. Write Your Guide Sections</h3>
+                  <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "#64748b" }}>
+                    Each heading automatically appears in the Table of Contents on the right side
                   </p>
                 </div>
-                <button type="button" className="aap-back-btn" onClick={addCostRow}>
-                  <Plus size={14} /> Add cost row
+                <button type="button" className="aap-add-incl-btn" onClick={addSection}>
+                  <Plus size={14} /> Add Section
                 </button>
               </div>
-              {costTable.map((row, idx) => (
-                <div className="destination-admin-section" key={`cost-${idx}`}>
-                  <div className="aap-grid-2">
-                    <label className="aap-field">
-                      <span className="aap-field-label">Expense Category</span>
-                      <input className="aap-input" value={row.item || ""} onChange={(e) => updateCostRow(idx, { item: e.target.value })} placeholder="e.g., Return Flights" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Budget Estimate</span>
-                      <input className="aap-input" value={row.budget || ""} onChange={(e) => updateCostRow(idx, { budget: e.target.value })} placeholder="e.g., ₹5,000 – ₹7,000" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Mid-Range Estimate</span>
-                      <input className="aap-input" value={row.midRange || ""} onChange={(e) => updateCostRow(idx, { midRange: e.target.value })} placeholder="e.g., ₹8,000 – ₹12,000" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Luxury Estimate</span>
-                      <input className="aap-input" value={row.luxury || ""} onChange={(e) => updateCostRow(idx, { luxury: e.target.value })} placeholder="e.g., ₹15,000+" />
-                    </label>
-                  </div>
-                  <div className="aap-submit-row">
-                    <button type="button" className="aap-back-btn" onClick={() => removeCostRow(idx)}>
-                      <Trash2 size={13} /> Remove row
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </section>
 
-            {/* ── 4. EDITORIAL CONTENT SECTIONS ────────────────────────────── */}
-            <section className="aap-section">
-              <div className="destination-admin-section-head">
-                <div>
-                  <h3 className="aap-section-title">Article Content Sections</h3>
-                  <p className="aap-section-note" style={{ margin: "4px 0 0" }}>
-                    Add structured prose &amp; bullet sections (ideal for cost guides, seasonal guides, and tips).
-                  </p>
-                </div>
-                <button type="button" className="aap-back-btn" onClick={addSection}>
-                  <Plus size={14} /> Add section
-                </button>
-              </div>
-              {sections.map((sec, idx) => (
-                <div className="destination-admin-section" key={`sec-${idx}`}>
-                  <div className="destination-admin-section-head" style={{ marginBottom: 8 }}>
-                    <strong>Section #{idx + 1}</strong>
-                    <button type="button" className="aap-back-btn" onClick={() => removeSection(idx)}>
-                      <Trash2 size={13} /> Delete
-                    </button>
-                  </div>
-                  <label className="aap-field full">
-                    <span className="aap-field-label">Heading (H2)</span>
-                    <input className="aap-input" value={sec.heading || ""} onChange={(e) => updateSection(idx, { heading: e.target.value })} placeholder="Section heading..." />
-                  </label>
-                  <label className="aap-field full">
-                    <span className="aap-field-label">Body Text</span>
-                    <textarea className="aap-input" rows={4} value={sec.body || ""} onChange={(e) => updateSection(idx, { body: e.target.value })} placeholder="Write clear, helpful travel advice..." />
-                  </label>
-                  <label className="aap-field full">
-                    <span className="aap-field-label">Bullet Points (optional — one per line)</span>
+              <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 14 }}>
+                {sections.map((sec, idx) => (
+                  <div key={idx} style={{ padding: 16, borderRadius: 12, border: "1px solid #e2e8f0", background: "#ffffff" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                      <strong style={{ fontSize: 13, color: "#475569" }}>Section {idx + 1}</strong>
+                      {sections.length > 1 ? (
+                        <button type="button" className="aap-list-remove-btn" onClick={() => removeSection(idx)}>
+                          <Trash2 size={14} />
+                        </button>
+                      ) : null}
+                    </div>
+                    <input
+                      className="aap-input"
+                      style={{ marginBottom: 10 }}
+                      value={sec.heading}
+                      onChange={(e) => updateSection(idx, { heading: e.target.value })}
+                      placeholder="Section Heading (e.g., How to Reach Munnar from Kochi)"
+                    />
                     <textarea
                       className="aap-input"
-                      rows={3}
-                      value={(Array.isArray(sec.bullets) ? sec.bullets : []).join("\n")}
-                      onChange={(e) =>
-                        updateSection(idx, {
-                          bullets: e.target.value.split("\n").map((b) => b.trim()).filter(Boolean),
-                        })
-                      }
+                      rows={4}
+                      value={sec.body}
+                      onChange={(e) => updateSection(idx, { body: e.target.value })}
+                      placeholder="Write your paragraphs here. Leave a blank line between paragraphs."
                     />
-                  </label>
-                </div>
-              ))}
+                  </div>
+                ))}
+              </div>
             </section>
 
-            {/* ── 5. DAY-BY-DAY ITINERARY CARDS (OPTIONAL) ─────────────────── */}
+            {/* ── 3. OPTIONAL EXTRA BLOCKS BAR ─────────────────────────────── */}
             <section className="aap-section">
-              <div className="destination-admin-section-head">
+              <h3 className="aap-section-title" style={{ margin: "0 0 6px" }}>3. Add Optional Sections (Click to Turn On)</h3>
+              <p style={{ margin: "0 0 14px", fontSize: 12.5, color: "#64748b" }}>
+                Only turn on the sections you need for this guide — unused sections stay hidden automatically.
+              </p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                {[
+                  { key: "overview", label: "Trip Quick Facts" },
+                  { key: "days", label: "Day-by-Day Itinerary", adder: addDay, list: days },
+                  { key: "cost", label: "Cost Breakdown Table", adder: addCostRow, list: costTable },
+                  { key: "bestTime", label: "Best Time to Visit", adder: addSeason, list: bestTime },
+                  { key: "tips", label: "Travel Tips", adder: addTip, list: travelTips },
+                  { key: "faqs", label: "FAQs", adder: addFaq, list: faqs },
+                ].map((item) => {
+                  const active = showBlocks[item.key];
+                  return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => toggleBlock(item.key, item.adder, item.list)}
+                      style={{
+                        padding: "8px 14px",
+                        borderRadius: 999,
+                        border: active ? "1.5px solid #f59e0b" : "1px solid #cbd5e1",
+                        background: active ? "#fffbeb" : "#ffffff",
+                        color: active ? "#92400e" : "#334155",
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {active ? "✓ " : "+ "}
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Optional: Trip Quick Facts */}
+            {showBlocks.overview ? (
+              <section className="aap-section">
+                <h3 className="aap-section-title">Trip Quick Facts</h3>
+                <div className="aap-grid-2">
+                  <label className="aap-field">
+                    <span className="aap-field-label">Duration</span>
+                    <input className="aap-input" value={tripOverview.duration} onChange={(e) => setTripOverview({ ...tripOverview, duration: e.target.value })} placeholder="e.g., 5 Days / 4 Nights" />
+                  </label>
+                  <label className="aap-field">
+                    <span className="aap-field-label">Places Covered</span>
+                    <input className="aap-input" value={tripOverview.destinations} onChange={(e) => setTripOverview({ ...tripOverview, destinations: e.target.value })} placeholder="e.g., Munnar, Thekkady, Alleppey" />
+                  </label>
+                  <label className="aap-field">
+                    <span className="aap-field-label">Starting Point</span>
+                    <input className="aap-input" value={tripOverview.startPoint} onChange={(e) => setTripOverview({ ...tripOverview, startPoint: e.target.value })} placeholder="e.g., Kochi" />
+                  </label>
+                  <label className="aap-field">
+                    <span className="aap-field-label">Ending Point</span>
+                    <input className="aap-input" value={tripOverview.endPoint} onChange={(e) => setTripOverview({ ...tripOverview, endPoint: e.target.value })} placeholder="e.g., Kochi" />
+                  </label>
+                </div>
+              </section>
+            ) : null}
+
+            {/* Optional: Day-by-Day Itinerary */}
+            {showBlocks.days ? (
+              <section className="aap-section">
+                <div className="destination-admin-section-head">
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>Day-by-Day Itinerary</h3>
+                  <button type="button" className="aap-add-incl-btn" onClick={addDay}>
+                    <Plus size={14} /> Add Day
+                  </button>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 12 }}>
+                  {days.map((d, idx) => (
+                    <div key={idx} style={{ padding: 16, borderRadius: 12, border: "1px solid #e2e8f0", background: "#fff" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+                        <strong>Day {idx + 1}</strong>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <button type="button" className="aap-back-btn" onClick={() => moveDay(idx, -1)} disabled={idx === 0}><ArrowUp size={13} /></button>
+                          <button type="button" className="aap-back-btn" onClick={() => moveDay(idx, 1)} disabled={idx === days.length - 1}><ArrowDown size={13} /></button>
+                          <button type="button" className="aap-list-remove-btn" onClick={() => removeDay(idx)}><Trash2 size={14} /></button>
+                        </div>
+                      </div>
+                      <div className="aap-grid-2">
+                        <input className="aap-input" value={d.title || ""} onChange={(e) => updateDay(idx, { title: e.target.value })} placeholder="Day Heading (e.g., Kochi to Munnar)" />
+                        <input className="aap-input" value={d.overnight || ""} onChange={(e) => updateDay(idx, { overnight: e.target.value })} placeholder="Overnight Stay (e.g., Munnar)" />
+                      </div>
+                      <textarea className="aap-input" rows={3} style={{ marginTop: 10 }} value={d.description || ""} onChange={(e) => updateDay(idx, { description: e.target.value })} placeholder="Describe what travellers see and do on this day..." />
+                      <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "center" }}>
+                        <label className="aap-back-btn" style={{ cursor: "pointer" }}>
+                          <Upload size={13} /> {uploadingKey === `day-${idx}` ? "Uploading..." : d.image ? "Change Day Photo" : "Add Day Photo"}
+                          <input type="file" accept="image/*" hidden onChange={(e) => handleImageUpload(`day-${idx}`, e.target.files?.[0], (fn) => updateDay(idx, { image: fn }))} />
+                        </label>
+                        {d.image ? <img src={resolveImg(d.image)} alt="" style={{ height: 42, width: 64, objectFit: "cover", borderRadius: 6 }} /> : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Optional: Cost Table */}
+            {showBlocks.cost ? (
+              <section className="aap-section">
+                <div className="destination-admin-section-head">
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>Cost Breakdown Table</h3>
+                  <button type="button" className="aap-add-incl-btn" onClick={addCostRow}>
+                    <Plus size={14} /> Add Row
+                  </button>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
+                  {costTable.map((row, idx) => (
+                    <div key={idx} style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr auto", gap: 8 }}>
+                      <input className="aap-input" value={row.item || row.category || ""} onChange={(e) => updateCostRow(idx, { item: e.target.value })} placeholder="Expense (e.g., Hotels 4 Nights)" />
+                      <input className="aap-input" value={row.budget || ""} onChange={(e) => updateCostRow(idx, { budget: e.target.value })} placeholder="Budget option" />
+                      <input className="aap-input" value={row.midRange || ""} onChange={(e) => updateCostRow(idx, { midRange: e.target.value })} placeholder="Comfort option" />
+                      <button type="button" className="aap-list-remove-btn" onClick={() => removeCostRow(idx)}><Trash2 size={14} /></button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Optional: Best Time to Visit */}
+            {showBlocks.bestTime ? (
+              <section className="aap-section">
+                <div className="destination-admin-section-head">
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>Best Time to Visit</h3>
+                  <button type="button" className="aap-add-incl-btn" onClick={addSeason}>
+                    <Plus size={14} /> Add Season
+                  </button>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
+                  {bestTime.map((s, idx) => (
+                    <div key={idx} style={{ padding: 14, borderRadius: 12, border: "1px solid #e2e8f0", background: "#fff" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr auto", gap: 8, marginBottom: 8 }}>
+                        <input className="aap-input" value={s.season || ""} onChange={(e) => updateSeason(idx, { season: e.target.value })} placeholder="Season (e.g., Winter)" />
+                        <input className="aap-input" value={s.months || ""} onChange={(e) => updateSeason(idx, { months: e.target.value })} placeholder="Months (e.g., Oct – Feb)" />
+                        <button type="button" className="aap-list-remove-btn" onClick={() => removeSeason(idx)}><Trash2 size={14} /></button>
+                      </div>
+                      <textarea className="aap-input" rows={2} value={s.summary || ""} onChange={(e) => updateSeason(idx, { summary: e.target.value })} placeholder="What to expect in this season..." />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Optional: Travel Tips */}
+            {showBlocks.tips ? (
+              <section className="aap-section">
+                <div className="destination-admin-section-head">
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>Practical Travel Tips</h3>
+                  <button type="button" className="aap-add-incl-btn" onClick={addTip}>
+                    <Plus size={14} /> Add Tip
+                  </button>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
+                  {travelTips.map((t, idx) => (
+                    <div key={idx} style={{ display: "grid", gridTemplateColumns: "1fr 2fr auto", gap: 8 }}>
+                      <input className="aap-input" value={t.title || ""} onChange={(e) => updateTip(idx, { title: e.target.value })} placeholder="Tip title (e.g., Packing)" />
+                      <input className="aap-input" value={t.text || t.detail || ""} onChange={(e) => updateTip(idx, { text: e.target.value })} placeholder="Short practical advice..." />
+                      <button type="button" className="aap-list-remove-btn" onClick={() => removeTip(idx)}><Trash2 size={14} /></button>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Optional: FAQs */}
+            {showBlocks.faqs ? (
+              <section className="aap-section">
+                <div className="destination-admin-section-head">
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>Frequently Asked Questions (FAQs)</h3>
+                  <button type="button" className="aap-add-incl-btn" onClick={addFaq}>
+                    <Plus size={14} /> Add Question
+                  </button>
+                </div>
+                <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
+                  {faqs.map((f, idx) => (
+                    <div key={idx} style={{ padding: 14, borderRadius: 12, border: "1px solid #e2e8f0", background: "#fff" }}>
+                      <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+                        <input className="aap-input" style={{ flex: 1 }} value={f.question || ""} onChange={(e) => updateFaq(idx, { question: e.target.value })} placeholder={`Question ${idx + 1}`} />
+                        <button type="button" className="aap-list-remove-btn" onClick={() => removeFaq(idx)}><Trash2 size={14} /></button>
+                      </div>
+                      <textarea className="aap-input" rows={2} value={f.answer || ""} onChange={(e) => updateFaq(idx, { answer: e.target.value })} placeholder="Clear, helpful answer..." />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {/* Collapsible Google & SEO Settings (Auto-filled) */}
+            <section className="aap-section">
+              <button
+                type="button"
+                onClick={() => setShowBlocks((p) => ({ ...p, seo: !p.seo }))}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  background: "transparent",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+              >
                 <div>
-                  <h3 className="aap-section-title">Day-by-Day Itinerary Cards (Optional)</h3>
-                  <p className="aap-section-note" style={{ margin: "4px 0 0" }}>
-                    Add day cards with photos, driving distance, places to visit, activities, and practical notes.
+                  <h3 className="aap-section-title" style={{ margin: 0 }}>Google &amp; SEO Settings (Auto-filled)</h3>
+                  <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "#64748b" }}>
+                    URL: /guides/{slug || toSlug(h1) || "your-guide-title"} · Click to customize if needed
                   </p>
                 </div>
-                <button type="button" className="aap-back-btn" onClick={addDay}>
-                  <Plus size={14} /> Add day
-                </button>
-              </div>
-              {days.map((day, idx) => (
-                <div className="destination-admin-section" key={`day-${idx}`}>
-                  <div className="destination-admin-section-head" style={{ marginBottom: 8 }}>
-                    <strong>Day {day.day || idx + 1}{day.title ? ` — ${day.title}` : ""}</strong>
-                    <div style={{ display: "flex", gap: 6 }}>
-                      <button type="button" className="aap-back-btn" onClick={() => moveDay(idx, -1)} disabled={idx === 0}><ArrowUp size={13} /></button>
-                      <button type="button" className="aap-back-btn" onClick={() => moveDay(idx, 1)} disabled={idx === days.length - 1}><ArrowDown size={13} /></button>
-                      <button type="button" className="aap-back-btn" onClick={() => removeDay(idx)}><Trash2 size={13} /> Delete</button>
-                    </div>
-                  </div>
+                {showBlocks.seo ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+              </button>
 
+              {showBlocks.seo ? (
+                <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
                   <div className="aap-grid-2">
                     <label className="aap-field">
-                      <span className="aap-field-label">Day Title *</span>
-                      <input className="aap-input" value={day.title || ""} onChange={(e) => updateDay(idx, { title: e.target.value })} placeholder="Kochi to Munnar – Scenic Mountain Journey" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Route</span>
-                      <input className="aap-input" value={day.route || ""} onChange={(e) => updateDay(idx, { route: e.target.value })} placeholder="Kochi → Munnar" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Approx. Distance</span>
-                      <input className="aap-input" value={day.distance || ""} onChange={(e) => updateDay(idx, { distance: e.target.value })} placeholder="Approx. 130 km" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Driving Time</span>
-                      <input className="aap-input" value={day.driveTime || ""} onChange={(e) => updateDay(idx, { driveTime: e.target.value })} placeholder="Approx. 4 hours" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Overnight Stay</span>
-                      <input className="aap-input" value={day.overnight || ""} onChange={(e) => updateDay(idx, { overnight: e.target.value })} placeholder="Munnar" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Meals (optional)</span>
-                      <input className="aap-input" value={day.meals || ""} onChange={(e) => updateDay(idx, { meals: e.target.value })} placeholder="Breakfast" />
-                    </label>
-                  </div>
-
-                  <div className="aap-grid-2" style={{ alignItems: "end", marginTop: 8 }}>
-                    <div>
-                      <span className="aap-field-label" style={{ display: "block", marginBottom: 6 }}>Day Photo</span>
-                      {day.image ? (
-                        <div style={{ position: "relative", marginBottom: 8 }}>
-                          <img src={resolveImg(day.image)} alt={day.imageAlt || day.title} style={{ width: "100%", height: 120, objectFit: "cover", borderRadius: 10 }} />
-                          <button
-                            type="button"
-                            onClick={() => updateDay(idx, { image: "" })}
-                            style={{
-                              position: "absolute", top: 6, right: 6, width: 26, height: 26,
-                              borderRadius: "50%", border: "none", background: "rgba(15,23,42,0.75)",
-                              color: "#fff", cursor: "pointer", display: "grid", placeItems: "center",
-                            }}
-                          >
-                            <X size={14} />
-                          </button>
-                        </div>
-                      ) : null}
-                      <label className="aap-back-btn" style={{ display: "inline-flex", alignItems: "center", gap: 6, cursor: "pointer" }}>
-                        <Upload size={14} />
-                        {uploadingKey === `day-${idx}` ? "Uploading..." : day.image ? "Replace Photo" : "Upload Photo"}
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          style={{ display: "none" }}
-                          disabled={uploadingKey === `day-${idx}`}
-                          onChange={(e) => {
-                            const f = e.target.files?.[0];
-                            if (f) handleImageUpload(`day-${idx}`, f, (fname) => updateDay(idx, { image: fname }));
-                            e.target.value = "";
-                          }}
-                        />
-                      </label>
-                    </div>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Photo Alt Text</span>
-                      <input className="aap-input" value={day.imageAlt || ""} onChange={(e) => updateDay(idx, { imageAlt: e.target.value })} placeholder="Descriptive photo alt text" />
-                    </label>
-                  </div>
-
-                  <label className="aap-field full">
-                    <span className="aap-field-label">Description</span>
-                    <textarea className="aap-input" rows={3} value={day.description || ""} onChange={(e) => updateDay(idx, { description: e.target.value })} />
-                  </label>
-
-                  <div className="aap-grid-2">
-                    <label className="aap-field">
-                      <span className="aap-field-label">Places to Visit (one per line)</span>
-                      <textarea
+                      <span className="aap-field-label">URL Slug (/guides/...)</span>
+                      <input
                         className="aap-input"
-                        rows={3}
-                        value={(Array.isArray(day.placesToVisit) ? day.placesToVisit : []).join("\n")}
-                        onChange={(e) =>
-                          updateDay(idx, { placesToVisit: e.target.value.split("\n").map((v) => v.trim()).filter(Boolean) })
-                        }
+                        value={slug}
+                        onChange={(e) => {
+                          setSlugManual(true);
+                          setSlug(toSlug(e.target.value));
+                        }}
                       />
                     </label>
                     <label className="aap-field">
-                      <span className="aap-field-label">Activities (one per line)</span>
-                      <textarea
-                        className="aap-input"
-                        rows={3}
-                        value={(Array.isArray(day.activities) ? day.activities : []).join("\n")}
-                        onChange={(e) =>
-                          updateDay(idx, { activities: e.target.value.split("\n").map((v) => v.trim()).filter(Boolean) })
-                        }
-                      />
-                    </label>
-                  </div>
-
-                  <label className="aap-field full">
-                    <span className="aap-field-label">Practical Travel Note</span>
-                    <input className="aap-input" value={day.notes || ""} onChange={(e) => updateDay(idx, { notes: e.target.value })} placeholder="e.g., Arrive before noon to enjoy the ghat views in daylight." />
-                  </label>
-                </div>
-              ))}
-            </section>
-
-            {/* ── 6. BEST TIME TO VISIT & TRAVEL TIPS ─────────────────────── */}
-            <section className="aap-section">
-              <div className="destination-admin-section-head">
-                <h3 className="aap-section-title">Best Time to Visit (Optional)</h3>
-                <button type="button" className="aap-back-btn" onClick={addSeason}>
-                  <Plus size={14} /> Add season
-                </button>
-              </div>
-              {bestTime.map((s, idx) => (
-                <div className="destination-admin-section" key={`season-${idx}`}>
-                  <div className="aap-grid-2">
-                    <label className="aap-field">
-                      <span className="aap-field-label">Season</span>
-                      <input className="aap-input" value={s.season || ""} onChange={(e) => updateSeason(idx, { season: e.target.value })} placeholder="Winter" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Months</span>
-                      <input className="aap-input" value={s.months || ""} onChange={(e) => updateSeason(idx, { months: e.target.value })} placeholder="October – February" />
+                      <span className="aap-field-label">Author Name</span>
+                      <input className="aap-input" value={author} onChange={(e) => setAuthor(e.target.value)} />
                     </label>
                   </div>
                   <label className="aap-field full">
-                    <span className="aap-field-label">Summary</span>
-                    <textarea className="aap-input" rows={2} value={s.summary || ""} onChange={(e) => updateSeason(idx, { summary: e.target.value })} />
-                  </label>
-                  <div className="aap-submit-row">
-                    <button type="button" className="aap-back-btn" onClick={() => removeSeason(idx)}><Trash2 size={13} /> Remove</button>
-                  </div>
-                </div>
-              ))}
-            </section>
-
-            <section className="aap-section">
-              <div className="destination-admin-section-head">
-                <h3 className="aap-section-title">Travel Tips (Optional)</h3>
-                <button type="button" className="aap-back-btn" onClick={addTip}>
-                  <Plus size={14} /> Add tip
-                </button>
-              </div>
-              {travelTips.map((t, idx) => (
-                <div className="destination-admin-section" key={`tip-${idx}`}>
-                  <div className="aap-grid-2">
-                    <label className="aap-field">
-                      <span className="aap-field-label">Tip Title</span>
-                      <input className="aap-input" value={t.title || ""} onChange={(e) => updateTip(idx, { title: e.target.value })} placeholder="What to Pack" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">Tip Detail</span>
-                      <textarea className="aap-input" rows={2} value={t.detail || ""} onChange={(e) => updateTip(idx, { detail: e.target.value })} />
-                    </label>
-                  </div>
-                  <div className="aap-submit-row">
-                    <button type="button" className="aap-back-btn" onClick={() => removeTip(idx)}><Trash2 size={13} /> Remove</button>
-                  </div>
-                </div>
-              ))}
-            </section>
-
-            {/* ── 7. FAQs & RELATED LINKS ──────────────────────────────────── */}
-            <section className="aap-section">
-              <div className="destination-admin-section-head">
-                <h3 className="aap-section-title">Frequently Asked Questions (FAQs)</h3>
-                <button type="button" className="aap-back-btn" onClick={addFaq}>
-                  <Plus size={14} /> Add FAQ
-                </button>
-              </div>
-              {faqs.map((faq, idx) => (
-                <div className="destination-admin-section" key={`faq-${idx}`}>
-                  <label className="aap-field full">
-                    <span className="aap-field-label">Question</span>
-                    <input className="aap-input" value={faq.q || faq.question || ""} onChange={(e) => updateFaq(idx, { q: e.target.value })} />
+                    <span className="aap-field-label">Google Title</span>
+                    <input className="aap-input" value={title} onChange={(e) => setTitle(e.target.value)} />
                   </label>
                   <label className="aap-field full">
-                    <span className="aap-field-label">Answer</span>
-                    <textarea className="aap-input" rows={2} value={faq.a || faq.answer || ""} onChange={(e) => updateFaq(idx, { a: e.target.value })} />
+                    <span className="aap-field-label">Google Search Summary (Meta Description)</span>
+                    <textarea className="aap-input" rows={2} value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} />
                   </label>
-                  <div className="aap-submit-row">
-                    <button type="button" className="aap-back-btn" onClick={() => removeFaq(idx)}><Trash2 size={13} /> Remove</button>
-                  </div>
                 </div>
-              ))}
+              ) : null}
             </section>
 
-            <section className="aap-section">
-              <div className="destination-admin-section-head">
-                <h3 className="aap-section-title">Related Internal Links</h3>
-                <button type="button" className="aap-back-btn" onClick={addLink}>
-                  <Plus size={14} /> Add link
-                </button>
-              </div>
-              {relatedLinks.map((lnk, idx) => (
-                <div className="destination-admin-section" key={`lnk-${idx}`}>
-                  <div className="aap-grid-2">
-                    <label className="aap-field">
-                      <span className="aap-field-label">Link Label</span>
-                      <input className="aap-input" value={lnk.label || ""} onChange={(e) => updateLink(idx, { label: e.target.value })} placeholder="Kerala Tour Packages" />
-                    </label>
-                    <label className="aap-field">
-                      <span className="aap-field-label">URL Path</span>
-                      <input className="aap-input" value={lnk.to || ""} onChange={(e) => updateLink(idx, { to: e.target.value })} placeholder="/destinations/kerala" />
-                    </label>
-                  </div>
-                  <div className="aap-submit-row">
-                    <button type="button" className="aap-back-btn" onClick={() => removeLink(idx)}><Trash2 size={13} /> Remove</button>
-                  </div>
-                </div>
-              ))}
-            </section>
-
-            <div className="aap-submit-row">
+            <div className="aap-actions">
+              <button type="button" className="aap-cancel-btn" onClick={() => navigate("/admin/guides")}>
+                Cancel
+              </button>
               <button type="submit" className="aap-submit-btn" disabled={saving}>
-                <Save size={16} /> {saving ? "Saving..." : isEdit ? "Save Travel Guide" : "Publish Travel Guide"}
+                <Save size={15} /> {saving ? "Saving..." : isEdit ? "Save Changes" : "Publish Travel Guide"}
               </button>
             </div>
           </form>
