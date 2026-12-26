@@ -32,8 +32,9 @@ FROM nginx:1.27-alpine
 RUN apk add --no-cache nginx-mod-http-brotli 2>/dev/null || true
 
 # Remove default nginx config
-RUN rm /etc/nginx/conf.d/default.conf
+RUN rm /etc/nginx/conf.d/default.conf && mkdir -p /etc/nginx/snippets
 
+COPY nginx-security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 # Copy built assets (including pre-compressed .gz files)
