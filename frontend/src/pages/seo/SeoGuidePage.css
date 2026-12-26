@@ -1541,12 +1541,12 @@
 }
 
 .guide-cover-figure {
+  width: 100%;
   margin: 0 0 24px;
   border-radius: 16px;
   overflow: hidden;
   background: #f1f5f9;
-  aspect-ratio: 16 / 7.5;
-  max-height: 460px;
+  height: clamp(240px, 42vw, 460px);
 }
 
 .guide-cover-figure img {
