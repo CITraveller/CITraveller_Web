@@ -3,10 +3,12 @@ import { ArrowLeft, Edit, Save, Trash2 } from "lucide-react";
 import AdminSidebar from "../../components/admin/AdminSidebar";
 import SlugEditor from "../../components/admin/SlugEditor";
 import DestinationPackageSectionEditor from "../../components/admin/DestinationPackageSectionEditor";
+import DestinationSeoSectionsEditor from "../../components/admin/DestinationSeoSectionsEditor";
 import PromoHeroSlidesEditor, {
   emptyHeroSlide,
   heroSlidesFromApi,
 } from "../../components/admin/PromoHeroSlidesEditor";
+import { getDestinationSeoProfile } from "../../data/destinationSeoProfiles";
 import { apiFetch } from "../../services/apiClient";
 import { packageService } from "../../services/packageService";
 import { uploadUrl } from "../../utils/imageUrl";
@@ -69,6 +71,10 @@ export default function AddDestination({ mode = "create" }) {
   const [editId, setEditId] = useState(null);
   const [heroSlides, setHeroSlides] = useState(() => [emptyHeroSlide(0), emptyHeroSlide(1), emptyHeroSlide(2)]);
   const [packageSections, setPackageSections] = useState(emptySections());
+  const [subDestinationsIntro, setSubDestinationsIntro] = useState("");
+  const [subDestinations, setSubDestinations] = useState([]);
+  const [travelCategories, setTravelCategories] = useState([]);
+  const [guideSections, setGuideSections] = useState([]);
   const [faqs, setFaqs] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [galleryUploads, setGalleryUploads] = useState([]);
@@ -133,6 +139,10 @@ export default function AddDestination({ mode = "create" }) {
     setEditId(null);
     setHeroSlides([emptyHeroSlide(0), emptyHeroSlide(1), emptyHeroSlide(2)]);
     setPackageSections(emptySections());
+    setSubDestinationsIntro("");
+    setSubDestinations([]);
+    setTravelCategories([]);
+    setGuideSections([]);
     setFaqs([]);
     setGallery([]);
     setGalleryUploads((prev) => {
@@ -202,6 +212,18 @@ export default function AddDestination({ mode = "create" }) {
     });
     fd.append("slug", slug);
     fd.append("package_sections", JSON.stringify(packageSections));
+    fd.append("sub_destinations_intro", subDestinationsIntro);
+    fd.append(
+      "sub_destinations",
+      JSON.stringify(
+        subDestinations.map((item) => ({
+          ...item,
+          image: slideSrcForSave(item.image || ""),
+        }))
+      )
+    );
+    fd.append("travel_categories", JSON.stringify(travelCategories));
+    fd.append("guide_sections", JSON.stringify(guideSections));
     fd.append("faqs", JSON.stringify(faqs));
     fd.append("gallery", JSON.stringify(gallery));
     fd.append("gallery_alt_texts", JSON.stringify(galleryUploads.map((item) => item.altText || "")));
@@ -253,6 +275,8 @@ export default function AddDestination({ mode = "create" }) {
       .then((res) => res.json())
       .catch(() => dest);
 
+    const fallbackProfile = getDestinationSeoProfile(detail.slug || detail.name);
+
     setEditId(detail.id);
     setSlug(detail.slug || "");
     setSlugOk(true);
@@ -299,7 +323,26 @@ export default function AddDestination({ mode = "create" }) {
       honeymoon: { enabled: !(incoming.honeymoon || []).some((pkg) => pkg.assignment_active === false), packages: (incoming.honeymoon || []).map((pkg) => String(pkg.id)) },
       family: { enabled: !(incoming.family || []).some((pkg) => pkg.assignment_active === false), packages: (incoming.family || []).map((pkg) => String(pkg.id)) },
     });
-    setFaqs(Array.isArray(detail.faqs) ? detail.faqs : []);
+
+    const dbSubDests = Array.isArray(detail.sub_destinations) ? detail.sub_destinations : [];
+    const dbCats = Array.isArray(detail.travel_categories) ? detail.travel_categories : [];
+    const dbGuides = Array.isArray(detail.guide_sections) ? detail.guide_sections : [];
+    const dbFaqs = Array.isArray(detail.faqs) ? detail.faqs : [];
+
+    setSubDestinationsIntro(
+      detail.sub_destinations_intro ||
+        fallbackProfile?.subDestinationsIntro ||
+        ""
+    );
+    setSubDestinations(dbSubDests.length > 0 ? dbSubDests : (fallbackProfile?.subDestinations || []));
+    setTravelCategories(dbCats.length > 0 ? dbCats : (fallbackProfile?.travelCategories || []));
+    setGuideSections(dbGuides.length > 0 ? dbGuides : (fallbackProfile?.guideSections || []));
+    setFaqs(
+      dbFaqs.length > 0
+        ? dbFaqs
+        : (fallbackProfile?.faqs || []).map((f) => ({ ...f, is_active: true }))
+    );
+
     setGallery(Array.isArray(detail.gallery) ? detail.gallery : []);
     setGalleryUploads((prev) => {
       prev.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl));
@@ -540,6 +583,18 @@ export default function AddDestination({ mode = "create" }) {
                 </div>
               ))}
             </section>
+
+            <DestinationSeoSectionsEditor
+              destinationName={form.name}
+              subDestinationsIntro={subDestinationsIntro}
+              onSubDestinationsIntroChange={setSubDestinationsIntro}
+              subDestinations={subDestinations}
+              onSubDestinationsChange={setSubDestinations}
+              travelCategories={travelCategories}
+              onTravelCategoriesChange={setTravelCategories}
+              guideSections={guideSections}
+              onGuideSectionsChange={setGuideSections}
+            />
 
             <section className="aap-section">
               <h3 className="aap-section-title">SEO settings</h3>

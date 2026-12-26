@@ -3,7 +3,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, MapPinPlus, MapPinned, Layers, Tags,
   ShieldCheck, Mail, MessageSquare, ClipboardList,
-  LogOut, BookOpen, Megaphone, Menu, X, Home, Ticket,
+  LogOut, BookOpen, Megaphone, Menu, X, Home, Ticket, Compass,
 } from "lucide-react";
 import "../../styles/admin/AdminSidebar.css";
 import { authService } from "../../services/authService";
@@ -17,6 +17,7 @@ const ALL_NAV_ITEMS = [
   { name: "Tour Categories",    url: "/admin/categories",      icon: <Tags size={20} />,           fullAdminOnly: true },
   { name: "Add Destination",    url: "/admin/add-destination", icon: <MapPinPlus size={20} />,     fullAdminOnly: true },
   { name: "Edit Destinations",  url: "/admin/destinations",    icon: <MapPinned size={20} />,      fullAdminOnly: true },
+  { name: "Travel Guides",      url: "/admin/guides",          icon: <Compass size={20} />,        fullAdminOnly: true },
   { name: "Inquiries / Leads",  url: "/admin/inquiries",       icon: <ClipboardList size={20} />,  fullAdminOnly: true },
   { name: "Blogs",              url: "/admin/blogs",           icon: <BookOpen size={20} />,       fullAdminOnly: true },
   { name: "Newsletter",         url: "/admin/newsletter",      icon: <Mail size={20} />,           fullAdminOnly: true },

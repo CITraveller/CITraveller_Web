@@ -2,7 +2,7 @@ import express from "express";
 import pool from "../config/db.js";
 import fs from "fs";
 import { requireAdmin } from "../middleware/auth.js";
-import { uploadDestinationAssets, handleUpload } from "../utils/upload.js";
+import { uploadDestinationAssets, uploadSingle, handleUpload } from "../utils/upload.js";
 import { slugify } from "../utils/slug.js";
 import { ensureUniqueSlug } from "../utils/uniqueSlug.js";
 import logger from "../utils/logger.js";
@@ -101,6 +101,10 @@ async function ensureDestinationColumns() {
   await pool.query(`ALTER TABLE destinations ADD COLUMN IF NOT EXISTS seo_content_body TEXT`);
   await pool.query(`ALTER TABLE destinations ADD COLUMN IF NOT EXISTS gallery_enabled BOOLEAN DEFAULT false`);
   await pool.query(`ALTER TABLE destinations ADD COLUMN IF NOT EXISTS starting_price NUMERIC(12,2)`);
+  await pool.query(`ALTER TABLE destinations ADD COLUMN IF NOT EXISTS sub_destinations_intro TEXT`);
+  await pool.query(`ALTER TABLE destinations ADD COLUMN IF NOT EXISTS sub_destinations JSONB NOT NULL DEFAULT '[]'::jsonb`);
+  await pool.query(`ALTER TABLE destinations ADD COLUMN IF NOT EXISTS travel_categories JSONB NOT NULL DEFAULT '[]'::jsonb`);
+  await pool.query(`ALTER TABLE destinations ADD COLUMN IF NOT EXISTS guide_sections JSONB NOT NULL DEFAULT '[]'::jsonb`);
 
   // NEW: destination_type column with auto-migration for existing records
   await pool.query(`ALTER TABLE destinations ADD COLUMN IF NOT EXISTS destination_type VARCHAR(20) DEFAULT 'International'`);
@@ -234,6 +238,10 @@ function normalizeDestination(d) {
     seo_content_title: d.seo_content_title || `About ${d.name} Tour Packages`,
     seo_content_body: d.seo_content_body || d.about_description || "",
     gallery_enabled: Boolean(d.gallery_enabled),
+    sub_destinations_intro: d.sub_destinations_intro || "",
+    sub_destinations: safeJSON(d.sub_destinations),
+    travel_categories: safeJSON(d.travel_categories),
+    guide_sections: safeJSON(d.guide_sections),
     attractions: safeJSON(d.attractions),
     tips:         safeJSON(d.tips),
   };
@@ -382,6 +390,19 @@ function validateId(id, res) {
 }
 
 // =============================================================================
+//  POST /upload-image  [ADMIN] — upload/replace single sub-destination image
+// =============================================================================
+router.post("/upload-image", requireAdmin, handleUpload(uploadSingle), (req, res) => {
+  if (!req.file?.filename) {
+    return res.status(400).json({ error: "No image file uploaded." });
+  }
+  return res.status(201).json({
+    filename: req.file.filename,
+    url: `/uploads/${req.file.filename}`,
+  });
+});
+
+// =============================================================================
 //  POST /  [ADMIN]
 // =============================================================================
 router.post("/", requireAdmin, handleUpload(uploadDestinationAssets), async (req, res, next) => {
@@ -411,8 +432,9 @@ router.post("/", requireAdmin, handleUpload(uploadDestinationAssets), async (req
           seo_keywords, canonical_url, hero_title, hero_eyebrow, hero_headline_price, hero_subtitle,
           hero_trust_lines, hero_slides, hero_image, mobile_hero_image,
           hero_cta_text, hero_cta_link, hero_image_alt, seo_content_enabled, seo_content_title,
-          seo_content_body, gallery_enabled, sticky_label, sticky_price, wa_message, starting_price)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38)
+          seo_content_body, gallery_enabled, sticky_label, sticky_price, wa_message, starting_price,
+          sub_destinations_intro, sub_destinations, travel_categories, guide_sections)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35,$36,$37,$38,$39,$40,$41)
          RETURNING *`,
         [
           name, country, description || null, about_description || null,
@@ -443,6 +465,10 @@ router.post("/", requireAdmin, handleUpload(uploadDestinationAssets), async (req
           req.body.sticky_price || null,
           req.body.wa_message || null,
           numericOrNull(req.body.starting_price),
+          req.body.sub_destinations_intro || null,
+          JSON.stringify(normalizeJsonArray(req.body.sub_destinations)),
+          JSON.stringify(normalizeJsonArray(req.body.travel_categories)),
+          JSON.stringify(normalizeJsonArray(req.body.guide_sections)),
         ]
       );
       await syncDestinationExtras(client, result.rows[0].id, req.body, req);
@@ -640,6 +666,22 @@ router.put("/:id", requireAdmin, handleUpload(uploadDestinationAssets), async (r
     if (coverImage) { fields.push(`image_url=$${values.length + 1}`); values.push(coverImage); }
     if (heroImage || heroSlides[0]?.src) { fields.push(`hero_image=$${values.length + 1}`); values.push(heroImage || heroSlides[0].src); }
     if (mobileHeroImage) { fields.push(`mobile_hero_image=$${values.length + 1}`); values.push(mobileHeroImage); }
+    if (req.body.sub_destinations_intro !== undefined) {
+      fields.push(`sub_destinations_intro=$${values.length + 1}`);
+      values.push(req.body.sub_destinations_intro || null);
+    }
+    if (req.body.sub_destinations !== undefined) {
+      fields.push(`sub_destinations=$${values.length + 1}`);
+      values.push(JSON.stringify(normalizeJsonArray(req.body.sub_destinations)));
+    }
+    if (req.body.travel_categories !== undefined) {
+      fields.push(`travel_categories=$${values.length + 1}`);
+      values.push(JSON.stringify(normalizeJsonArray(req.body.travel_categories)));
+    }
+    if (req.body.guide_sections !== undefined) {
+      fields.push(`guide_sections=$${values.length + 1}`);
+      values.push(JSON.stringify(normalizeJsonArray(req.body.guide_sections)));
+    }
     values.push(id);
 
     const client = await pool.connect();

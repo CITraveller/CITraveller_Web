@@ -378,24 +378,46 @@ export default function DestinationDetails() {
     return cmsPrice > 0 ? Math.round(cmsPrice) : 0;
   }, [allPackages, destination]);
 
-  // Combine CMS FAQs + reusable profile FAQs (deduplicated)
+  // Prefer CMS DB FAQs when present; fall back to static profile FAQs only if DB has none
   const activeFaqs = useMemo(() => {
-    const seen = new Set();
-    const merged = [];
-    const cmsFaqs = Array.isArray(destination?.faqs) ? destination.faqs : [];
-    const profileFaqs = Array.isArray(seoProfile?.faqs) ? seoProfile.faqs : [];
-    [...cmsFaqs, ...profileFaqs].forEach((faq) => {
-      if (!faq || faq.is_active === false || !faq.question || !faq.answer) return;
-      const key = faq.question.trim().toLowerCase();
-      if (!seen.has(key)) {
-        seen.add(key);
-        merged.push(faq);
-      }
-    });
-    return merged;
+    const cmsFaqs = (Array.isArray(destination?.faqs) ? destination.faqs : []).filter(
+      (faq) => faq && faq.is_active !== false && faq.question && faq.answer
+    );
+    if (cmsFaqs.length > 0) return cmsFaqs;
+    return (Array.isArray(seoProfile?.faqs) ? seoProfile.faqs : []).filter(
+      (faq) => faq && faq.question && faq.answer
+    );
+  }, [destination, seoProfile]);
+
+  const activeSubDestinations = useMemo(() => {
+    const dbItems = (Array.isArray(destination?.sub_destinations) ? destination.sub_destinations : []).filter(
+      (p) => p && p.name
+    );
+    if (dbItems.length > 0) return dbItems;
+    return Array.isArray(seoProfile?.subDestinations) ? seoProfile.subDestinations : [];
+  }, [destination, seoProfile]);
+
+  const activeTravelCategories = useMemo(() => {
+    const dbItems = (Array.isArray(destination?.travel_categories) ? destination.travel_categories : []).filter(
+      (c) => c && c.title
+    );
+    if (dbItems.length > 0) return dbItems;
+    return Array.isArray(seoProfile?.travelCategories) ? seoProfile.travelCategories : [];
+  }, [destination, seoProfile]);
+
+  const activeGuideSections = useMemo(() => {
+    const dbItems = (Array.isArray(destination?.guide_sections) ? destination.guide_sections : []).filter(
+      (s) => s && s.heading
+    );
+    if (dbItems.length > 0) return dbItems;
+    return Array.isArray(seoProfile?.guideSections) ? seoProfile.guideSections : [];
   }, [destination, seoProfile]);
 
   const destinationName = destination?.name || seoProfile?.name || "Destination";
+  const subDestinationsIntro =
+    destination?.sub_destinations_intro ||
+    seoProfile?.subDestinationsIntro ||
+    `Explore the top regions covered in our ${destinationName} holiday packages.`;
   const slides = useMemo(() => {
     if (Array.isArray(destination?.hero_slides) && destination.hero_slides.length > 0) {
       return destination.hero_slides.map((slide, index) => ({
@@ -684,7 +706,7 @@ export default function DestinationDetails() {
         </section>
 
         {/* ── SECTION 3: EXPLORE SUB-DESTINATIONS ─────────────────────────── */}
-        {seoProfile?.subDestinations?.length > 0 ? (
+        {activeSubDestinations.length > 0 ? (
           <section
             className="dest-landing-section dest-subdest-section"
             aria-labelledby="dest-explore-heading"
@@ -693,24 +715,23 @@ export default function DestinationDetails() {
               <div className="dest-section-head">
                 <div>
                   <h2 id="dest-explore-heading">Explore {destinationName} Destinations</h2>
-                  <p>
-                    From misty tea hills to calm backwaters and coastal cliffs, explore the top
-                    regions covered in our {destinationName} holiday packages.
-                  </p>
+                  <p>{subDestinationsIntro}</p>
                 </div>
               </div>
               <div className="dest-subdest-grid">
-                {seoProfile.subDestinations.map((place) => (
-                  <Link key={place.name} to={place.href} className="dest-subdest-card">
+                {activeSubDestinations.map((place, idx) => (
+                  <Link key={`${place.name}-${idx}`} to={place.href || `/tours?q=${encodeURIComponent(place.name)}`} className="dest-subdest-card">
                     <div className="dest-subdest-media">
-                      <img
-                        src={resolveImage(place.image)}
-                        alt={place.alt}
-                        width="380"
-                        height="240"
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      {place.image ? (
+                        <img
+                          src={resolveImage(place.image)}
+                          alt={place.alt || `${place.name} – ${destinationName} tour`}
+                          width="380"
+                          height="240"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : null}
                     </div>
                     <div className="dest-subdest-body">
                       <h3>{place.name}</h3>
@@ -727,7 +748,7 @@ export default function DestinationDetails() {
         ) : null}
 
         {/* ── SECTION 4: PACKAGES BY TRAVEL CATEGORY ──────────────────────── */}
-        {seoProfile?.travelCategories?.length > 0 ? (
+        {activeTravelCategories.length > 0 ? (
           <section
             className="dest-landing-section dest-categories-section"
             aria-labelledby="dest-categories-heading"
@@ -743,8 +764,8 @@ export default function DestinationDetails() {
                 </div>
               </div>
               <div className="dest-cat-grid">
-                {seoProfile.travelCategories.map((cat) => (
-                  <Link key={cat.title} to={cat.href} className="dest-cat-card">
+                {activeTravelCategories.map((cat, idx) => (
+                  <Link key={`${cat.title}-${idx}`} to={cat.href || `/tours?q=${encodeURIComponent(destinationName)}`} className="dest-cat-card">
                     <div className="dest-cat-icon" aria-hidden="true">
                       <Compass size={20} />
                     </div>
@@ -761,7 +782,7 @@ export default function DestinationDetails() {
         ) : null}
 
         {/* ── SECTION 5: INFORMATIONAL TRAVELLER GUIDE ────────────────────── */}
-        {seoProfile?.guideSections?.length > 0 ? (
+        {activeGuideSections.length > 0 ? (
           <section
             className="dest-landing-section dest-guide-section"
             aria-labelledby="dest-guide-heading"
@@ -770,8 +791,8 @@ export default function DestinationDetails() {
               <h2 id="dest-guide-heading">Complete {destinationName} Travel Guide</h2>
 
               <div className="dest-guide-stack">
-                {seoProfile.guideSections.map((sec) => (
-                  <article key={sec.id} id={sec.id} className="dest-guide-block">
+                {activeGuideSections.map((sec, sIdx) => (
+                  <article key={sec.id || `sec-${sIdx}`} id={sec.id || `sec-${sIdx}`} className="dest-guide-block">
                     <h3>{sec.heading}</h3>
                     {sec.paragraphs?.map((para, idx) => (
                       <p key={`${sec.id}-p-${idx}`}>{para}</p>

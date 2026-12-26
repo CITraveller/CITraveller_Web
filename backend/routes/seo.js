@@ -161,11 +161,35 @@ router.get("/sitemap.xml", (_req, res) => {
 </sitemapindex>`);
 });
 
+async function getGuideRows() {
+  try {
+    const result = await pool.query(
+      `SELECT slug, cover_image, updated_at, created_at
+       FROM travel_guides
+       WHERE is_published = true AND slug IS NOT NULL AND slug <> ''
+       ORDER BY updated_at DESC NULLS LAST, id DESC
+       LIMIT 2000`
+    );
+    return result.rows.map((row) => ({
+      path: `/guides/${row.slug}`,
+      lastmod: (row.updated_at || row.created_at || new Date()).toISOString().slice(0, 10),
+      changefreq: "weekly",
+      priority: "0.82",
+      image: safeImageUrl(row.cover_image),
+    }));
+  } catch {
+    return [];
+  }
+}
+
 router.get("/sitemap-destinations.xml", async (_req, res) => {
-  const destRows = await getDestinationRows();
-  const promoRows = await getPromoRows();
+  const [destRows, promoRows, guideRows] = await Promise.all([
+    getDestinationRows(),
+    getPromoRows(),
+    getGuideRows(),
+  ]);
   const seen = new Set();
-  const merged = [...staticSeoRoutes, ...destRows, ...promoRows, ...staticBlogRoutes].filter((row) => {
+  const merged = [...staticSeoRoutes, ...destRows, ...promoRows, ...guideRows, ...staticBlogRoutes].filter((row) => {
     if (seen.has(row.path)) return false;
     seen.add(row.path);
     return true;

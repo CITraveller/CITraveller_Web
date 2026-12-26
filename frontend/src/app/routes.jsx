@@ -43,6 +43,8 @@ const DynamicPromoPage = lazy(() => import("../pages/promos/DynamicPromoPage"));
 const ManagePromos = lazy(() => import("../pages/admin/ManagePromos"));
 const EditPromo      = lazy(() => import("../pages/admin/EditPromo"));
 const HomeDestinationSections = lazy(() => import("../pages/admin/HomeDestinationSections"));
+const ManageGuides = lazy(() => import("../pages/admin/ManageGuides"));
+const GuideEditor = lazy(() => import("../pages/admin/GuideEditor"));
 
 function RouteLoader() {
   return (
@@ -117,6 +119,9 @@ export default function AppRoutes() {
           <Route path="/admin/edit-package/:id" element={<EditPackage />} />
           <Route path="/admin/add-destination" element={<AddDestination />} />
           <Route path="/admin/destinations" element={<ManageDestinations />} />
+          <Route path="/admin/guides" element={<ManageGuides />} />
+          <Route path="/admin/guides/create" element={<GuideEditor />} />
+          <Route path="/admin/guides/edit/:id" element={<GuideEditor />} />
           <Route path="/admin/newsletter" element={<NewsletterSubscribers />} />
           <Route path="/admin/queries" element={<AdminQueries />} />
           <Route path="/admin/inquiries" element={<AdminInquiries />} />

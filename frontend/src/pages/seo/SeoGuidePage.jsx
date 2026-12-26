@@ -26,6 +26,7 @@ import {
 import SeoHead from "../../seo/SeoHead";
 import { blogPostingSchema, breadcrumbSchema, faqSchema } from "../../seo/schema";
 import { getSeoGuideBySlug } from "../../data/seoGuides";
+import { guideService } from "../../services/guideService";
 import { packageService } from "../../services/packageService";
 import { uploadUrl } from "../../utils/imageUrl";
 import { normalizeDisplayCopy } from "../../constants/brand";
@@ -35,6 +36,78 @@ import Button from "../../components/ui/Button";
 import GuideRouteMap from "../../components/seo/GuideRouteMap";
 import GuideEnquiryForm from "../../components/seo/GuideEnquiryForm";
 import "./SeoGuidePage.css";
+
+function normalizeGuideForDisplay(raw) {
+  if (!raw) return null;
+  const destination = raw.destination || raw.destinationName || "";
+  const categoryLabel = raw.categoryLabel || raw.category || "Travel Guide";
+  const packageQuery = raw.packageQuery || destination;
+
+  const days = Array.isArray(raw.days)
+    ? raw.days.map((d, idx) => ({
+        ...d,
+        dayNumber: d.dayNumber || d.day || idx + 1,
+        drivingTime: d.drivingTime || d.driveTime || "",
+        places: Array.isArray(d.places) ? d.places : Array.isArray(d.placesToVisit) ? d.placesToVisit : [],
+        travelNotes: d.travelNotes || d.notes || "",
+      }))
+    : [];
+
+  const sections = Array.isArray(raw.sections)
+    ? raw.sections.map((s) => ({
+        ...s,
+        paragraphs: Array.isArray(s.paragraphs)
+          ? s.paragraphs
+          : s.body
+            ? String(s.body).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean)
+            : [],
+      }))
+    : [];
+
+  const bestTime = Array.isArray(raw.bestTime)
+    ? raw.bestTime.length > 0
+      ? { seasons: raw.bestTime }
+      : null
+    : raw.bestTime || null;
+
+  const travelTips = Array.isArray(raw.travelTips)
+    ? raw.travelTips.map((t) => ({
+        ...t,
+        text: t.text || t.detail || "",
+      }))
+    : [];
+
+  const faqs = Array.isArray(raw.faqs)
+    ? raw.faqs
+        .map((f) => ({
+          question: f.question || f.q || "",
+          answer: f.answer || f.a || "",
+        }))
+        .filter((f) => f.question && f.answer)
+    : [];
+
+  const costTable = Array.isArray(raw.costTable)
+    ? raw.costTable.map((r) => ({
+        category: r.category || r.item || "",
+        budget: r.budget || "",
+        midRange: r.midRange || r.mid || "",
+        luxury: r.luxury || "",
+      }))
+    : [];
+
+  return {
+    ...raw,
+    destination,
+    categoryLabel,
+    packageQuery,
+    days,
+    sections,
+    bestTime,
+    travelTips,
+    faqs,
+    costTable: costTable.length > 0 ? costTable : raw.costTable,
+  };
+}
 
 function resolveGuideImage(src) {
   if (!src) return "";
@@ -81,12 +154,36 @@ function getPackageSellingPrice(pkg) {
 
 export default function SeoGuidePage() {
   const { slug } = useParams();
-  const guide = getSeoGuideBySlug(slug);
+  const staticFallback = useMemo(() => normalizeGuideForDisplay(getSeoGuideBySlug(slug)), [slug]);
+  const [guide, setGuide] = useState(staticFallback);
+  const [guideLoading, setGuideLoading] = useState(!staticFallback);
 
   const [packages, setPackages] = useState([]);
   const [openFaq, setOpenFaq] = useState(0);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setGuide(staticFallback);
+    setGuideLoading(!staticFallback);
+    guideService
+      .get(slug)
+      .then((apiGuide) => {
+        if (active && apiGuide) {
+          setGuide(normalizeGuideForDisplay(apiGuide));
+        }
+      })
+      .catch(() => {
+        // Keep staticFallback if available
+      })
+      .finally(() => {
+        if (active) setGuideLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug, staticFallback]);
 
   useEffect(() => {
     if (!guide?.packageQuery) {
@@ -157,6 +254,14 @@ export default function SeoGuidePage() {
     items.push({ id: "plan-this-trip", label: "Customise & Enquire" });
     return items;
   }, [guide]);
+
+  if (guideLoading && !guide) {
+    return (
+      <section className="guide-not-found" aria-busy="true">
+        <p>Loading travel guide...</p>
+      </section>
+    );
+  }
 
   if (!guide) {
     return (
