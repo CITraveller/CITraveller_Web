@@ -32,32 +32,71 @@ function buildCookieOptions() {
 }
 
 // ── User registry ─────────────────────────────────────────────────────────────
-// Each user: { usernameEnv, passwordHashEnv, role }
-// Credentials are read from env vars so they stay out of source code.
+// Credentials are read strictly from environment variables (never hardcoded).
+// To avoid Docker Compose "$" expansion mangling bcrypt hashes ($2b$12$...),
+// either load .env via docker-compose `env_file:` OR set the *_B64 variable
+// containing the base64-encoded bcrypt hash.
 //
-//  Full admin    → ADMIN_USERNAME / ADMIN_PASSWORD_HASH
-//  Quotation user→ QUOTATION_USERNAME / QUOTATION_PASSWORD_HASH
+//  Full admin      → ADMIN_USERNAME + ADMIN_PASSWORD_HASH (or ADMIN_PASSWORD_HASH_B64)
+//  Quotation user  → QUOTATION_USERNAME + QUOTATION_PASSWORD_HASH (or QUOTATION_PASSWORD_HASH_B64)
+//  Coupon manager  → COUPON_MANAGER_USERNAME + COUPON_MANAGER_PASSWORD_HASH (or COUPON_MANAGER_PASSWORD_HASH_B64)
 //
-const USER_REGISTRY = [
+const BCRYPT_HASH_RE = /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/;
+const DUMMY_BCRYPT_HASH = "$2b$12$invalidhashpaddingtomakeconstanttimecompare.X0000000000";
+
+export const USER_REGISTRY = [
   {
-    usernameEnv:     "ADMIN_USERNAME",
-    passwordHashEnv: "ADMIN_PASSWORD_HASH",
-    role:            "admin",
+    usernameEnv:        "ADMIN_USERNAME",
+    passwordHashEnv:    "ADMIN_PASSWORD_HASH",
+    passwordHashB64Env: "ADMIN_PASSWORD_HASH_B64",
+    role:               "admin",
   },
   {
-    usernameEnv:     "QUOTATION_USERNAME",
-    passwordHashEnv: "QUOTATION_PASSWORD_HASH",
-    role:            "quotation_admin",
-    hardcodedHash:   "$2b$12$VISdWR9yt5N5R6xKtRVPlus3rf1/hyKTFzHXI7fr9jnZwTSvEWGmm",
+    usernameEnv:        "QUOTATION_USERNAME",
+    passwordHashEnv:    "QUOTATION_PASSWORD_HASH",
+    passwordHashB64Env: "QUOTATION_PASSWORD_HASH_B64",
+    role:               "quotation_admin",
   },
   {
-    usernameEnv:     "COUPON_MANAGER_USERNAME",
-    passwordHashEnv: "COUPON_MANAGER_PASSWORD_HASH",
-    role:            "coupon_manager",
-    hardcodedUsername: "coupons@citraveller.com",
-    hardcodedHash:   "$2b$12$f20mDXrfJccXJOZAmH7Z3.Di..hkNKpjorfkjL0S/6kmgoDSWvSfi",
+    usernameEnv:        "COUPON_MANAGER_USERNAME",
+    passwordHashEnv:    "COUPON_MANAGER_PASSWORD_HASH",
+    passwordHashB64Env: "COUPON_MANAGER_PASSWORD_HASH_B64",
+    role:               "coupon_manager",
   },
 ];
+
+export function resolvePasswordHash(entry, env = process.env) {
+  const b64Raw = String(env[entry.passwordHashB64Env] || "").trim();
+  if (b64Raw) {
+    try {
+      const decoded = Buffer.from(b64Raw, "base64").toString("utf8").trim();
+      if (BCRYPT_HASH_RE.test(decoded)) return decoded;
+    } catch {
+      // fall through to invalid warning
+    }
+    logger.warn(`${entry.passwordHashB64Env} is set but does not decode to a valid bcrypt hash — role "${entry.role}" disabled.`);
+    return null;
+  }
+
+  const raw = String(env[entry.passwordHashEnv] || "").trim();
+  if (!raw) return null;
+  if (BCRYPT_HASH_RE.test(raw)) return raw;
+
+  logger.warn(`${entry.passwordHashEnv} is malformed (check Docker "$" escaping or use ${entry.passwordHashB64Env}) — role "${entry.role}" disabled.`);
+  return null;
+}
+
+export function getConfiguredUsers(env = process.env) {
+  const configured = [];
+  for (const entry of USER_REGISTRY) {
+    const username = String(env[entry.usernameEnv] || "").trim();
+    const hash = resolvePasswordHash(entry, env);
+    if (username && hash) {
+      configured.push({ username, hash, role: entry.role });
+    }
+  }
+  return configured;
+}
 
 // ── POST /api/admin/login ─────────────────────────────────────────────────────
 router.post(
@@ -86,32 +125,23 @@ router.post(
         return res.status(503).json({ error: "Authentication service is not configured." });
       }
 
-      // Try every registered user in order
-      let matchedUser = null;
-      let matchedHash = null;
-
-      for (const entry of USER_REGISTRY) {
-        const envUser = process.env[entry.usernameEnv] || entry.hardcodedUsername;
-        // Use hardcodedHash as fallback when env var is mangled by Docker Compose dollar-sign expansion
-        const envHash = (process.env[entry.passwordHashEnv]?.length >= 60)
-          ? process.env[entry.passwordHashEnv]
-          : (entry.hardcodedHash || null);
-        if (!envUser || !envHash) continue;
-        if (username === envUser) {
-          matchedUser = entry;
-          matchedHash = envHash;
-          break;
-        }
+      const configuredUsers = getConfiguredUsers(process.env);
+      if (configuredUsers.length === 0) {
+        logger.error("No valid admin credentials are configured in environment variables.");
+        return res.status(503).json({ error: "Authentication service is not configured." });
       }
 
-      // Always run bcrypt — even on no match — to prevent timing attacks
-      const hashToCheck = matchedHash || "$2b$12$invalidhashpaddingtomakeconstanttimecompare.X";
-      const isPassword  = await bcrypt.compare(password, hashToCheck);
+      const matched = configuredUsers.find((u) => u.username === username) || null;
 
-      if (!matchedUser || !isPassword) {
+      // Always run bcrypt — even on no match — to prevent timing attacks
+      const isPassword = await bcrypt.compare(password, matched ? matched.hash : DUMMY_BCRYPT_HASH);
+
+      if (!matched || !isPassword) {
         logger.warn(`Failed login attempt for username: "${username}" from IP: ${req.ip}`);
         return res.status(401).json({ error: "Invalid credentials." });
       }
+
+      const matchedUser = matched;
 
       const token = jwt.sign(
         { role: matchedUser.role, username },

@@ -30,6 +30,8 @@ services:
     depends_on:
       citraveller_db:
         condition: service_healthy
+    env_file:
+      - ./.env
     environment:
       NODE_ENV:             production
       PORT:                 5000
@@ -39,10 +41,6 @@ services:
       DB_PASSWORD:          ${DB_PASSWORD}
       DB_NAME:              ${DB_NAME:-CITraveller}
       JWT_SECRET:           ${JWT_SECRET}
-      ADMIN_USERNAME:       ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD_HASH:  ${ADMIN_PASSWORD_HASH}
-      QUOTATION_USERNAME:    ${QUOTATION_USERNAME}
-      QUOTATION_PASSWORD_HASH: '$2b$12$VISdWR9yt5N5R6xKtRVPlus3rf1/hyKTFzHXI7fr9jnZwTSvEWGmm'
       CLIENT_ORIGIN:        ${CLIENT_ORIGIN}
     volumes:
       - citraveller_uploads:/app/uploads
